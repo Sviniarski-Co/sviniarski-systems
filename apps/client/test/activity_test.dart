@@ -1,4 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sviniarski_systems/domain/home.dart';
+import 'package:sviniarski_systems/l10n/gen/app_localizations.dart';
 import 'package:sviniarski_systems/domain/activity.dart';
 import 'package:sviniarski_systems/features/history/live_activity_notice.dart';
 
@@ -130,5 +133,48 @@ void main() {
       ev(1, 'state_changed', ago: const Duration(seconds: 4)),
     ]);
     expect(list.map((e) => e.id), [4, 2, 1]);
+  });
+
+  group('domownicy', () {
+    final l = lookupAppLocalizations(const Locale('pl'));
+    ActivityEvent member(int id, String kind, {required String actor, required String user, String? to}) => ActivityEvent(
+          id: id,
+          homeId: 'h',
+          kind: kind,
+          actorId: actor,
+          payload: {'user': user, 'name': 'Anna', 'to': ?to},
+          createdAt: now,
+        );
+    const members = {
+      'admin': Member(userId: 'admin', role: HomeRole.owner, displayName: 'Krzysztof'),
+      'anna': Member(userId: 'anna', role: HomeRole.member, displayName: 'Anna'),
+    };
+
+    test('opuszczenie a usunięcie przez administratora', () {
+      final left = member(1, 'member_removed', actor: 'anna', user: 'anna');
+      final kicked = member(2, 'member_removed', actor: 'admin', user: 'anna');
+      expect(left.isSelfLeave, isTrue);
+      expect(kicked.isSelfLeave, isFalse);
+      expect(noticeFor(l, left, const {}, members).what, l.noticeMemberLeft);
+      final k = noticeFor(l, kicked, const {}, members);
+      expect(k.who, 'Krzysztof');
+      expect(k.what, l.noticeMemberRemoved('Anna'));
+    });
+
+    test('zmiana roli: inaczej dla zainteresowanej osoby, inaczej dla reszty', () {
+      final e = member(3, 'member_role_changed', actor: 'admin', user: 'anna', to: 'admin');
+      expect(noticeFor(l, e, const {}, members, me: 'anna').what, l.noticeYourRole(l.roleAdmin));
+      expect(noticeFor(l, e, const {}, members, me: 'bartek').what, l.noticeRoleChanged('Anna', l.roleAdmin));
+      // Obie strony dostają powiadomienie, administrator (autor) – nie.
+      expect(othersNewEvents(act(const []), act([e]), 'anna', now: now), hasLength(1));
+      expect(othersNewEvents(act(const []), act([e]), 'admin', now: now), isEmpty);
+    });
+
+    test('Historia: domownicy w osobnej zakładce', () {
+      expect(member(4, 'member_joined', actor: 'anna', user: 'anna').isAboutPeople, isTrue);
+      expect(ev(5, 'invite_created', actor: 'admin').isAboutPeople, isTrue);
+      expect(ev(6, 'command', actor: 'anna').isAboutPeople, isFalse);
+      expect(ev(7, 'room_renamed', actor: 'anna').isAboutPeople, isFalse);
+    });
   });
 }

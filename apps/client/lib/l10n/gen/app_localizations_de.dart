@@ -1144,7 +1144,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String historyMemberRemoved(String name) {
-    return '$name gehört nicht mehr zum Zuhause';
+    return 'Aus dem Zuhause entfernt: $name';
   }
 
   @override
@@ -1199,5 +1199,41 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String noticeYouJoined(String home) {
     return 'Du bist „$home“ beigetreten';
+  }
+
+  @override
+  String get historyTabUsers => 'Benutzer';
+
+  @override
+  String historyMemberLeft(String name) {
+    return '$name hat das Zuhause verlassen';
+  }
+
+  @override
+  String get noticeMemberLeft => 'hat das Zuhause verlassen';
+
+  @override
+  String noticeMemberRemoved(String name) {
+    return 'hat $name aus dem Zuhause entfernt';
+  }
+
+  @override
+  String noticeRoleChanged(String name, String role) {
+    return 'hat die Rolle geändert: $name – $role';
+  }
+
+  @override
+  String noticeYourRole(String role) {
+    return 'hat deine Rolle geändert: $role';
+  }
+
+  @override
+  String noticeYouLeft(String home) {
+    return 'Du hast „$home“ verlassen';
+  }
+
+  @override
+  String noticeYouWereRemoved(String home) {
+    return 'Du wurdest aus „$home“ entfernt';
   }
 }

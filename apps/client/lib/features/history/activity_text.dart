@@ -75,7 +75,7 @@ String describeActivity(AppLocalizations l, ActivityEvent e, Map<String, Device>
     case 'member_joined':
       return l.historyMemberJoined(name);
     case 'member_removed':
-      return l.historyMemberRemoved(name);
+      return e.isSelfLeave ? l.historyMemberLeft(name) : l.historyMemberRemoved(name);
     case 'member_role_changed':
       final r = _role(to);
       return l.historyMemberRole(name, r == null ? to : roleLabel(l, r));
@@ -112,8 +112,14 @@ IconData activityIcon(ActivityEvent e, Map<String, Device> devices) {
       return Icons.meeting_room_outlined;
     case 'device_renamed' || 'device_moved':
       return Icons.edit_outlined;
-    case 'member_joined' || 'member_removed' || 'member_role_changed' || 'invite_created':
-      return Icons.group_outlined;
+    case 'member_joined':
+      return Icons.group_add_outlined;
+    case 'member_removed':
+      return e.isSelfLeave ? Icons.logout : Icons.person_remove_outlined;
+    case 'member_role_changed':
+      return Icons.admin_panel_settings_outlined;
+    case 'invite_created':
+      return Icons.vpn_key_outlined;
     case 'integration_connected' || 'integration_disconnected':
       return Icons.hub_outlined;
     default:

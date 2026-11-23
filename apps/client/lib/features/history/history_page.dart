@@ -23,8 +23,11 @@ class HistoryPage extends ConsumerStatefulWidget {
   ConsumerState<HistoryPage> createState() => _HistoryPageState();
 }
 
+enum _Tab { devices, people }
+
 class _HistoryPageState extends ConsumerState<HistoryPage> {
   static const _pageSize = 100;
+  _Tab _tab = _Tab.devices;
   ActivityCategory? _filter;
   int _shown = _pageSize;
 
@@ -45,6 +48,19 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
           }),
         );
 
+    final tabs = SegmentedButton<_Tab>(
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(value: _Tab.devices, icon: const Icon(Icons.devices_other_outlined), label: Text(l.navDevices)),
+        ButtonSegment(value: _Tab.people, icon: const Icon(Icons.group_outlined), label: Text(l.historyTabUsers)),
+      ],
+      selected: {_tab},
+      onSelectionChanged: (s) => setState(() {
+        _tab = s.first;
+        _shown = _pageSize;
+      }),
+    );
+
     final filters = Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -60,8 +76,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       title: l.navHistory,
       subtitle: l.historySubtitle,
       children: [
-        filters,
-        const SizedBox(height: 20),
+        Align(alignment: Alignment.centerLeft, child: tabs),
+        const SizedBox(height: 16),
+        // Podział na akcje / stany / zmiany ma sens tylko dla urządzeń.
+        if (_tab == _Tab.devices) ...[filters, const SizedBox(height: 20)],
         events.when(
           loading: () => const Padding(
             padding: EdgeInsets.all(48),
@@ -69,8 +87,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
           ),
           error: (e, _) => Text(l.genericError),
           data: (activity) {
-            final all = collapseBursts(activity.events);
-            final list = _filter == null ? all : all.where((e) => e.category == _filter).toList();
+            final people = _tab == _Tab.people;
+            final all = collapseBursts(activity.events).where((e) => e.isAboutPeople == people);
+            final list = (people || _filter == null ? all : all.where((e) => e.category == _filter)).toList();
             if (list.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 48),

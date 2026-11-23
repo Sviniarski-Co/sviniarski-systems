@@ -621,7 +621,7 @@
       }
     }
   },
-  "historyMemberRemoved": "{name} nie jest już domownikiem",
+  "historyMemberRemoved": "Usunięto z domu: {name}",
   "@historyMemberRemoved": {
     "placeholders": {
       "name": {
@@ -681,6 +681,59 @@
   "noticeMemberJoined": "dołączył(a) do domu",
   "noticeYouJoined": "Dołączyłeś(-aś) do domu „{home}”",
   "@noticeYouJoined": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTabUsers": "Użytkownicy",
+  "historyMemberLeft": "{name} opuszcza dom",
+  "@historyMemberLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeMemberLeft": "opuścił(a) dom",
+  "noticeMemberRemoved": "usunął(-ęła) z domu: {name}",
+  "@noticeMemberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeRoleChanged": "zmienił(a) rolę: {name} – {role}",
+  "@noticeRoleChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeYourRole": "zmienił(a) Twoją rolę na: {role}",
+  "@noticeYourRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeYouLeft": "Opuściłeś(-aś) dom „{home}”",
+  "@noticeYouLeft": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeYouWereRemoved": "Usunięto Cię z domu „{home}”",
+  "@noticeYouWereRemoved": {
     "placeholders": {
       "home": {
         "type": "String"

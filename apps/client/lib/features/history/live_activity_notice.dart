@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +10,7 @@ import '../../domain/activity.dart';
 import '../../domain/device.dart';
 import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../shared/labels.dart';
 import 'activity_text.dart';
 import 'live_notice_host.dart';
 
@@ -17,7 +20,13 @@ const noticeWindow = Duration(minutes: 2);
 
 /// Rodzaje zdarzeń, o których domownicy dostają powiadomienie na żywo.
 /// Nowy rodzaj powiadomienia = dopisać go tutaj i opisać w [noticeFor].
-const noticeKinds = {'command', 'scene_run', 'member_joined'};
+const noticeKinds = {
+  'command',
+  'scene_run',
+  'member_joined',
+  'member_removed',
+  'member_role_changed',
+};
 
 /// Nowe zdarzenia innych domowników, których jeszcze nie pokazaliśmy.
 ///
@@ -53,16 +62,39 @@ LiveNotice noticeFor(
   AppLocalizations l,
   ActivityEvent e,
   Map<String, Device> devices,
-  Map<String, Member> members,
-) {
+  Map<String, Member> members, {
+  String? me,
+}) {
   final member = members[e.actorId];
+  final who = member?.label ?? l.historySomeone;
+  final name = e.str('name') ?? l.historySomeone;
   switch (e.kind) {
     case 'member_joined':
       return LiveNotice(
         id: e.id,
-        who: member?.label ?? e.str('name') ?? l.historySomeone,
+        who: member?.label ?? name,
         what: l.noticeMemberJoined,
         icon: Icons.group_add,
+        avatarUrl: member?.avatarUrl,
+      );
+    case 'member_removed':
+      // Sam opuścił dom — albo usunął go administrator.
+      return LiveNotice(
+        id: e.id,
+        who: e.isSelfLeave ? name : who,
+        what: e.isSelfLeave ? l.noticeMemberLeft : l.noticeMemberRemoved(name),
+        icon: e.isSelfLeave ? Icons.logout : Icons.person_remove,
+        avatarUrl: member?.avatarUrl,
+      );
+    case 'member_role_changed':
+      final role = HomeRole.values.where((r) => r.name == e.str('to')).firstOrNull;
+      final roleText = role == null ? (e.str('to') ?? '') : roleLabel(l, role);
+      return LiveNotice(
+        id: e.id,
+        who: who,
+        // Osoba, której rolę zmieniono, dostaje to po swojemu.
+        what: e.str('user') == me ? l.noticeYourRole(roleText) : l.noticeRoleChanged(name, roleText),
+        icon: Icons.admin_panel_settings,
         avatarUrl: member?.avatarUrl,
       );
     default:
@@ -94,13 +126,67 @@ void listenForOthersActivity(WidgetRef ref, BuildContext context) {
     if (fresh.isEmpty) return;
 
     final l = AppLocalizations.of(context);
-    final devices = {for (final d in ref.read(homeDevicesProvider).value ?? const <Device>[]) d.id: d};
-    final members = {for (final m in ref.read(membersProvider).value ?? const <Member>[]) m.userId: m};
-    final notices = ref.read(liveNoticesProvider.notifier);
-    for (final e in fresh) {
-      notices.show(noticeFor(l, e, devices, members));
+    unawaited(_showInOrder(ref, l, fresh, me));
+  });
+
+  // Dom zniknął z listy, choć nikt go nie opuszczał z tego urządzenia —
+  // administrator usunął nas z domu.
+  ref.listen<AsyncValue<List<Home>>>(homesProvider, (prev, next) {
+    final before = prev?.value;
+    final after = next.value;
+    if (before == null || after == null) return;
+    if (ref.read(authRepositoryProvider).currentUser == null) return; // wylogowanie
+    final still = {for (final h in after) h.id};
+    final l = AppLocalizations.of(context);
+    for (final h in before) {
+      if (still.contains(h.id)) continue;
+      if (_leavingHomes.remove(h.id)) continue; // sami opuściliśmy
+      ref.read(liveNoticesProvider.notifier).show(LiveNotice(
+            id: -DateTime.now().microsecondsSinceEpoch,
+            who: h.name,
+            what: l.noticeYouWereRemoved(h.name),
+            icon: Icons.person_remove,
+          ));
     }
   });
+}
+
+Future<void> _showInOrder(WidgetRef ref, AppLocalizations l, List<ActivityEvent> fresh, String? me) async {
+  for (final e in fresh) {
+    // Nowy domownik: chwila na wczytanie jego profilu, żeby karta od razu
+    // miała zdjęcie i nick (lista domowników odświeża się tuż po wpisie).
+    if (e.kind == 'member_joined') {
+      for (var i = 0; i < 20 && _member(ref, e.actorId)?.avatarUrl == null; i++) {
+        if (_member(ref, e.actorId) != null && i >= 5) break; // profil bez zdjęcia
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+      }
+    }
+    final devices = {for (final d in ref.read(homeDevicesProvider).value ?? const <Device>[]) d.id: d};
+    final members = {for (final m in ref.read(membersProvider).value ?? const <Member>[]) m.userId: m};
+    ref.read(liveNoticesProvider.notifier).show(noticeFor(l, e, devices, members, me: me));
+  }
+}
+
+Member? _member(WidgetRef ref, String? userId) =>
+    ref.read(membersProvider).value?.where((m) => m.userId == userId).firstOrNull;
+
+/// Domy, które użytkownik właśnie opuszcza z tego urządzenia.
+final _leavingHomes = <String>{};
+
+/// Wywołać tuż przed opuszczeniem domu — wtedy jego zniknięcie z listy
+/// nie zostanie uznane za usunięcie przez administratora.
+void markLeavingHome(String homeId) => _leavingHomes.add(homeId);
+
+/// Karta dla osoby, która opuściła dom.
+void showLeftHomeNotice(WidgetRef ref, AppLocalizations l, String homeName) {
+  final me = ref.read(profileProvider).value;
+  ref.read(liveNoticesProvider.notifier).show(LiveNotice(
+        id: -DateTime.now().microsecondsSinceEpoch,
+        who: me?.label ?? '',
+        what: l.noticeYouLeft(homeName),
+        icon: Icons.logout,
+        avatarUrl: me?.avatarUrl,
+      ));
 }
 
 /// Karta dla osoby, która właśnie dołączyła do domu: „Dołączyłeś(-aś)
