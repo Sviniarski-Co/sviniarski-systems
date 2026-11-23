@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_repository.dart';
 import '../../core/router.dart';
-import '../../data/device_control.dart';
-import '../../data/home_repository.dart';
+import '../../data/home_context.dart';
+import '../../domain/device.dart';
 import '../devices/device_tile.dart';
+import '../rooms/rooms_page.dart';
+import '../scenes/scenes_page.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand.dart';
 import '../../domain/integration.dart';
@@ -24,56 +26,64 @@ class DashboardPage extends ConsumerWidget {
     final user = ref.watch(authRepositoryProvider).currentUser;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final devices = ref.watch(visibleDevicesProvider).value ?? const [];
-    final integrations = ref.watch(integrationsProvider).value ?? const {};
+    final devices = ref.watch(homeDevicesProvider).value ?? const <Device>[];
+    final integrations = ref.watch(integrationsProvider);
+    final rooms = ref.watch(roomsProvider);
+    final scenes = ref.watch(scenesProvider);
     final connected = integrations.values.where((i) => i.isConnected).length;
 
-    // Najpierw ulubione, potem reszta – maksymalnie 8 kafelków na pulpicie.
-    final featured = [
-      ...devices.where((d) => d.isFavorite),
-      ...devices.where((d) => !d.isFavorite),
-    ].take(8).toList();
+    // Ulubione na pulpicie; gdy ich brak – pierwsze 8 urządzeń.
+    final favorites = devices.where((d) => d.isFavorite).toList();
+    final featured = favorites.isNotEmpty ? favorites : devices.take(8).toList();
+
+    Widget sectionHeader(String title, {VoidCallback? onMore}) => Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(header: true, child: Text(title, style: text.headlineSmall)),
+              ),
+              if (onMore != null) TextButton(onPressed: onMore, child: Text(l.seeAll)),
+            ],
+          ),
+        );
 
     return PageScaffold(
       children: [
         _Hero(name: user?.greetingName ?? ''),
         const SizedBox(height: 20),
         _Stats(items: [
-          (Icons.devices_other, l.statDevices, '${devices.length}'),
-          (Icons.meeting_room, l.statRooms, '0'),
-          (Icons.hub, l.statIntegrations, '$connected/${IntegrationProvider.values.length}'),
-          (Icons.auto_mode, l.statAutomations, '0'),
+          (Icons.devices_other, l.statDevices, '${devices.length}', AppDestination.devices.path),
+          (Icons.meeting_room, l.statRooms, '${rooms.length}', AppDestination.rooms.path),
+          (Icons.auto_awesome, l.scenesTitle, '${scenes.length}', AppDestination.automations.path),
+          (Icons.hub, l.statIntegrations, '$connected/${IntegrationProvider.values.length}', AppDestination.integrations.path),
         ]),
         const SizedBox(height: 32),
-        if (devices.isNotEmpty) ...[
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(l.yourDevices, style: text.headlineSmall),
-                ),
-              ),
-              TextButton(
-                onPressed: () => context.go(AppDestination.devices.path),
-                child: Text(l.seeAll),
-              ),
-            ],
+        if (scenes.isNotEmpty) ...[
+          sectionHeader(l.scenesTitle, onMore: () => context.go(AppDestination.automations.path)),
+          SceneGrid(scenes: scenes.take(5).toList()),
+          const SizedBox(height: 32),
+        ],
+        if (rooms.isNotEmpty) ...[
+          sectionHeader(l.navRooms, onMore: () => context.go(AppDestination.rooms.path)),
+          RoomGrid(rooms: rooms, devices: devices),
+          const SizedBox(height: 32),
+        ],
+        if (featured.isNotEmpty) ...[
+          sectionHeader(
+            favorites.isNotEmpty ? l.favoritesTitle : l.yourDevices,
+            onMore: () => context.go(AppDestination.devices.path),
           ),
-          const SizedBox(height: 16),
           DeviceGrid(devices: featured),
           const SizedBox(height: 32),
         ],
-        if (connected < IntegrationProvider.values.length) ...[
+        if (devices.isEmpty) ...[
           Semantics(
             header: true,
-            child: Text(
-              devices.isEmpty ? l.dashboardEmptyTitle : l.integrationsTitle,
-              style: text.headlineSmall,
-            ),
+            child: Text(l.dashboardEmptyTitle, style: text.headlineSmall),
           ),
           const SizedBox(height: 6),
-          Text(devices.isEmpty ? l.dashboardEmptyBody : l.integrationsSubtitle,
+          Text(l.dashboardEmptyBody,
               style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
           const SizedBox(height: 20),
           const IntegrationGrid(),
@@ -184,7 +194,7 @@ class _Hero extends StatelessWidget {
 
 class _Stats extends StatelessWidget {
   const _Stats({required this.items});
-  final List<(IconData, String, String)> items;
+  final List<(IconData, String, String, String)> items;
 
   @override
   Widget build(BuildContext context) {
@@ -199,11 +209,14 @@ class _Stats extends StatelessWidget {
         spacing: gap,
         runSpacing: gap,
         children: [
-          for (final (icon, label, value) in items)
+          for (final (icon, label, value, path) in items)
             SizedBox(
               width: w,
               child: Card(
-                child: Padding(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => context.go(path),
+                  child: Padding(
                   padding: const EdgeInsets.all(18),
                   child: Row(
                     children: [
@@ -223,6 +236,7 @@ class _Stats extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),

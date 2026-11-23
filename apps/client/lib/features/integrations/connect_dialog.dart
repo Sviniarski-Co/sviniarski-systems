@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../data/hub_client.dart';
 import '../../domain/integration.dart';
@@ -42,6 +43,8 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     super.dispose();
   }
 
+  String get _homeId => ref.read(currentHomeProvider)?.id ?? '';
+
   /// Adres powrotu po OAuth: na webie bieżąca strona, w aplikacjach własny schemat.
   String get _redirect => kIsWeb
       ? Uri.base.replace(fragment: '/integrations', queryParameters: {}).toString()
@@ -51,7 +54,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     try {
       final url = await ref
           .read(homeRepositoryProvider)
-          .oauthUrl(widget.provider, redirect: _redirect);
+          .oauthUrl(widget.provider, homeId: _homeId, redirect: _redirect);
       if (mounted) setState(() => _oauthAvailable = url != null);
     } catch (_) {
       if (mounted) setState(() => _oauthAvailable = false);
@@ -61,7 +64,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
   Future<void> _oauth() async {
     final url = await ref
         .read(homeRepositoryProvider)
-        .oauthUrl(widget.provider, redirect: _redirect);
+        .oauthUrl(widget.provider, homeId: _homeId, redirect: _redirect);
     if (url != null) {
       await launchUrl(url, webOnlyWindowName: '_self');
     }
@@ -81,7 +84,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
       _error = null;
     });
     try {
-      await ref.read(homeRepositoryProvider).connectSuplaToken(_token.text);
+      await ref.read(homeRepositoryProvider).connectSuplaToken(_homeId, _token.text);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
