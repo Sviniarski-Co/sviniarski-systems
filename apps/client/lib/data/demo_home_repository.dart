@@ -75,9 +75,55 @@ class DemoHomeRepository extends HomeRepository {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     final current = _devices[device.id];
     if (current == null) return;
-    _devices[device.id] = current.applyOptimistic(command);
+    var next = current.applyOptimistic(command);
+    // Symulacja bram, garaży i rolet sterowanych impulsem.
+    final s = Map<String, Object?>.from(next.state);
+    switch (command.kind) {
+      case 'open_close' || 'step_by_step':
+        if (s['closed'] is bool) s['closed'] = !(s['closed'] as bool);
+        if (s['position'] is num) s['position'] = (s['position'] as num) > 0 ? 0 : 100;
+      case 'open':
+        if (s['closed'] is bool) s['closed'] = false;
+      case 'close':
+        if (s['closed'] is bool) s['closed'] = true;
+    }
+    next = next.copyWith(state: s);
+    _devices[device.id] = next;
     _emit();
   }
+
+  @override
+  Future<List<HistoryPoint>> fetchHistory(
+    String deviceId, {
+    required DateTime from,
+    required DateTime to,
+    required int bucketMinutes,
+  }) async {
+    final d = _devices[deviceId];
+    if (d == null) return const [];
+    final out = <HistoryPoint>[];
+    var energy = 5000.0;
+    for (var t = from; t.isBefore(to); t = t.add(Duration(minutes: bucketMinutes))) {
+      final h = t.hour + t.minute / 60;
+      if (d.type == DeviceType.energyMeter) {
+        final p = 350 + 1500 * _gauss(h, 19.5, 2.4) + 800 * _gauss(h, 7.5, 1.4) + _rnd.nextInt(200);
+        energy += p / 1000 * bucketMinutes / 60;
+        out
+          ..add(HistoryPoint(time: t, key: 'power', avg: p, min: p * 0.7, max: p * 1.3, last: p))
+          ..add(HistoryPoint(time: t, key: 'energy', avg: energy, min: energy, max: energy, last: energy));
+      } else if (d.type == DeviceType.thermometer) {
+        final temp = 4 + 5 * _sin((h - 9) / 24) + _rnd.nextDouble();
+        final hum = 80 - 10 * _sin((h - 9) / 24);
+        out
+          ..add(HistoryPoint(time: t, key: 'temperature', avg: temp, min: temp - 0.3, max: temp + 0.3, last: temp))
+          ..add(HistoryPoint(time: t, key: 'humidity', avg: hum, min: hum, max: hum, last: hum));
+      }
+    }
+    return out;
+  }
+
+  static double _gauss(double x, double mu, double sigma) => exp(-((x - mu) * (x - mu)) / (2 * sigma * sigma));
+  static double _sin(double turns) => sin(turns * 2 * pi);
 
   @override
   Future<void> updateDevice(Device device) async {
@@ -216,7 +262,16 @@ const _sampleDevices = [
   Device(id: '3', provider: IntegrationProvider.demo, externalId: '103', name: 'Sypialnia – roleta', type: DeviceType.rollerShutter, capabilities: {'position'}, state: {'position': 40}),
   Device(id: '4', provider: IntegrationProvider.demo, externalId: '104', name: 'Sypialnia – lampka', type: DeviceType.light, capabilities: {'on_off'}, state: {'on': false}),
   Device(id: '5', provider: IntegrationProvider.demo, externalId: '105', name: 'Ogród – termometr', type: DeviceType.thermometer, capabilities: {'temperature', 'humidity'}, state: {'temperature': 6.4, 'humidity': 81}),
-  Device(id: '6', provider: IntegrationProvider.demo, externalId: '106', name: 'Brama wjazdowa', type: DeviceType.gate, capabilities: {'open_close'}, state: {'closed': true}),
+  Device(id: '6', provider: IntegrationProvider.demo, externalId: '106', name: 'Brama wjazdowa', type: DeviceType.gate, capabilities: {'open_close', 'step'}, state: {'kind': 'gate', 'closed': true, 'hasSensor': true}),
+  Device(id: '9', provider: IntegrationProvider.demo, externalId: '109', name: 'Garaż', type: DeviceType.garageDoor, capabilities: {'open_close', 'step'}, state: {'kind': 'garage', 'closed': true, 'hasSensor': true}),
+  Device(id: '10', provider: IntegrationProvider.demo, externalId: '110', name: 'Salon – taśma LED', type: DeviceType.rgbLight, capabilities: {'on_off', 'brightness', 'color'}, state: {'on': true, 'color': '#FF8800', 'colorBrightness': 80}),
   Device(id: '7', provider: IntegrationProvider.demo, externalId: '107', name: 'Biuro – gniazdko', type: DeviceType.socket, capabilities: {'on_off'}, state: {'on': false}),
-  Device(id: '8', provider: IntegrationProvider.demo, externalId: '108', name: 'Licznik energii', type: DeviceType.energyMeter, capabilities: {'power', 'energy'}, state: {'power': 1240.0}),
+  Device(id: '8', provider: IntegrationProvider.demo, externalId: '108', name: 'Licznik energii', type: DeviceType.energyMeter, capabilities: {'power', 'energy'}, state: {
+    'power': 1240.0, 'energy': 15234.56, 'cost': 18281.47, 'pricePerUnit': 1.2, 'currency': 'PLN',
+    'phases': [
+      {'number': 1, 'voltage': 231.2, 'current': 2.31, 'frequency': 50.01, 'power': 520, 'powerReactive': 40, 'powerApparent': 534, 'powerFactor': 0.97, 'energy': 5123.4},
+      {'number': 2, 'voltage': 229.8, 'current': 1.62, 'frequency': 50.01, 'power': 360, 'powerReactive': 22, 'powerApparent': 372, 'powerFactor': 0.96, 'energy': 4980.7},
+      {'number': 3, 'voltage': 230.5, 'current': 1.6, 'frequency': 50.01, 'power': 360, 'powerReactive': 18, 'powerApparent': 369, 'powerFactor': 0.98, 'energy': 5130.46},
+    ],
+  }),
 ];
