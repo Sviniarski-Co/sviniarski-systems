@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/login_page.dart';
+import '../features/auth/two_factor_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/devices/device_detail_page.dart';
 import '../features/devices/devices_page.dart';
@@ -58,12 +59,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final loggedIn = auth.currentUser != null;
       final onLogin = state.matchedLocation == '/login';
+      final onTwoFactor = state.matchedLocation == '/2fa';
+      // Hasło przyjęte, ale konto ma 2FA: najpierw kod z aplikacji.
+      if (auth.needsSecondFactor) return onTwoFactor ? null : '/2fa';
+      if (onTwoFactor) return loggedIn ? '/' : '/login';
       if (!loggedIn) return onLogin ? null : '/login';
       if (onLogin) return '/';
       return null;
     },
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(path: '/2fa', builder: (_, _) => const TwoFactorPage()),
       ShellRoute(
         builder: (context, state, child) =>
             AppShell(location: state.matchedLocation, child: child),

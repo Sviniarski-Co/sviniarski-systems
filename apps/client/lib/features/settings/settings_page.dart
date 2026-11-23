@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../account/account_section.dart';
+import '../account/security_section.dart';
 import '../../core/config.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/accessibility_controls.dart';
@@ -40,6 +41,7 @@ class SettingsPage extends ConsumerWidget {
       title: l.navSettings,
       children: [
         section(l.settingsAccount, const AccountSection()),
+        section(l.securityTitle, const SecuritySection()),
         section(l.settingsHome, const MembersSection()),
         section(l.settingsAppearance, const AccessibilityPanel()),
         section(

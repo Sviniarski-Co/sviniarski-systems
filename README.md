@@ -34,12 +34,12 @@
 | **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, flutter_svg (official Supla and eWeLink logos), file_picker (profile photos), Google Fonts, gen-l10n (Polish, English, German, Ukrainian) |
 | **Backend ("Hub")** | Node.js 24, Fastify 5, Zod, supabase-js; Supla and eWeLink connectors, state sync, history sampler, AI assistant |
 | **Analytics service** | Python 3.13, FastAPI, Uvicorn, Pydantic Settings, httpx, pandas, NumPy: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection; internal only, reached through the Hub |
-| **Data & accounts** | Supabase: Postgres, Auth (many devices at once), Realtime, Storage (profile photos, per-user folders), Row Level Security, column-level GRANTs, SQL functions and triggers |
+| **Data & accounts** | Supabase: Postgres, Auth (many devices at once, Google OAuth, TOTP multi-factor), Realtime, Storage (profile photos, per-user folders), Row Level Security, column-level GRANTs, SQL functions and triggers |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
 | **Observability & evaluation** | MLflow 3.18: tracing of every assistant request and model call (`mlflow-tracing`), an evaluation suite of 25 conversations logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
-| **Security** | AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit, internal token between the Hub and the analytics service (constant-time comparison) |
+| **Security** | Two-step sign-in (TOTP) enforced by the database and the Hub, not just the app; AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit, internal token between the Hub and the analytics service (constant-time comparison) |
 | **Deployment** | Docker Compose (x86 and ARM64) with the Hub, the analytics service, MLflow and Cloudflare Tunnel as separate containers; everything can run at home on a Raspberry Pi or mini PC |
-| **Testing** | `node:test` (45 Hub tests), `pytest` (16 analytics tests), `flutter_test` (17 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+| **Testing** | `node:test` (48 Hub tests), `pytest` (16 analytics tests), `flutter_test` (17 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
 
 ## The Problem
 
@@ -67,6 +67,7 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 
 | Feature | What it does |
 |---|---|
+| **Sign-in options** | E-mail and password or **Sign in with Google**; optional **two-step sign-in** with any authenticator app (Google Authenticator, Microsoft Authenticator, 1Password) set up by scanning a QR code |
 | **Accounts & homes** | Sign in on many devices at once, multiple homes, roles (owner, admin, member, child, guest), one-time invite codes |
 | **Your profile** | Profile photo, nickname, e-mail change with confirmation and password change verified against the current one; shown in the side menu (photo, nickname, settings) and in the top bar on phones |
 | **Settings follow the account** | Theme, accent colour, text size, accessibility options, language and the selected home are stored in the profile and applied on every device right after signing in |
@@ -101,6 +102,7 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 
 - **One device model for every brand.** The Hub translates Supla channels (and soon eWeLink devices) into shared types and capabilities. A Supla relay and a Sonoff socket look and behave the same, and scenes span both brands at once.
 - **Permissions live in the database, not the app.** Every table has an RLS policy and explicit GRANTs. Members only see their own homes, the client cannot change device state behind the Hub's back, and nobody but the Hub can read the encrypted tokens.
+- **Two-step sign-in that cannot be skipped.** After the password (or Google), an account with two-step sign-in only gets a partial session until the 6-digit code is entered. The app shows the code screen, but the real guard is elsewhere: a restrictive policy on every table, on photo uploads and on invites lets such a session see and change nothing, and the Hub refuses to control devices or run the assistant. Someone who only knows the password gets nowhere, even when calling the API directly.
 - **Everything belongs to the account, not the device.** The profile (nickname, photo, preferences) is a database row the user may update only in permitted columns; the e-mail shown to housemates is copied by a trigger after a confirmed change, so it cannot be forged. Photos live in Supabase Storage under the user's own folder, writable by nobody else. The profile is read once on sign-in and then kept live over Realtime, so a new photo or nickname appears on every device at once.
 - **The model never acts on its own.** It replies with strict JSON proposing actions. The Hub maps aliases to real IDs, checks that the device belongs to the home and that the user is allowed to control it, and only then executes the commands.
 - **Every chart comes from one analytics service.** A FastAPI service in Python computes all chart data in pandas: series, per-phase values, daily usage and cost, hourly profiles, forecasts and anomalies. The Hub checks that the user belongs to the device's home and forwards the request with an internal token, so the service is never exposed to the internet. Meter resets and data glitches are detected and ignored instead of producing absurd numbers.
@@ -177,7 +179,7 @@ docs/                 API coverage, backlog, logo
 
 ## Results and Next Steps
 
-The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 45 tests, the analytics service 16, the app 17, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
+The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 48 tests, the analytics service 16, the app 17, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
 
 ### Current limitations
 
@@ -185,6 +187,7 @@ The whole product skeleton already works: accounts with profiles and settings th
 - The eWeLink integration is designed but not implemented yet
 - Supabase e-mails need a custom domain and SMTP server
 - The Hub currently runs locally; the tunnel and domain are planned
+- Sign in with Google works on the web, Android, iOS and macOS; the Windows app still needs its own link handler
 
 ### Next steps
 

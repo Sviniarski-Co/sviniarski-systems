@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/auth/auth_repository.dart';
 import '../../core/theme/app_theme.dart';
@@ -60,6 +61,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       setState(() => _error = e.message.isEmpty ? l.authErrorGeneric : e.message);
     } catch (_) {
       setState(() => _error = l.authErrorGeneric);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _google() async {
+    final l = AppLocalizations.of(context);
+    final auth = ref.read(authRepositoryProvider);
+    if (auth.isDemo) {
+      setState(() => _error = l.googleUnavailableDemo);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      // Na webie strona przechodzi do Google i po zgodzie wraca zalogowana.
+      await auth.signInWithGoogle();
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message.isEmpty ? l.authErrorGeneric : e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = l.authErrorGeneric);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -189,6 +213,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           child: CircularProgressIndicator(strokeWidth: 2.5),
                         )
                       : Text(_signUp ? l.signUp : l.signIn),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(l.orDivider,
+                          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _google,
+                  icon: SvgPicture.asset('assets/integrations/google.svg', width: 20, height: 20),
+                  label: Text(l.continueWithGoogle),
                 ),
                 const SizedBox(height: 12),
                 TextButton(

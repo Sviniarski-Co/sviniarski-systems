@@ -932,4 +932,91 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get syncedSettingsNote =>
       'Wygląd, dostępność, język i wybrany dom zapisują się na Twoim koncie – na każdym urządzeniu są takie same.';
+
+  @override
+  String get continueWithGoogle => 'Kontynuuj z Google';
+
+  @override
+  String get orDivider => 'lub';
+
+  @override
+  String get googleUnavailableDemo =>
+      'Logowanie przez Google działa po podłączeniu serwera kont (Supabase).';
+
+  @override
+  String get twoFactorTitle => 'Logowanie dwuetapowe';
+
+  @override
+  String get twoFactorPrompt =>
+      'Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej (np. Google Authenticator).';
+
+  @override
+  String get twoFactorCode => 'Kod z aplikacji';
+
+  @override
+  String get twoFactorVerify => 'Potwierdź';
+
+  @override
+  String get twoFactorInvalid =>
+      'Kod jest nieprawidłowy albo wygasł. Spróbuj z nowym kodem.';
+
+  @override
+  String get twoFactorCodeFormat => 'Kod ma 6 cyfr';
+
+  @override
+  String get twoFactorUseOtherAccount => 'Zaloguj się na inne konto';
+
+  @override
+  String get securityTitle => 'Bezpieczeństwo';
+
+  @override
+  String get twoFactorOn =>
+      'Włączone – przy logowaniu poprosimy o kod z aplikacji.';
+
+  @override
+  String get twoFactorOff =>
+      'Wyłączone – do logowania wystarczy hasło lub konto Google.';
+
+  @override
+  String get twoFactorEnable => 'Włącz';
+
+  @override
+  String get twoFactorDisable => 'Wyłącz';
+
+  @override
+  String get twoFactorStep1 =>
+      'Zainstaluj aplikację uwierzytelniającą, np. Google Authenticator lub Microsoft Authenticator.';
+
+  @override
+  String get twoFactorStep2 =>
+      'Zeskanuj kod QR w aplikacji albo wpisz klucz ręcznie.';
+
+  @override
+  String get twoFactorStep3 => 'Wpisz 6-cyfrowy kod, który pokaże aplikacja.';
+
+  @override
+  String get twoFactorSecret => 'Klucz';
+
+  @override
+  String get twoFactorCopy => 'Kopiuj klucz';
+
+  @override
+  String get twoFactorCopied => 'Skopiowano klucz';
+
+  @override
+  String get twoFactorOpenApp => 'Otwórz w aplikacji';
+
+  @override
+  String get twoFactorEnabledMsg => 'Logowanie dwuetapowe jest włączone';
+
+  @override
+  String get twoFactorDisabledMsg => 'Logowanie dwuetapowe zostało wyłączone';
+
+  @override
+  String get twoFactorDisableConfirm =>
+      'Wyłączyć logowanie dwuetapowe? Do zalogowania wystarczy wtedy samo hasło.';
+
+  @override
+  String get twoFactorDemo =>
+      'Dostępne po podłączeniu serwera kont (Supabase).';
 }
