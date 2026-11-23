@@ -11,32 +11,41 @@ import '../../l10n/gen/app_localizations.dart';
 import '../account/user_avatar.dart';
 import 'activity_text.dart';
 
+/// Akcja starsza niż to okno nie jest „właśnie teraz” — nie powiadamiamy.
+const noticeWindow = Duration(minutes: 15);
+
 /// Nowe akcje innych domowników, których jeszcze nie pokazaliśmy.
 ///
 /// [before] i [after] to historia przed i po zmianie (najnowsze pierwsze).
-/// Pierwsze wczytanie historii niczego nie pokazuje — tylko to, co dzieje
-/// się, gdy aplikacja jest otwarta. Własne akcje i odczyty czujników pomijamy.
+/// Niczego nie pokazujemy przy pierwszym wczytaniu ani po przełączeniu
+/// domu (dołączenie do domu nie może zalać starymi wpisami) — tylko to,
+/// co dzieje się, gdy aplikacja jest otwarta. Własne akcje i odczyty
+/// czujników pomijamy, a serię (np. ruchy suwakiem) pokazujemy raz.
 List<ActivityEvent> othersNewActions(
-  List<ActivityEvent>? before,
-  List<ActivityEvent> after,
-  String? me,
-) {
-  if (before == null) return const [];
-  final known = before.fold<int>(0, (m, e) => e.id > m ? e.id : m);
-  return [
-    for (final e in after.reversed)
+  HomeActivity? before,
+  HomeActivity after,
+  String? me, {
+  DateTime? now,
+}) {
+  if (before == null || before.homeId != after.homeId) return const [];
+  final known = before.events.fold<int>(0, (m, e) => e.id > m ? e.id : m);
+  final since = (now ?? DateTime.now()).subtract(noticeWindow);
+  final fresh = [
+    for (final e in after.events)
       if (e.id > known &&
+          e.createdAt.isAfter(since) &&
           e.category == ActivityCategory.action &&
           e.actorId != null &&
           e.actorId != me)
         e,
   ];
+  return collapseBursts(fresh).reversed.toList();
 }
 
 /// Wywoływane w budowaniu powłoki aplikacji: gdy inny domownik czegoś użyje,
 /// pokazuje powiadomienie „Anna — Brama wjazdowa: Otwórz”.
 void listenForOthersActivity(WidgetRef ref, BuildContext context) {
-  ref.listen<AsyncValue<List<ActivityEvent>>>(activityProvider, (prev, next) {
+  ref.listen<AsyncValue<HomeActivity>>(activityProvider, (prev, next) {
     final after = next.value;
     if (after == null) return;
     final me = ref.read(authRepositoryProvider).currentUser?.id;

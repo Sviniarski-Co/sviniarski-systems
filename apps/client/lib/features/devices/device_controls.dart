@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/device.dart';
@@ -484,6 +486,16 @@ class PercentSlider extends StatefulWidget {
 class _PercentSliderState extends State<PercentSlider> {
   double? _dragging;
 
+  /// Kilka szybkich kliknięć w suwak = jedno polecenie z ostatnią wartością.
+  Timer? _debounce;
+  double? _pending;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = (_dragging ?? widget.value.toDouble()).clamp(0, 100).toDouble();
@@ -497,8 +509,17 @@ class _PercentSliderState extends State<PercentSlider> {
         onChanged: widget.enabled ? (x) => setState(() => _dragging = x) : null,
         onChangeEnd: widget.enabled
             ? (x) {
-                setState(() => _dragging = null);
-                widget.onCommit(x.round());
+                setState(() => _pending = x);
+                _debounce?.cancel();
+                _debounce = Timer(const Duration(milliseconds: 600), () {
+                  final value = _pending;
+                  if (!mounted || value == null) return;
+                  setState(() {
+                    _dragging = null;
+                    _pending = null;
+                  });
+                  widget.onCommit(value.round());
+                });
               }
             : null,
       ),
