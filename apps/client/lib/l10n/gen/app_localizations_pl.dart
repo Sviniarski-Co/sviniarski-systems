@@ -1233,4 +1233,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String noticeYouWereRemoved(String home) {
     return 'Usunięto Cię z domu „$home”';
   }
+
+  @override
+  String noticeYouRemoved(String name) {
+    return 'usunąłeś(-aś) z domu: $name';
+  }
+
+  @override
+  String noticeYouChangedRole(String name, String role) {
+    return 'zmieniłeś(-aś) rolę: $name – $role';
+  }
+
+  @override
+  String noticeHomeRenamed(String home) {
+    return 'zmienił(a) nazwę domu na „$home”';
+  }
+
+  @override
+  String noticeYouRenamedHome(String home) {
+    return 'zmieniłeś(-aś) nazwę domu na „$home”';
+  }
 }

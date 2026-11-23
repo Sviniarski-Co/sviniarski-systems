@@ -47,12 +47,12 @@ void main() {
       ev(3, 'command', actor: 'anna', device: 'd1', cmd: 'open'), // tak
       ...before,
     ];
-    final fresh = othersNewEvents(act(before), act(after), 'me', now: now);
+    final fresh = newNoticeEvents(act(before), act(after), 'me', now: now);
     expect(fresh.map((e) => e.id), [3]);
   });
 
   test('pierwsze wczytanie historii nie zasypuje powiadomieniami', () {
-    expect(othersNewEvents(null, act([ev(1, 'command', actor: 'anna')]), 'me', now: now), isEmpty);
+    expect(newNoticeEvents(null, act([ev(1, 'command', actor: 'anna')]), 'me', now: now), isEmpty);
   });
 
   test('dołączenie do innego domu nie pokazuje jego starej historii', () {
@@ -60,11 +60,11 @@ void main() {
     final joined = act([
       for (var i = 50; i > 0; i--) ev(i, 'command', actor: 'wlasciciel', home: 'jego', ago: const Duration(hours: 4)),
     ], 'jego');
-    expect(othersNewEvents(ownHome, joined, 'me', now: now), isEmpty);
+    expect(newNoticeEvents(ownHome, joined, 'me', now: now), isEmpty);
   });
 
   test('akcja sprzed 3 minut już nie wyskakuje, sprzed 30 sekund tak', () {
-    final fresh = othersNewEvents(
+    final fresh = newNoticeEvents(
       act(const []),
       act([
         ev(2, 'command', actor: 'anna', device: 'd1', cmd: 'open', ago: const Duration(seconds: 30)),
@@ -77,7 +77,7 @@ void main() {
   });
 
   test('stare wpisy, które dotarły później, nie są „właśnie teraz”', () {
-    final fresh = othersNewEvents(
+    final fresh = newNoticeEvents(
       act(const []),
       act([ev(9, 'command', actor: 'anna', ago: const Duration(hours: 2))]),
       'me',
@@ -91,12 +91,12 @@ void main() {
       for (var i = 15; i > 0; i--)
         ev(i, 'command', actor: 'anna', device: 'd1', cmd: 'set_brightness', ago: Duration(seconds: 15 - i)),
     ];
-    final fresh = othersNewEvents(act(const []), act(burst), 'me', now: now);
+    final fresh = newNoticeEvents(act(const []), act(burst), 'me', now: now);
     expect(fresh.map((e) => e.id), [15]);
   });
 
   test('różne urządzenia i osoby to osobne powiadomienia, w kolejności zdarzeń', () {
-    final fresh = othersNewEvents(
+    final fresh = newNoticeEvents(
       act(const []),
       act([
         ev(3, 'command', actor: 'bartek', device: 'd1', cmd: 'open'),
@@ -111,12 +111,12 @@ void main() {
 
   test('dołączenie nowego domownika: powiadomienie u pozostałych, nie u niego', () {
     final joined = act([ev(7, 'member_joined', actor: 'nowy')]);
-    expect(othersNewEvents(act(const []), joined, 'me', now: now).map((e) => e.id), [7]);
-    expect(othersNewEvents(act(const []), joined, 'nowy', now: now), isEmpty);
+    expect(newNoticeEvents(act(const []), joined, 'me', now: now).map((e) => e.id), [7]);
+    expect(newNoticeEvents(act(const []), joined, 'nowy', now: now), isEmpty);
   });
 
   test('zmiany ustawień i stany nie wyskakują', () {
-    final fresh = othersNewEvents(
+    final fresh = newNoticeEvents(
       act(const []),
       act([ev(3, 'room_renamed', actor: 'anna'), ev(2, 'state_changed'), ev(1, 'invite_created', actor: 'anna')]),
       'me',
@@ -165,9 +165,30 @@ void main() {
       final e = member(3, 'member_role_changed', actor: 'admin', user: 'anna', to: 'admin');
       expect(noticeFor(l, e, const {}, members, me: 'anna').what, l.noticeYourRole(l.roleAdmin));
       expect(noticeFor(l, e, const {}, members, me: 'bartek').what, l.noticeRoleChanged('Anna', l.roleAdmin));
-      // Obie strony dostają powiadomienie, administrator (autor) – nie.
-      expect(othersNewEvents(act(const []), act([e]), 'anna', now: now), hasLength(1));
-      expect(othersNewEvents(act(const []), act([e]), 'admin', now: now), isEmpty);
+      // Każda strona dostaje powiadomienie — także administrator (autor).
+      expect(newNoticeEvents(act(const []), act([e]), 'anna', now: now), hasLength(1));
+      expect(newNoticeEvents(act(const []), act([e]), 'bartek', now: now), hasLength(1));
+      expect(newNoticeEvents(act(const []), act([e]), 'admin', now: now), hasLength(1));
+      expect(noticeFor(l, e, const {}, members, me: 'admin').what, l.noticeYouChangedRole('Anna', l.roleAdmin));
+    });
+
+    test('zmiana nazwy domu: wszyscy, autor po swojemu', () {
+      final e = ActivityEvent(
+          id: 9, homeId: 'h', kind: 'home_renamed', actorId: 'admin', payload: const {'from': 'Dom', 'to': 'Willa'}, createdAt: now);
+      expect(newNoticeEvents(act(const []), act([e]), 'admin', now: now), hasLength(1));
+      expect(newNoticeEvents(act(const []), act([e]), 'anna', now: now), hasLength(1));
+      expect(noticeFor(l, e, const {}, members, me: 'admin').what, l.noticeYouRenamedHome('Willa'));
+      expect(noticeFor(l, e, const {}, members, me: 'anna').what, l.noticeHomeRenamed('Willa'));
+    });
+
+    test('usunięcie przez administratora: on też dostaje powiadomienie', () {
+      final kicked = member(10, 'member_removed', actor: 'admin', user: 'anna');
+      expect(newNoticeEvents(act(const []), act([kicked]), 'admin', now: now), hasLength(1));
+      expect(noticeFor(l, kicked, const {}, members, me: 'admin').what, l.noticeYouRemoved('Anna'));
+      // Samodzielne opuszczenie: autor ma osobną kartę „Opuściłeś(-aś)…”.
+      final left = member(11, 'member_removed', actor: 'anna', user: 'anna');
+      expect(newNoticeEvents(act(const []), act([left]), 'anna', now: now), isEmpty);
+      expect(newNoticeEvents(act(const []), act([left]), 'admin', now: now), hasLength(1));
     });
 
     test('Historia: domownicy w osobnej zakładce', () {

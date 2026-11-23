@@ -2213,6 +2213,30 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Usunięto Cię z domu „{home}”'**
   String noticeYouWereRemoved(String home);
+
+  /// No description provided for @noticeYouRemoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'usunąłeś(-aś) z domu: {name}'**
+  String noticeYouRemoved(String name);
+
+  /// No description provided for @noticeYouChangedRole.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmieniłeś(-aś) rolę: {name} – {role}'**
+  String noticeYouChangedRole(String name, String role);
+
+  /// No description provided for @noticeHomeRenamed.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmienił(a) nazwę domu na „{home}”'**
+  String noticeHomeRenamed(String home);
+
+  /// No description provided for @noticeYouRenamedHome.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmieniłeś(-aś) nazwę domu na „{home}”'**
+  String noticeYouRenamedHome(String home);
 }
 
 class _AppLocalizationsDelegate

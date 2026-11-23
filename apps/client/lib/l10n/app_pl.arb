@@ -739,5 +739,40 @@
         "type": "String"
       }
     }
+  },
+  "noticeYouRemoved": "usunąłeś(-aś) z domu: {name}",
+  "@noticeYouRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeYouChangedRole": "zmieniłeś(-aś) rolę: {name} – {role}",
+  "@noticeYouChangedRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeHomeRenamed": "zmienił(a) nazwę domu na „{home}”",
+  "@noticeHomeRenamed": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeYouRenamedHome": "zmieniłeś(-aś) nazwę domu na „{home}”",
+  "@noticeYouRenamedHome": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      }
+    }
   }
 }

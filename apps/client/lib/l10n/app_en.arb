@@ -351,5 +351,9 @@
   "noticeRoleChanged": "changed the role: {name} – {role}",
   "noticeYourRole": "changed your role to: {role}",
   "noticeYouLeft": "You left “{home}”",
-  "noticeYouWereRemoved": "You were removed from “{home}”"
+  "noticeYouWereRemoved": "You were removed from “{home}”",
+  "noticeYouRemoved": "you removed {name} from the home",
+  "noticeYouChangedRole": "you changed the role: {name} – {role}",
+  "noticeHomeRenamed": "renamed the home to “{home}”",
+  "noticeYouRenamedHome": "you renamed the home to “{home}”"
 }

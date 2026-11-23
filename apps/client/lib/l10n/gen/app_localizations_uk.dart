@@ -1230,4 +1230,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String noticeYouWereRemoved(String home) {
     return 'Вас видалено з дому «$home»';
   }
+
+  @override
+  String noticeYouRemoved(String name) {
+    return 'ви видалили з дому: $name';
+  }
+
+  @override
+  String noticeYouChangedRole(String name, String role) {
+    return 'ви змінили роль: $name – $role';
+  }
+
+  @override
+  String noticeHomeRenamed(String home) {
+    return 'перейменував(-ла) дім на «$home»';
+  }
+
+  @override
+  String noticeYouRenamedHome(String home) {
+    return 'ви перейменували дім на «$home»';
+  }
 }
