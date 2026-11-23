@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router.dart';
-import '../../data/device_control.dart';
+import '../../data/home_context.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
@@ -22,7 +22,8 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final devices = ref.watch(visibleDevicesProvider);
+    final devices = ref.watch(homeDevicesProvider);
+    final rooms = ref.watch(roomsProvider);
 
     return PageScaffold(
       title: l.navDevices,
@@ -60,7 +61,21 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                DeviceGrid(devices: shown),
+                if (rooms.isEmpty)
+                  DeviceGrid(devices: shown)
+                else
+                  for (final (title, group) in [
+                    for (final r in rooms) (r.name, shown.where((d) => d.roomId == r.id).toList()),
+                    (l.noRoom, shown.where((d) => !rooms.any((r) => r.id == d.roomId)).toList()),
+                  ])
+                    if (group.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 12),
+                        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+                      ),
+                      DeviceGrid(devices: group),
+                      const SizedBox(height: 20),
+                    ],
               ],
             );
           },
