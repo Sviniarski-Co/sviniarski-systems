@@ -15,6 +15,45 @@ class InviteException implements Exception {
   const InviteException();
 }
 
+/// Akcja do wykonania w aplikacji (urządzenia i sceny wykonuje Hub).
+sealed class AssistantClientAction {
+  const AssistantClientAction();
+
+  static AssistantClientAction? fromJson(Map<String, dynamic> j) => switch (j['type']) {
+        'navigate' => AssistantNavigate(j['screen'] as String, roomId: j['roomId'] as String?),
+        'setting' => AssistantSetting(j['name'] as String, value: j['value'] as bool?),
+        _ => null,
+      };
+}
+
+class AssistantNavigate extends AssistantClientAction {
+  const AssistantNavigate(this.screen, {this.roomId});
+  final String screen;
+  final String? roomId;
+}
+
+class AssistantSetting extends AssistantClientAction {
+  const AssistantSetting(this.name, {this.value});
+  final String name;
+  final bool? value;
+}
+
+class AssistantReply {
+  const AssistantReply({
+    required this.reply,
+    this.actions = const [],
+    this.executed = 0,
+    this.failed = 0,
+    this.denied = 0,
+  });
+
+  final String reply;
+  final List<AssistantClientAction> actions;
+  final int executed;
+  final int failed;
+  final int denied;
+}
+
 /// Wszystko, co aplikacja wie o domu: urządzenia, pokoje, sceny,
 /// integracje i domownicy. Strumienie zwracają dane ze wszystkich domów
 /// użytkownika (RLS w bazie i tak ogranicza je do jego domów) —
@@ -45,6 +84,13 @@ abstract class HomeRepository {
   Future<void> saveScene(Scene scene);
   Future<void> deleteScene(String sceneId);
   Future<SceneRunResult> runScene(Scene scene);
+
+  // Asystent AI (przez Hub)
+  Future<AssistantReply> askAssistant({
+    required String homeId,
+    required String locale,
+    required List<({bool fromUser, String text})> messages,
+  });
 
   // Integracje
   Stream<List<IntegrationInfo>> watchIntegrations();
@@ -233,6 +279,33 @@ class SupabaseHomeRepository extends HomeRepository {
     return SceneRunResult(
       total: (res['total'] as num?)?.toInt() ?? 0,
       failed: (res['failed'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  // ───────── Asystent ─────────
+
+  @override
+  Future<AssistantReply> askAssistant({
+    required String homeId,
+    required String locale,
+    required List<({bool fromUser, String text})> messages,
+  }) async {
+    final res = await _hub.post('/v1/assistant', {
+      'homeId': homeId,
+      'locale': locale,
+      'messages': [
+        for (final m in messages) {'role': m.fromUser ? 'user' : 'assistant', 'content': m.text},
+      ],
+    });
+    return AssistantReply(
+      reply: res['reply'] as String? ?? '',
+      actions: [
+        for (final a in (res['clientActions'] as List? ?? const []))
+          ?AssistantClientAction.fromJson(Map<String, dynamic>.from(a as Map)),
+      ],
+      executed: (res['executed'] as num?)?.toInt() ?? 0,
+      failed: (res['failed'] as num?)?.toInt() ?? 0,
+      denied: (res['denied'] as num?)?.toInt() ?? 0,
     );
   }
 

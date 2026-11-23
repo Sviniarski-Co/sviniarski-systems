@@ -489,7 +489,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantNotUnderstood.
   ///
   /// In pl, this message translates to:
-  /// **'Jeszcze tego nie rozumiem. Pełny asystent AI pojawi się wkrótce – na razie potrafię nawigować i zmieniać ustawienia dostępności.'**
+  /// **'Jeszcze tego nie rozumiem. Spróbuj prościej, np. „włącz światło w kuchni” albo „uruchom scenę Dobranoc”.'**
   String get assistantNotUnderstood;
 
   /// No description provided for @assistantNavigating.
@@ -503,12 +503,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Gotowe!'**
   String get assistantDone;
-
-  /// No description provided for @assistantPreview.
-  ///
-  /// In pl, this message translates to:
-  /// **'Wersja podglądowa'**
-  String get assistantPreview;
 
   /// No description provided for @settingsAccount.
   ///
@@ -1199,6 +1193,42 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Uruchamiam scenę „{name}”'**
   String assistantSceneDone(String name);
+
+  /// No description provided for @assistantSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'AI · bez Twoich danych osobowych'**
+  String get assistantSubtitle;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In pl, this message translates to:
+  /// **'Myślę…'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantRateLimited.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dużo pytań naraz – spróbuj za kilka minut.'**
+  String get assistantRateLimited;
+
+  /// No description provided for @assistantAiUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Asystent AI jest chwilowo niedostępny. Proste polecenia nadal działają.'**
+  String get assistantAiUnavailable;
+
+  /// No description provided for @assistantNoPermission.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie masz uprawnień do sterowania w tym domu.'**
+  String get assistantNoPermission;
+
+  /// No description provided for @assistantActionsFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wykonać poleceń: {count}'**
+  String assistantActionsFailed(int count);
 }
 
 class _AppLocalizationsDelegate

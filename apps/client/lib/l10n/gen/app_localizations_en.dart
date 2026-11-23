@@ -216,7 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantNotUnderstood =>
-      'I don\'t understand that yet. The full AI assistant is coming soon – for now I can navigate and change accessibility settings.';
+      'I do not understand that yet. Try something simpler, e.g. “turn on the kitchen light” or “run scene Good night”.';
 
   @override
   String assistantNavigating(String target) {
@@ -225,9 +225,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantDone => 'Done!';
-
-  @override
-  String get assistantPreview => 'Preview';
 
   @override
   String get settingsAccount => 'Account';
@@ -641,5 +638,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assistantSceneDone(String name) {
     return 'Starting scene “$name”';
+  }
+
+  @override
+  String get assistantSubtitle => 'AI · without your personal data';
+
+  @override
+  String get assistantThinking => 'Thinking…';
+
+  @override
+  String get assistantRateLimited =>
+      'Lots of questions at once – try again in a few minutes.';
+
+  @override
+  String get assistantAiUnavailable =>
+      'The AI assistant is temporarily unavailable. Simple commands still work.';
+
+  @override
+  String get assistantNoPermission =>
+      'You do not have permission to control this home.';
+
+  @override
+  String assistantActionsFailed(int count) {
+    return 'Commands that failed: $count';
   }
 }
