@@ -1174,4 +1174,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyOpenDevice => 'Pokaż';
+
+  @override
+  String get emailNotConfirmed =>
+      'To konto nie jest jeszcze potwierdzone. Kliknij link z e-maila albo wyślij go ponownie.';
+
+  @override
+  String get resendConfirmation => 'Wyślij e-mail ponownie';
+
+  @override
+  String get confirmationResent =>
+      'Wysłaliśmy nowy link. Sprawdź też folder Spam.';
+
+  @override
+  String get emailRateLimited =>
+      'Wysłano już kilka maili – spróbuj ponownie za kilka minut.';
 }

@@ -337,5 +337,9 @@
   "historyIntegrationConnected": "Підключено {provider}",
   "historyIntegrationDisconnected": "Відключено {provider}",
   "historyShowMore": "Показати старіші",
-  "historyOpenDevice": "Показати"
+  "historyOpenDevice": "Показати",
+  "emailNotConfirmed": "Цей обліковий запис ще не підтверджено. Перейдіть за посиланням з листа або надішліть його ще раз.",
+  "resendConfirmation": "Надіслати лист ще раз",
+  "confirmationResent": "Ми надіслали нове посилання. Перевірте також папку «Спам».",
+  "emailRateLimited": "Уже надіслано кілька листів – спробуйте ще раз за кілька хвилин."
 }

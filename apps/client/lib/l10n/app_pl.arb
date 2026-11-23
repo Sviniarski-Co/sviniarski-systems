@@ -673,5 +673,9 @@
     }
   },
   "historyShowMore": "Pokaż starsze",
-  "historyOpenDevice": "Pokaż"
+  "historyOpenDevice": "Pokaż",
+  "emailNotConfirmed": "To konto nie jest jeszcze potwierdzone. Kliknij link z e-maila albo wyślij go ponownie.",
+  "resendConfirmation": "Wyślij e-mail ponownie",
+  "confirmationResent": "Wysłaliśmy nowy link. Sprawdź też folder Spam.",
+  "emailRateLimited": "Wysłano już kilka maili – spróbuj ponownie za kilka minut."
 }

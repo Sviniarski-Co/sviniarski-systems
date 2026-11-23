@@ -28,6 +28,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   String? _error;
   String? _info;
 
+  /// Konto czeka na potwierdzenie e-mailem — pokazujemy „Wyślij ponownie”.
+  bool _canResend = false;
+
   @override
   void dispose() {
     _email.dispose();
@@ -42,6 +45,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _busy = true;
       _error = null;
       _info = null;
+      _canResend = false;
     });
     final auth = ref.read(authRepositoryProvider);
     try {
@@ -52,15 +56,49 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           locale: Localizations.localeOf(context).languageCode,
         );
         if (r == SignUpResult.confirmEmail && mounted) {
-          setState(() => _info = l.checkEmailConfirm);
+          setState(() {
+            _info = l.checkEmailConfirm;
+            _canResend = true;
+          });
         }
       } else {
         await auth.signIn(_email.text.trim(), _password.text);
       }
     } on AuthException catch (e) {
-      setState(() => _error = e.message.isEmpty ? l.authErrorGeneric : e.message);
+      setState(() {
+        if (e.code == 'email_not_confirmed') {
+          _error = l.emailNotConfirmed;
+          _canResend = true;
+        } else {
+          _error = e.message.isEmpty ? l.authErrorGeneric : e.message;
+        }
+      });
     } catch (_) {
       setState(() => _error = l.authErrorGeneric);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resend() async {
+    final l = AppLocalizations.of(context);
+    final email = _email.text.trim();
+    if (email.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).resendConfirmation(email);
+      if (mounted) setState(() => _info = l.confirmationResent);
+    } on AuthException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.code == 'over_email_send_rate_limit'
+            ? l.emailRateLimited
+            : (e.message.isEmpty ? l.authErrorGeneric : e.message));
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = l.authErrorGeneric);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -203,6 +241,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   const SizedBox(height: 14),
                   _Notice(icon: Icons.mark_email_read_outlined, text: _info!),
                 ],
+                if (_canResend && !auth.isDemo)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _busy ? null : _resend,
+                      icon: const Icon(Icons.forward_to_inbox_outlined),
+                      label: Text(l.resendConfirmation),
+                    ),
+                  ),
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _busy ? null : _submit,

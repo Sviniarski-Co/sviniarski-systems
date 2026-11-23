@@ -29,8 +29,11 @@ class AppUser {
 enum SignUpResult { signedIn, confirmEmail }
 
 class AuthException implements Exception {
-  AuthException(this.message);
+  AuthException(this.message, {this.code});
   final String message;
+
+  /// Kod błędu Supabase, np. `email_not_confirmed`, `over_email_send_rate_limit`.
+  final String? code;
   @override
   String toString() => message;
 }
@@ -77,6 +80,9 @@ abstract class AuthRepository extends ChangeNotifier {
   bool get twoFactorEnabled;
 
   Future<void> signIn(String email, String password);
+
+  /// Wysyła ponownie e-mail z linkiem potwierdzającym założenie konta.
+  Future<void> resendConfirmation(String email);
 
   /// Logowanie kontem Google (OAuth). Na webie strona przechodzi do Google
   /// i wraca; w aplikacjach mobilnych powrót przez sviniarski://login-callback.
@@ -164,7 +170,20 @@ class SupabaseAuthRepository extends AuthRepository {
     try {
       await _client.auth.signInWithPassword(email: email, password: password);
     } on sb.AuthException catch (e) {
-      throw AuthException(e.message);
+      throw AuthException(e.message, code: e.code);
+    }
+  }
+
+  @override
+  Future<void> resendConfirmation(String email) async {
+    try {
+      await _client.auth.resend(
+        type: sb.OtpType.signup,
+        email: email,
+        emailRedirectTo: kIsWeb ? Uri.base.origin : null,
+      );
+    } on sb.AuthException catch (e) {
+      throw AuthException(e.message, code: e.code);
     }
   }
 
@@ -330,6 +349,9 @@ class DemoAuthRepository extends AuthRepository {
 
   @override
   Future<void> signInWithGoogle() async => throw AuthException('demo');
+
+  @override
+  Future<void> resendConfirmation(String email) async {}
 
   @override
   Future<void> verifySecondFactor(String code) async {}
