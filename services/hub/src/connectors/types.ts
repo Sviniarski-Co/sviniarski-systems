@@ -10,11 +10,17 @@ export type DeviceType =
   | 'switch'
   | 'socket'
   | 'dimmer'
+  | 'rgb_light'
   | 'roller_shutter'
   | 'gate'
+  | 'garage_door'
+  | 'lock'
+  | 'valve'
+  | 'thermostat'
   | 'thermometer'
   | 'humidity'
   | 'energy_meter'
+  | 'counter'
   | 'sensor'
   | 'other';
 
@@ -26,7 +32,11 @@ export type Capability =
   | 'temperature'
   | 'humidity'
   | 'power'
-  | 'energy';
+  | 'energy'
+  | 'color'
+  | 'step'
+  | 'counter'
+  | 'value';
 
 export interface UnifiedDevice {
   externalId: string;
@@ -46,7 +56,13 @@ export type Command =
   | { kind: 'stop' }
   | { kind: 'open' }
   | { kind: 'close' }
-  | { kind: 'open_close' };
+  | { kind: 'open_close' }
+  /** Rolety: jeden przycisk – jedź / stop / jedź w drugą stronę / stop. */
+  | { kind: 'step_by_step' }
+  | { kind: 'up_or_stop' }
+  | { kind: 'down_or_stop' }
+  /** Kolor RGB "#RRGGBB" + jasność koloru 0–100. */
+  | { kind: 'set_color'; color: string; value?: number };
 
 export interface OAuthTokens {
   accessToken: string;
