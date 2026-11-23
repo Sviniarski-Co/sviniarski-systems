@@ -1,0 +1,25 @@
+# Sekrety
+.env
+.env.*
+!.env.example
+env.json
+apps/client/env.json
+
+# Node
+node_modules/
+dist/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Systemowe
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+
+# Narzędzia lokalne
+.claude/
