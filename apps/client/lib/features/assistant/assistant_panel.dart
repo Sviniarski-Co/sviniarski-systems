@@ -8,6 +8,7 @@ import '../../core/router.dart';
 import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../data/hub_client.dart';
+import '../shared/labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -165,7 +166,10 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
       for (final a in r.actions) {
         _applyClientAction(a);
       }
+      // Co Hub faktycznie wykonał – użytkownik widzi prawdę, nie tylko deklarację modelu.
       final notes = [
+        for (final d in r.done)
+          '✓ ${d.name}${d.command == null ? ' (${l.scenesTitle.toLowerCase()})' : ': ${commandLabel(l, d.command!).toLowerCase()}'}',
         if (r.denied > 0) l.assistantNoPermission,
         if (r.failed > 0) l.assistantActionsFailed(r.failed),
       ];
