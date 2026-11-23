@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../shared/labels.dart';
 import 'device_controls.dart';
+import '../integrations/provider_logo.dart';
 
 /// Kafelek urządzenia. Kontrolki zależą od typu, nie od marki –
 /// przekaźnik Supli i Sonoff wyglądają i działają tak samo.
@@ -74,7 +75,13 @@ class DeviceTile extends ConsumerWidget {
         if (!d.online)
           _Badge(label: l.deviceOffline, color: scheme.error)
         else
-          _Badge(label: d.provider.displayName, color: scheme.onSurfaceVariant),
+          Tooltip(
+            message: d.provider.displayName,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: ProviderLogo(provider: d.provider, size: 22),
+            ),
+          ),
         if (canManage) _DeviceMenu(device: d),
       ],
     );
