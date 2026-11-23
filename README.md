@@ -1,87 +1,184 @@
+<div align="center">
+
+<img src="docs/assets/logo.webp" alt="Sviniarski Systems Logo" width="200"/>
+
 # Sviniarski Systems
 
-**innovations for all generations**: jedna aplikacja do całego smart home.
-Łączy Supla i eWeLink (później kolejne systemy), działa bez reklam na web, Windows, macOS, iOS i Androidzie.
+### innovations for all generations
 
-## Struktura
+[![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Node%2024-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-5-000000?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
+[![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
+[![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
+
+**Sviniarski Systems** is one app for the whole smart home: it brings **Supla** and **eWeLink** devices together in one place, ad-free, on web, Windows, macOS, iOS and Android. Rooms, scenes and an AI assistant work across brands, and accessibility is built in from the very first screen.
+
+[Source Code](https://github.com/1xnmx1/sviniarski-systems) · [API coverage](docs/INTEGRATIONS-PARITY.md) · [Backlog](docs/TODO.md)
+
+</div>
+
+## 🧰 Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| **Languages** | Dart, TypeScript, SQL |
+| **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, gen-l10n (Polish, English, German, Ukrainian) |
+| **Backend ("Hub")** | Node.js 24, Fastify 5, Zod, supabase-js; Supla and eWeLink connectors, state sync, history sampler, AI assistant |
+| **Data & accounts** | Supabase: Postgres, Auth (many devices at once), Realtime, Row Level Security, SQL functions |
+| **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
+| **Security** | AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit |
+| **Deployment** | Docker (x86 and ARM64), Cloudflare Tunnel; the Hub can run at home on a Raspberry Pi or mini PC |
+| **Testing** | `node:test` (37 Hub tests), `flutter_test` (14 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+
+## ❓ The Problem
+
+A smart home quickly turns into a collection of apps: Supla for the gate, blinds and energy meter, eWeLink for sockets and sensors, each with its own look, its own account and its own ads. None of them knows about the other, so a simple "Leaving home" scene that turns off the lights from both systems and closes the gate is impossible.
+
+These apps also rarely think about the whole family. An older person needs large text and high contrast, a child needs simple buttons, a guest only needs to look. Nobody wants to learn three apps just to close the garage.
+
+---
+
+## 💡 Our Solution
+
+Sviniarski Systems merges every system into one coherent home. You sign in once, and your connected integrations are instantly available on every device you use.
+
+| Part | Role |
+|---|---|
+| 📱 **Flutter app** | One codebase for every platform; controls depend on the device type, not the brand |
+| 🧠 **Hub** | Talks to the Supla and eWeLink APIs, syncs state, runs scenes, records reading history and powers the AI assistant |
+| 🗄️ **Supabase** | Accounts, homes, members, rooms, scenes and devices, with permissions enforced in the database itself |
+
+> **Privacy is built in, not bolted on.** Supla and eWeLink tokens are encrypted in the Hub and never reach the app. Simple commands are understood by a local parser on the device. The AI model only receives the question and the home state under short aliases (`d1`, `r1`, `s1`): no e-mails, no database IDs, no tokens, and the provider does not train on this data.
+
+---
+
+## ✅ The Working Prototype
+
+| Feature | What it does |
+|---|---|
+| 🔐 **Accounts & homes** | Sign in on many devices at once, multiple homes, roles (owner, admin, member, child, guest), one-time invite codes |
+| ♿ **Accessibility in the navbar** | Text size, underlined links and buttons, yellow-on-black high contrast, light / dark / OLED black theme, accent colour, reduced motion, 4 languages |
+| 🏠 **Rooms & favourites** | Rooms with icons, device assignment, favourites on the dashboard, temperature and active-device count on every room card |
+| ✨ **Cross-brand scenes** | Scene editor with "Use current state": set your home the way you like it and save it with one click |
+| 🚪 **Gate & garage, doorbell-style** | State from the opening sensor plus **Open**, **Step** (open → stop → close → stop) and **Close**; the app never guesses, it shows what the sensor reports |
+| ⚡ **Energy meter** | Every phase: voltage, current, active, reactive and apparent power, cos φ, frequency, energy; cost; 24 h / 7 day / 30 day charts and daily usage |
+| 🔌 **Full Supla support** | Every channel function: lights, RGB with a colour picker, dimmers, roller blinds with step mode, gates, garages, locks, valves, thermostats, gas, water and heat meters, and sensors |
+| 🤖 **AI assistant** | Understands natural sentences ("make the kitchen cosy", "I'm going to bed"), controls devices, runs scenes, answers questions about the home and shows a **"✓" for every action actually executed** |
+| 🧪 **Demo home** | Sample devices with a week of history, so you can try the app before connecting your own installation |
+
+---
+
+## 🛠️ Behind the Build
 
 ```
-apps/client/        Aplikacja Flutter (web, Windows, macOS, iOS, Android)
-services/hub/       Sviniarski Hub: Node.js + TypeScript (integracje, automatyzacje, AI)
-supabase/           Migracje bazy danych (konta, domy, urządzenia, RLS)
+[Flutter: web / Windows / macOS / iOS / Android]
+        │  Supabase Auth (JWT) + Realtime
+        ▼
+[Supabase: accounts, homes, rooms, scenes, devices, history (RLS)]
+        ▲
+        │ service-role key (Hub only)
+[Sviniarski Hub: Docker, Cloudflare Tunnel]
+   ├─ Supla Cloud API (personal token or OAuth2)
+   ├─ eWeLink Open API (OAuth2 + WebSocket), in progress
+   ├─ state sync and history samples every 5 min
+   └─ AI assistant → Cloudflare Workers AI
 ```
 
-```
-[Flutter]  ──Auth/Realtime──▶  [Supabase: konta, domy, urządzenia]
-                                        ▲
-                                        │ service role
-[Hub (Docker, Cloudflare Tunnel)] ──────┘
-   ├─ Supla Cloud API (OAuth2)
-   ├─ eWeLink API (OAuth2 + WebSocket)
-   ├─ silnik automatyzacji między markami
-   └─ agent AI
-```
+- 🔄 **One device model for every brand.** The Hub translates Supla channels (and soon eWeLink devices) into shared types and capabilities. A Supla relay and a Sonoff socket look and behave the same, and scenes span both brands at once.
+- 🛡️ **Permissions live in the database, not the app.** Every table has an RLS policy and explicit GRANTs. Members only see their own homes, the client cannot change device state behind the Hub's back, and nobody but the Hub can read the encrypted tokens.
+- 🤖 **The model never acts on its own.** It replies with strict JSON proposing actions. The Hub maps aliases to real IDs, checks that the device belongs to the home and that the user is allowed to control it, and only then executes the commands.
+- 📈 **History the API doesn't provide.** Supla's API does not expose energy-meter history, so the Hub records the readings itself and a SQL function aggregates them for charts (average, minimum, maximum, last value).
+- ⚡ **Instant feedback.** Tiles show the predicted state right after a tap and hand over to the real state as soon as it arrives via Realtime. Pulse-controlled gates and blinds are the exception: there, the sensor always has the final word.
 
-Tokeny Supli i eWeLink są szyfrowane w Hubie (AES-256-GCM) i nigdy nie trafiają do aplikacji.
-Dzięki temu po zalogowaniu na nowym urządzeniu wszystkie integracje działają od razu.
+---
 
-## Uruchomienie aplikacji
+## 🧗 Challenges and Discoveries
 
-> **Uwaga (Windows):** Flutter jest zainstalowany w `C:\Program Files\flutter`. Spacja w ścieżce psuje
-> kompilację natywnych zależności, więc trzeba używać krótkiej ścieżki `C:\PROGRA~1\flutter\bin\flutter.bat`.
-> Lepiej przenieść Fluttera do np. `C:\dev\flutter`.
-> Budowanie aplikacji Windows wymaga też włączenia **Trybu dewelopera** (`start ms-settings:developers`).
+| Challenge | What we learned |
+|---|---|
+| 🔍 **Gaps in vendor APIs** | Supla's public API has no meter history and no scene management, and eWeLink shares full device protocols only with paying partners. We mapped every function of both APIs in a [coverage table](docs/INTEGRATIONS-PARITY.md) and fill the gaps on our side. |
+| 🤖 **Choosing the AI model** | The first model "thought" for 10–27 seconds and cut its answers short. Benchmarking several models on a recreated home pointed to Mistral Small 3.1: answers in about one second with correct actions. |
+| 🗣️ **A model that promises but doesn't act** | The model said "turning off" without sending an action, or switched on a "substitute" for a device that didn't exist. Clear rules in the prompt, a descriptive home context and a visible list of executed actions fixed it. |
+| 🔤 **Polish words in a simple parser** | "Przy**ciemn**ij światło" ("dim the light") switched the app to dark mode. Theme and navigation commands now require explicit keywords, and every such case has a test. |
+| 🚪 **A gate that stops by itself** | With pulse control you cannot predict what a tap will do. The app doesn't guess the state, it waits for the sensor, and Open and Close only send a pulse when it makes sense. |
+| 🧩 **Platform surprises** | A space in the Flutter install path broke native builds, and an empty JSON body on `DELETE` was rejected by the server. Each issue has a fix and an explanation in the commit history. |
+
+---
+
+## 🚀 Getting Started
+
+**Requirements:** Flutter 3.47+, Node.js 24+, a Supabase project (the free plan is enough).
 
 ```powershell
+# App (without configuration it starts in offline mode with a demo home)
 cd apps/client
-C:\PROGRA~1\flutter\bin\flutter.bat run -d chrome
+flutter run -d chrome
+
+# With the backend: copy env.example.json to env.json and fill it in
+flutter run -d chrome --dart-define-from-file=env.json
 ```
 
-Bez konfiguracji aplikacja startuje w **trybie demo**: logowanie dowolnym e-mailem, dane lokalne.
-Z backendem: skopiuj `env.example.json` do `env.json`, uzupełnij i uruchom z `--dart-define-from-file=env.json`.
-
-Testy: `flutter test`, analiza: `flutter analyze`.
-
-## Supabase
-
-1. Załóż darmowy projekt na supabase.com.
-2. Wykonaj `supabase/migrations/20261123000000_init.sql` (SQL Editor albo `supabase db push`).
-3. URL i klucz *publishable* wpisz do `apps/client/env.json`, a klucz *secret* do `services/hub/.env`.
-
-## Łączenie Supli
-
-Najszybciej przez **token osobisty**: Supla Cloud → Moje konto → Integracje → Tokeny dostępu.
-Zaznacz kanały (odczyt i wykonywanie akcji), urządzenia (odczyt) i konto (odczyt), potem wklej token w aplikacji (Integracje → Supla → Połącz).
-Logowanie OAuth („Zaloguj przez Supla”) zadziała po zarejestrowaniu aplikacji w Supla Cloud i wpisaniu `SUPLA_CLIENT_ID` i `SUPLA_CLIENT_SECRET` do `.env` Huba.
-Redirect URI to `{HUB_PUBLIC_URL}/v1/integrations/supla/callback`.
-
-Supla nie wysyła zmian sama, więc Hub odpytuje ją co `SYNC_INTERVAL_SECONDS` (domyślnie 15 s), a po każdym poleceniu dodatkowo po ~1,5 s.
-
-## Hub
-
 ```powershell
+# Hub
 cd services/hub
 npm install
-copy .env.example .env   # uzupełnij
+copy .env.example .env   # fill in the keys
 npm run dev              # http://localhost:8787/health
 npm test
 ```
 
-Na własnym sprzęcie (Raspberry Pi, mini-PC) lub darmowym VPS-ie Oracle Always Free:
+**Database:** run the files in [`supabase/migrations`](supabase/migrations) in order in the Supabase SQL Editor.
 
-```bash
-docker compose --profile tunnel up -d
+**Supla:** in the app go to Integrations → Supla and paste a personal access token (Supla Cloud → My account → Integrations → Personal access tokens).
+
+**AI assistant:** set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN` in `services/hub/.env` (dash.cloudflare.com → AI → Workers AI → Use REST API).
+
+**On your own hardware:** `docker compose --profile tunnel up -d` in `services/hub` runs the Hub behind Cloudflare Tunnel, without opening any ports on your router.
+
+<details>
+<summary><b>Repository structure</b></summary>
+
+```
+apps/client/          Flutter app
+services/hub/         Hub (Fastify + TypeScript)
+supabase/migrations/  Database schema, RLS and SQL functions
+supabase/templates/   Branded auth e-mail templates (4 languages)
+docs/                 API coverage, backlog, logo
 ```
 
-## Plan
+</details>
 
-| Faza | Zakres | Stan |
-|---|---|---|
-| 0 | Monorepo, system kolorów, schemat bazy, szkielet Huba | ✅ |
-| 1 | Logowanie, pasek dostępności, motywy, 4 języki, dymek asystenta (lokalny) | ✅ (logowanie demo; Supabase po podpięciu kluczy) |
-| 2 | Supla: OAuth, urządzenia, sterowanie, stan na żywo | ✅ kod gotowy, do przetestowania na koncie Supli |
-| 3 | eWeLink: OAuth, WebSocket, sterowanie | ⏳ |
-| 4 | Pokoje, ulubione, sceny, domownicy i role, dom demonstracyjny | ✅ |
-| 5 | Asystent AI (Cloudflare Workers AI, Mistral Small 3.1): sterowanie, sceny, nawigacja, pytania o dom; bez danych osobowych | ✅ (głos – później) |
-| 6 | Automatyzacje między markami, harmonogramy, push | ⏳ |
-| 7 | Sklepy, instalatory Windows/macOS, hosting web | ⏳ |
+---
+
+## 🎯 Results and Next Steps
+
+The whole product skeleton already works: accounts, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 37 tests, the app 14, and the database migrations and security policies are verified on a real Postgres engine.
+
+### ⚠️ Current limitations
+
+- Some Supla actions are documented only in the old wiki and still need confirming on a real installation
+- The eWeLink integration is designed but not implemented yet
+- Supabase e-mails need a custom domain and SMTP server
+- The Hub currently runs locally; the tunnel and domain are planned
+
+### 🗺️ Next steps
+
+- [ ] Supla management: schedules, channel groups, direct links, IO devices, locations, channel configuration, CSV export
+- [ ] eWeLink: OAuth, live state over WebSocket, every device type, timers, groups, sharing
+- [ ] Cross-brand "if → then" automations and a home timeline
+- [ ] Voice control and spoken assistant replies
+- [ ] Domain, Cloudflare Tunnel and app store releases
+
+---
+
+<div align="center">
+
+Built with ☕ & ❤️ by **Sviniarski Systems**
+
+[Source Code](https://github.com/1xnmx1/sviniarski-systems)
+
+</div>
