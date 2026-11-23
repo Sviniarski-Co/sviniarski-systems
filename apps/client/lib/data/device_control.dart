@@ -2,11 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/auth/auth_repository.dart';
 import '../domain/device.dart';
+import '../domain/home.dart';
 import 'home_repository.dart';
 
+/// Urządzenia ze wszystkich domów użytkownika, prosto z repozytorium.
+final devicesProvider = StreamProvider<List<Device>>((ref) {
+  ref.watch(authRepositoryProvider.select((a) => a.currentUser?.id));
+  return ref.watch(homeRepositoryProvider).watchDevices();
+});
+
 /// Stany „w locie”: po kliknięciu UI od razu pokazuje przewidywany stan,
-/// a po kilku sekundach oddaje głos prawdziwemu stanowi z Huba.
+/// a po kilku sekundach oddaje głos prawdziwemu stanowi z bazy.
 final _pendingProvider =
     NotifierProvider<_PendingNotifier, Map<String, Device>>(_PendingNotifier.new);
 
@@ -33,15 +41,55 @@ class DeviceControl {
 
   static const _holdOptimistic = Duration(seconds: 4);
 
-  Future<void> send(Device device, DeviceCommand command) async {
+  HomeRepository get _repo => _ref.read(homeRepositoryProvider);
+
+  Future<void> _optimistic(Device next, Future<void> Function() action) async {
     final pending = _ref.read(_pendingProvider.notifier);
-    pending.put(device.applyOptimistic(command));
+    pending.put(next);
     try {
-      await _ref.read(homeRepositoryProvider).send(device, command);
-      Timer(_holdOptimistic, () => pending.remove(device.id));
+      await action();
+      Timer(_holdOptimistic, () => pending.remove(next.id));
     } catch (_) {
-      pending.remove(device.id);
+      pending.remove(next.id);
       rethrow;
+    }
+  }
+
+  Future<void> send(Device device, DeviceCommand command) =>
+      _optimistic(device.applyOptimistic(command), () => _repo.send(device, command));
+
+  Future<void> setFavorite(Device device, bool favorite) {
+    final next = device.copyWith(isFavorite: favorite);
+    return _optimistic(next, () => _repo.updateDevice(next));
+  }
+
+  Future<void> moveToRoom(Device device, String? roomId) {
+    final next = roomId == null ? device.copyWith(clearRoom: true) : device.copyWith(roomId: roomId);
+    return _optimistic(next, () => _repo.updateDevice(next));
+  }
+
+  Future<void> rename(Device device, String name) {
+    final next = device.copyWith(name: name);
+    return _optimistic(next, () => _repo.updateDevice(next));
+  }
+
+  /// Uruchamia scenę i od razu pokazuje przewidywany efekt na kafelkach.
+  Future<SceneRunResult> runScene(Scene scene, List<Device> devices) async {
+    final pending = _ref.read(_pendingProvider.notifier);
+    final byId = {for (final d in devices) d.id: d};
+    final touched = <String>[];
+    for (final a in scene.actions) {
+      final d = byId[a.deviceId];
+      if (d == null) continue;
+      final next = d.applyOptimistic(a.command);
+      byId[d.id] = next;
+      pending.put(next);
+      touched.add(d.id);
+    }
+    try {
+      return await _repo.runScene(scene);
+    } finally {
+      Timer(_holdOptimistic, () => touched.forEach(pending.remove));
     }
   }
 }

@@ -6,7 +6,8 @@ import '../l10n/gen/app_localizations.dart';
 /// Home Assistant) dochodzą jako nowe wartości + konektor w Hubie.
 enum IntegrationProvider {
   supla('Supla', Color(0xFF1F9A55), Icons.bolt, available: true),
-  ewelink('eWeLink', Color(0xFF1E88E5), Icons.power, available: false);
+  ewelink('eWeLink', Color(0xFF1E88E5), Icons.power, available: false),
+  demo('Demo', Color(0xFF6B4FBB), Icons.science_outlined, available: true);
 
   const IntegrationProvider(this.displayName, this.color, this.icon,
       {required this.available});
@@ -20,6 +21,7 @@ enum IntegrationProvider {
   String description(AppLocalizations l) => switch (this) {
         supla => l.integrationSuplaDesc,
         ewelink => l.integrationEwelinkDesc,
+        demo => l.integrationDemoDesc,
       };
 }
 
@@ -40,12 +42,14 @@ enum IntegrationStatus {
 class IntegrationInfo {
   const IntegrationInfo({
     required this.provider,
+    this.homeId = '',
     this.status = IntegrationStatus.notConnected,
     this.accountLabel,
     this.lastError,
   });
 
   final IntegrationProvider provider;
+  final String homeId;
   final IntegrationStatus status;
   final String? accountLabel;
   final String? lastError;
@@ -55,6 +59,7 @@ class IntegrationInfo {
 
   factory IntegrationInfo.fromJson(Map<String, dynamic> j) => IntegrationInfo(
         provider: IntegrationProvider.values.byName(j['provider'] as String),
+        homeId: j['home_id'] as String? ?? '',
         status: IntegrationStatus.fromDb(j['status'] as String?),
         accountLabel: j['account_label'] as String?,
         lastError: j['last_error'] as String?,

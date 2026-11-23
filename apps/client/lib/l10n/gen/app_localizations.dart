@@ -135,7 +135,7 @@ abstract class AppLocalizations {
   /// No description provided for @navAutomations.
   ///
   /// In pl, this message translates to:
-  /// **'Automatyzacje'**
+  /// **'Sceny'**
   String get navAutomations;
 
   /// No description provided for @navIntegrations.
@@ -471,7 +471,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantGreeting.
   ///
   /// In pl, this message translates to:
-  /// **'Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu, połączyć aplikację albo sterować domem. Spróbuj: „połącz Supla”, „włącz światło w salonie”, „otwórz bramę”, „wysoki kontrast”.'**
+  /// **'Cześć! Pomogę Ci sterować domem i znaleźć to, czego szukasz. Spróbuj: „uruchom scenę Dobranoc”, „włącz światło w salonie”, „pokaż kuchnię”, „połącz Supla”, „wysoki kontrast”.'**
   String get assistantGreeting;
 
   /// No description provided for @assistantHint.
@@ -767,6 +767,438 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'{device}: gotowe'**
   String assistantDeviceDone(String device);
+
+  /// No description provided for @integrationDemoDesc.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przykładowe urządzenia – wypróbuj aplikację, zanim podłączysz własne.'**
+  String get integrationDemoDesc;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In pl, this message translates to:
+  /// **'Właściciel'**
+  String get roleOwner;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In pl, this message translates to:
+  /// **'Administrator'**
+  String get roleAdmin;
+
+  /// No description provided for @roleMember.
+  ///
+  /// In pl, this message translates to:
+  /// **'Domownik'**
+  String get roleMember;
+
+  /// No description provided for @roleGuest.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gość (tylko podgląd)'**
+  String get roleGuest;
+
+  /// No description provided for @roleChild.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dziecko'**
+  String get roleChild;
+
+  /// No description provided for @cmdOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włącz'**
+  String get cmdOn;
+
+  /// No description provided for @cmdOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłącz'**
+  String get cmdOff;
+
+  /// No description provided for @cmdToggle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przełącz'**
+  String get cmdToggle;
+
+  /// No description provided for @cmdBrightness.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jasność {value}%'**
+  String cmdBrightness(int value);
+
+  /// No description provided for @cmdOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz w pełni'**
+  String get cmdOpen;
+
+  /// No description provided for @cmdClose.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zamknij w pełni'**
+  String get cmdClose;
+
+  /// No description provided for @delete.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń'**
+  String get delete;
+
+  /// No description provided for @save.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz'**
+  String get save;
+
+  /// No description provided for @rename.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień nazwę'**
+  String get rename;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj nazwę'**
+  String get nameRequired;
+
+  /// No description provided for @genericError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Coś poszło nie tak. Spróbuj ponownie.'**
+  String get genericError;
+
+  /// No description provided for @iconLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ikona'**
+  String get iconLabel;
+
+  /// No description provided for @addRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj pokój'**
+  String get addRoom;
+
+  /// No description provided for @roomName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa pokoju'**
+  String get roomName;
+
+  /// No description provided for @noRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bez pokoju'**
+  String get noRoom;
+
+  /// No description provided for @roomsEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie masz jeszcze pokoi'**
+  String get roomsEmptyTitle;
+
+  /// No description provided for @roomsEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj pokoje i przypisz do nich urządzenia – łatwiej będzie je znaleźć, a asystent zrozumie „pokaż kuchnię”.'**
+  String get roomsEmptyBody;
+
+  /// No description provided for @roomActive.
+  ///
+  /// In pl, this message translates to:
+  /// **'aktywne: {count}'**
+  String roomActive(int count);
+
+  /// No description provided for @roomNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono pokoju.'**
+  String get roomNotFound;
+
+  /// No description provided for @roomEmpty.
+  ///
+  /// In pl, this message translates to:
+  /// **'W tym pokoju nie ma jeszcze urządzeń.'**
+  String get roomEmpty;
+
+  /// No description provided for @assignDevices.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przypisz urządzenia'**
+  String get assignDevices;
+
+  /// No description provided for @deleteRoomConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć pokój {name}? Urządzenia zostaną, tylko bez przypisanego pokoju.'**
+  String deleteRoomConfirm(String name);
+
+  /// No description provided for @deviceOptions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opcje urządzenia'**
+  String get deviceOptions;
+
+  /// No description provided for @renameDevice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień nazwę'**
+  String get renameDevice;
+
+  /// No description provided for @deviceName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa urządzenia'**
+  String get deviceName;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj do ulubionych'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń z ulubionych'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ulubione'**
+  String get favoritesTitle;
+
+  /// No description provided for @moveToRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przenieś do pokoju'**
+  String get moveToRoom;
+
+  /// No description provided for @scenesTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sceny'**
+  String get scenesTitle;
+
+  /// No description provided for @scenesSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jedno dotknięcie – wiele urządzeń naraz, niezależnie od marki.'**
+  String get scenesSubtitle;
+
+  /// No description provided for @scenesEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie masz jeszcze scen'**
+  String get scenesEmptyTitle;
+
+  /// No description provided for @scenesEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz scenę, np. „Dobranoc” – zgasi światła i zamknie rolety jednym dotknięciem.'**
+  String get scenesEmptyBody;
+
+  /// No description provided for @newScene.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nowa scena'**
+  String get newScene;
+
+  /// No description provided for @editScene.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj scenę'**
+  String get editScene;
+
+  /// No description provided for @sceneName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa sceny'**
+  String get sceneName;
+
+  /// No description provided for @sceneActions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Co ma się stać'**
+  String get sceneActions;
+
+  /// No description provided for @sceneFromCurrent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wypełnij obecnym stanem'**
+  String get sceneFromCurrent;
+
+  /// No description provided for @sceneFromCurrentHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustaw dom tak, jak lubisz, i zapisz to jako scenę jednym kliknięciem.'**
+  String get sceneFromCurrentHint;
+
+  /// No description provided for @sceneNoActions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz przynajmniej jedno urządzenie.'**
+  String get sceneNoActions;
+
+  /// No description provided for @sceneActionsCount.
+  ///
+  /// In pl, this message translates to:
+  /// **'{count, plural, =0{brak akcji} =1{1 akcja} few{{count} akcje} many{{count} akcji} other{{count} akcji}}'**
+  String sceneActionsCount(num count);
+
+  /// No description provided for @sceneRan.
+  ///
+  /// In pl, this message translates to:
+  /// **'Scena „{name}” uruchomiona'**
+  String sceneRan(String name);
+
+  /// No description provided for @sceneRanPartial.
+  ///
+  /// In pl, this message translates to:
+  /// **'Scena „{name}”: {failed} z {total} poleceń się nie powiodło'**
+  String sceneRanPartial(String name, int failed, int total);
+
+  /// No description provided for @deleteSceneConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć scenę {name}?'**
+  String deleteSceneConfirm(String name);
+
+  /// No description provided for @automationsComingTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacje – wkrótce'**
+  String get automationsComingTitle;
+
+  /// No description provided for @automationsComingBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguły „jeśli → to” między markami, np. czujnik Supli włącza gniazdko Sonoff.'**
+  String get automationsComingBody;
+
+  /// No description provided for @settingsHome.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom i domownicy'**
+  String get settingsHome;
+
+  /// No description provided for @homeName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa domu'**
+  String get homeName;
+
+  /// No description provided for @homesLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twoje domy'**
+  String get homesLabel;
+
+  /// No description provided for @membersTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Domownicy'**
+  String get membersTitle;
+
+  /// No description provided for @you.
+  ///
+  /// In pl, this message translates to:
+  /// **'(Ty)'**
+  String get you;
+
+  /// No description provided for @removeMember.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń z domu'**
+  String get removeMember;
+
+  /// No description provided for @removeMemberConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć {name} z domu?'**
+  String removeMemberConfirm(String name);
+
+  /// No description provided for @inviteMember.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaproś domownika'**
+  String get inviteMember;
+
+  /// No description provided for @inviteRole.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jaką rolę ma mieć?'**
+  String get inviteRole;
+
+  /// No description provided for @inviteCodeTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod zaproszenia'**
+  String get inviteCodeTitle;
+
+  /// No description provided for @inviteCodeBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przekaż ten kod domownikowi. Wpisze go w Ustawieniach → Dołącz do domu. Kod jest jednorazowy i ważny 7 dni.'**
+  String get inviteCodeBody;
+
+  /// No description provided for @copy.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kopiuj'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In pl, this message translates to:
+  /// **'Skopiowano'**
+  String get copied;
+
+  /// No description provided for @joinHome.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dołącz do domu'**
+  String get joinHome;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod zaproszenia'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @joinedHome.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dołączono do domu'**
+  String get joinedHome;
+
+  /// No description provided for @inviteInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod jest nieprawidłowy, wykorzystany albo wygasł.'**
+  String get inviteInvalid;
+
+  /// No description provided for @leaveHome.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuść dom'**
+  String get leaveHome;
+
+  /// No description provided for @leaveHomeConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuścić dom {name}? Stracisz dostęp do jego urządzeń.'**
+  String leaveHomeConfirm(String name);
+
+  /// No description provided for @assistantSceneDone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Uruchamiam scenę „{name}”'**
+  String assistantSceneDone(String name);
 }
 
 class _AppLocalizationsDelegate

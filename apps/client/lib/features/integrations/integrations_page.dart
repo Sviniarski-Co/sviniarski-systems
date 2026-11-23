@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../data/device_control.dart';
+import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import '../shared/labels.dart';
 import 'connect_dialog.dart';
 
 class IntegrationsPage extends StatelessWidget {
@@ -28,8 +29,8 @@ class IntegrationGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final infos = ref.watch(integrationsProvider).value ?? const {};
-    final devices = ref.watch(visibleDevicesProvider).value ?? const [];
+    final infos = ref.watch(integrationsProvider);
+    final devices = ref.watch(homeDevicesProvider).value ?? const [];
 
     return LayoutBuilder(
       builder: (context, c) {
@@ -68,6 +69,7 @@ class IntegrationCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
     final provider = info.provider;
+    final canManage = ref.watch(currentRoleProvider)?.canManage ?? false;
     final color = hc ? scheme.primary : provider.color;
 
     final (statusLabel, statusColor) = switch (info.status) {
@@ -87,7 +89,9 @@ class IntegrationCard extends ConsumerWidget {
           ],
         ),
       );
-      if (ok == true) await ref.read(homeRepositoryProvider).disconnect(provider);
+      if (ok == true && context.mounted) {
+        await guarded(context, () => ref.read(homeRepositoryProvider).disconnect(info.homeId, provider));
+      }
     }
 
     return Card(
@@ -150,12 +154,19 @@ class IntegrationCard extends ConsumerWidget {
               alignment: Alignment.centerRight,
               child: info.isConnected
                   ? OutlinedButton.icon(
-                      onPressed: disconnect,
+                      onPressed: canManage ? disconnect : null,
                       icon: const Icon(Icons.link_off),
                       label: Text(l.disconnect),
                     )
                   : FilledButton.icon(
-                      onPressed: provider.available
+                      onPressed: !canManage
+                          ? null
+                          : provider == IntegrationProvider.demo
+                          ? () => guarded(context, () async {
+                                await ref.read(homeRepositoryProvider).connectDemo(info.homeId);
+                                if (context.mounted) showSnack(context, l.connectedSnack(provider.displayName));
+                              })
+                          : provider.available
                           ? () => showConnectDialog(context, provider)
                           : () => ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(l.connectComingSoon)),

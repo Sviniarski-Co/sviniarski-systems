@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/device_control.dart';
+import '../../data/home_context.dart';
 import '../../domain/device.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../shared/labels.dart';
 
 /// Kafelek urządzenia. Kontrolki zależą od typu, nie od marki –
 /// przekaźnik Supli i Sonoff wyglądają i działają tak samo.
@@ -32,7 +34,10 @@ class DeviceTile extends ConsumerWidget {
       }
     }
 
-    final accent = hc ? scheme.primary : scheme.primary;
+    final role = ref.watch(currentRoleProvider);
+    final canControl = role?.canControl ?? true;
+    final canManage = role?.canManage ?? false;
+    final accent = scheme.primary;
     final tileColor = active && !hc
         ? Color.alphaBlend(accent.withValues(alpha: 0.10), scheme.surfaceContainerLowest)
         : scheme.surfaceContainerLowest;
@@ -57,10 +62,17 @@ class DeviceTile extends ConsumerWidget {
           ),
         ),
         const Spacer(),
+        if (d.isFavorite)
+          Padding(
+            padding: const EdgeInsets.only(right: 4, top: 2),
+            child: Icon(Icons.star_rounded, size: 20, color: scheme.primary,
+                semanticLabel: l.favoriteRemove),
+          ),
         if (!d.online)
           _Badge(label: l.deviceOffline, color: scheme.error)
         else
           _Badge(label: d.provider.displayName, color: scheme.onSurfaceVariant),
+        if (canManage) _DeviceMenu(device: d),
       ],
     );
 
@@ -74,11 +86,14 @@ class DeviceTile extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
-        _Controls(device: d, send: send),
+        IgnorePointer(
+          ignoring: !canControl,
+          child: _Controls(device: d, send: send),
+        ),
       ],
     );
 
-    final switchable = d.type.isSwitchable && d.online;
+    final switchable = d.type.isSwitchable && d.online && canControl;
 
     return Semantics(
       container: true,
@@ -104,6 +119,80 @@ class DeviceTile extends ConsumerWidget {
         DeviceType.gate => d.closed == false,
         _ => d.online,
       };
+}
+
+/// Menu kafelka: ulubione, pokój, nazwa (dla administratorów domu).
+class _DeviceMenu extends ConsumerWidget {
+  const _DeviceMenu({required this.device});
+  final Device device;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final rooms = ref.watch(roomsProvider);
+    final control = ref.read(deviceControlProvider);
+
+    return SizedBox(
+      width: 32,
+      height: 28,
+      child: PopupMenuButton<String>(
+        padding: EdgeInsets.zero,
+        tooltip: l.deviceOptions,
+        icon: const Icon(Icons.more_vert, size: 20),
+        onSelected: (v) async {
+          switch (v) {
+            case 'fav':
+              await guarded(context, () => control.setFavorite(device, !device.isFavorite));
+            case 'rename':
+              final name = await textDialog(context,
+                  title: l.renameDevice, label: l.deviceName, initial: device.name);
+              if (name != null && context.mounted) {
+                await guarded(context, () => control.rename(device, name));
+              }
+            case 'room:':
+              await guarded(context, () => control.moveToRoom(device, null));
+            default:
+              if (v.startsWith('room:')) {
+                await guarded(context, () => control.moveToRoom(device, v.substring(5)));
+              }
+          }
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: 'fav',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(device.isFavorite ? Icons.star_outline : Icons.star),
+              title: Text(device.isFavorite ? l.favoriteRemove : l.favoriteAdd),
+            ),
+          ),
+          PopupMenuItem(
+            value: 'rename',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l.renameDevice),
+            ),
+          ),
+          if (rooms.isNotEmpty) ...[
+            const PopupMenuDivider(),
+            PopupMenuItem(enabled: false, child: Text(l.moveToRoom)),
+            for (final r in rooms)
+              CheckedPopupMenuItem(
+                value: 'room:${r.id}',
+                checked: device.roomId == r.id,
+                child: Text(r.name),
+              ),
+            CheckedPopupMenuItem(
+              value: 'room:',
+              checked: device.roomId == null,
+              child: Text(l.noRoom),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _Controls extends StatelessWidget {

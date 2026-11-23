@@ -1,42 +1,78 @@
 import 'dart:async';
+import 'dart:math';
 
 import '../domain/device.dart';
+import '../domain/home.dart';
 import '../domain/integration.dart';
 import 'home_repository.dart';
 import 'hub_client.dart';
 
-/// Tryb demo: dom w pamięci. Po „połączeniu” Supli dowolnym tokenem
-/// pojawiają się przykładowe urządzenia, które reagują na polecenia.
+/// Tryb offline (bez Supabase): cały dom w pamięci. Służy do podglądu
+/// aplikacji i testów; zachowuje się jak prawdziwy backend.
 class DemoHomeRepository extends HomeRepository {
+  static const homeId = 'demo-home';
+  static const _userId = 'demo';
+
+  var _home = const Home(id: homeId, name: 'Mój dom', role: HomeRole.owner);
   final _devices = <String, Device>{};
+  final _rooms = <String, Room>{};
+  final _scenes = <String, Scene>{};
   final _integrations = <IntegrationProvider, IntegrationInfo>{};
-  final _devicesCtrl = StreamController<List<Device>>.broadcast();
-  final _integrationsCtrl = StreamController<List<IntegrationInfo>>.broadcast();
+  final _changes = StreamController<void>.broadcast();
+  final _rnd = Random();
 
-  List<Device> get _deviceList =>
-      _devices.values.toList()..sort((a, b) => a.name.compareTo(b.name));
+  void _emit() => _changes.add(null);
 
-  void _emit() {
-    _devicesCtrl.add(_deviceList);
-    _integrationsCtrl.add(_integrations.values.toList());
+  /// Strumień, który oddaje bieżący stan od razu i po każdej zmianie.
+  Stream<T> _watch<T>(T Function() read) async* {
+    yield read();
+    await for (final _ in _changes.stream) {
+      yield read();
+    }
   }
 
-  Stream<T> _withInitial<T>(T initial, Stream<T> stream) async* {
-    yield initial;
-    yield* stream;
+  String _id() => '${DateTime.now().microsecondsSinceEpoch}${_rnd.nextInt(999)}';
+
+  // ───────── Domy ─────────
+
+  @override
+  Stream<List<Home>> watchHomes() => _watch(() => [_home]);
+
+  @override
+  Stream<List<Member>> watchMembers(String homeId) => _watch(() => const [
+        Member(userId: _userId, role: HomeRole.owner, email: 'demo@sviniarski.app', displayName: 'Demo'),
+      ]);
+
+  @override
+  Future<void> renameHome(String homeId, String name) async {
+    _home = Home(id: _home.id, name: name, role: _home.role);
+    _emit();
   }
+
+  @override
+  Future<String> createInvite(String homeId, HomeRole role) async {
+    const chars = 'ABCDEF0123456789';
+    return List.generate(10, (_) => chars[_rnd.nextInt(chars.length)]).join();
+  }
+
+  @override
+  Future<String> acceptInvite(String code) async => throw const InviteException();
+
+  @override
+  Future<void> setMemberRole(String homeId, String userId, HomeRole role) async {}
+
+  @override
+  Future<void> removeMember(String homeId, String userId) async {}
+
+  // ───────── Urządzenia ─────────
 
   @override
   Stream<List<Device>> watchDevices() =>
-      _withInitial(_deviceList, _devicesCtrl.stream);
-
-  @override
-  Stream<List<IntegrationInfo>> watchIntegrations() =>
-      _withInitial(_integrations.values.toList(), _integrationsCtrl.stream);
+      _watch(() => _devices.values.toList()..sort((a, b) => a.name.compareTo(b.name)));
 
   @override
   Future<void> send(Device device, DeviceCommand command) async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
     final current = _devices[device.id];
     if (current == null) return;
     _devices[device.id] = current.applyOptimistic(command);
@@ -44,106 +80,132 @@ class DemoHomeRepository extends HomeRepository {
   }
 
   @override
-  Future<int> connectSuplaToken(String token) async {
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!token.contains('.') || token.trim().length < 20) {
-      throw HubException(400, 'invalid_token');
-    }
-    _integrations[IntegrationProvider.supla] = const IntegrationInfo(
-      provider: IntegrationProvider.supla,
-      status: IntegrationStatus.connected,
-      accountLabel: 'demo@supla.org',
-    );
-    for (final d in _sampleSuplaDevices) {
-      _devices[d.id] = d;
-    }
+  Future<void> updateDevice(Device device) async {
+    _devices[device.id] = device;
     _emit();
-    return _sampleSuplaDevices.length;
+  }
+
+  // ───────── Pokoje ─────────
+
+  @override
+  Stream<List<Room>> watchRooms() => _watch(() => _rooms.values.toList());
+
+  @override
+  Future<void> saveRoom(Room room) async {
+    final id = room.id.isEmpty ? _id() : room.id;
+    _rooms[id] = Room(id: id, homeId: room.homeId, name: room.name, icon: room.icon, sortOrder: _rooms.length);
+    _emit();
   }
 
   @override
-  Future<Uri?> oauthUrl(IntegrationProvider provider, {required String redirect}) async =>
+  Future<void> deleteRoom(String roomId) async {
+    _rooms.remove(roomId);
+    for (final d in _devices.values.where((d) => d.roomId == roomId).toList()) {
+      _devices[d.id] = d.copyWith(clearRoom: true);
+    }
+    _emit();
+  }
+
+  // ───────── Sceny ─────────
+
+  @override
+  Stream<List<Scene>> watchScenes() => _watch(() => _scenes.values.toList());
+
+  @override
+  Future<void> saveScene(Scene scene) async {
+    final id = scene.isNew ? _id() : scene.id;
+    _scenes[id] = Scene(id: id, homeId: scene.homeId, name: scene.name, icon: scene.icon, actions: scene.actions);
+    _emit();
+  }
+
+  @override
+  Future<void> deleteScene(String sceneId) async {
+    _scenes.remove(sceneId);
+    _emit();
+  }
+
+  @override
+  Future<SceneRunResult> runScene(Scene scene) async {
+    var failed = 0;
+    for (final a in scene.actions) {
+      final d = _devices[a.deviceId];
+      if (d == null) {
+        failed++;
+        continue;
+      }
+      _devices[d.id] = d.applyOptimistic(a.command);
+    }
+    _emit();
+    return SceneRunResult(total: scene.actions.length, failed: failed);
+  }
+
+  // ───────── Integracje ─────────
+
+  @override
+  Stream<List<IntegrationInfo>> watchIntegrations() => _watch(() => _integrations.values.toList());
+
+  void _addDevices(IntegrationProvider provider, String label) {
+    _integrations[provider] = IntegrationInfo(
+      provider: provider,
+      homeId: homeId,
+      status: IntegrationStatus.connected,
+      accountLabel: label,
+    );
+    for (final d in _sampleDevices) {
+      final id = '${provider.name}-${d.id}';
+      _devices[id] = Device(
+        id: id,
+        homeId: homeId,
+        provider: provider,
+        externalId: d.externalId,
+        name: d.name,
+        type: d.type,
+        capabilities: d.capabilities,
+        state: d.state,
+      );
+    }
+    _emit();
+  }
+
+  @override
+  Future<int> connectSuplaToken(String homeId, String token) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!token.contains('.') || token.trim().length < 20) {
+      throw HubException(400, 'invalid_token');
+    }
+    _addDevices(IntegrationProvider.supla, 'demo@supla.org');
+    return _sampleDevices.length;
+  }
+
+  @override
+  Future<int> connectDemo(String homeId) async {
+    _addDevices(IntegrationProvider.demo, 'Sviniarski Demo');
+    return _sampleDevices.length;
+  }
+
+  @override
+  Future<Uri?> oauthUrl(IntegrationProvider provider,
+          {required String homeId, required String redirect}) async =>
       null;
 
   @override
-  Future<void> disconnect(IntegrationProvider provider) async {
+  Future<void> disconnect(String homeId, IntegrationProvider provider) async {
     _integrations.remove(provider);
     _devices.removeWhere((_, d) => d.provider == provider);
     _emit();
   }
 
   @override
-  void dispose() {
-    _devicesCtrl.close();
-    _integrationsCtrl.close();
-  }
+  void dispose() => _changes.close();
 }
 
-const _sampleSuplaDevices = [
-  Device(
-    id: 'demo-1',
-    provider: IntegrationProvider.supla,
-    externalId: '101',
-    name: 'Salon – światło',
-    type: DeviceType.light,
-    capabilities: {'on_off'},
-    isFavorite: true,
-    state: {'on': true},
-  ),
-  Device(
-    id: 'demo-2',
-    provider: IntegrationProvider.supla,
-    externalId: '102',
-    name: 'Kuchnia – ściemniacz',
-    type: DeviceType.dimmer,
-    capabilities: {'on_off', 'brightness'},
-    state: {'on': true, 'brightness': 60},
-  ),
-  Device(
-    id: 'demo-3',
-    provider: IntegrationProvider.supla,
-    externalId: '103',
-    name: 'Sypialnia – roleta',
-    type: DeviceType.rollerShutter,
-    capabilities: {'position'},
-    isFavorite: true,
-    state: {'position': 40},
-  ),
-  Device(
-    id: 'demo-4',
-    provider: IntegrationProvider.supla,
-    externalId: '104',
-    name: 'Ogród – termometr',
-    type: DeviceType.thermometer,
-    capabilities: {'temperature', 'humidity'},
-    state: {'temperature': 6.4, 'humidity': 81},
-  ),
-  Device(
-    id: 'demo-5',
-    provider: IntegrationProvider.supla,
-    externalId: '105',
-    name: 'Brama wjazdowa',
-    type: DeviceType.gate,
-    capabilities: {'open_close'},
-    state: {'closed': true},
-  ),
-  Device(
-    id: 'demo-6',
-    provider: IntegrationProvider.supla,
-    externalId: '106',
-    name: 'Biuro – gniazdko',
-    type: DeviceType.socket,
-    capabilities: {'on_off'},
-    state: {'on': false},
-  ),
-  Device(
-    id: 'demo-7',
-    provider: IntegrationProvider.supla,
-    externalId: '107',
-    name: 'Licznik energii',
-    type: DeviceType.energyMeter,
-    capabilities: {'power', 'energy'},
-    online: true,
-    state: {'power': 1240.0},
-  ),
+const _sampleDevices = [
+  Device(id: '1', provider: IntegrationProvider.demo, externalId: '101', name: 'Salon – światło', type: DeviceType.light, capabilities: {'on_off'}, state: {'on': true}),
+  Device(id: '2', provider: IntegrationProvider.demo, externalId: '102', name: 'Kuchnia – ściemniacz', type: DeviceType.dimmer, capabilities: {'on_off', 'brightness'}, state: {'on': true, 'brightness': 60}),
+  Device(id: '3', provider: IntegrationProvider.demo, externalId: '103', name: 'Sypialnia – roleta', type: DeviceType.rollerShutter, capabilities: {'position'}, state: {'position': 40}),
+  Device(id: '4', provider: IntegrationProvider.demo, externalId: '104', name: 'Sypialnia – lampka', type: DeviceType.light, capabilities: {'on_off'}, state: {'on': false}),
+  Device(id: '5', provider: IntegrationProvider.demo, externalId: '105', name: 'Ogród – termometr', type: DeviceType.thermometer, capabilities: {'temperature', 'humidity'}, state: {'temperature': 6.4, 'humidity': 81}),
+  Device(id: '6', provider: IntegrationProvider.demo, externalId: '106', name: 'Brama wjazdowa', type: DeviceType.gate, capabilities: {'open_close'}, state: {'closed': true}),
+  Device(id: '7', provider: IntegrationProvider.demo, externalId: '107', name: 'Biuro – gniazdko', type: DeviceType.socket, capabilities: {'on_off'}, state: {'on': false}),
+  Device(id: '8', provider: IntegrationProvider.demo, externalId: '108', name: 'Licznik energii', type: DeviceType.energyMeter, capabilities: {'power', 'energy'}, state: {'power': 1240.0}),
 ];

@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/login_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/devices/devices_page.dart';
+import '../features/rooms/room_page.dart';
+import '../features/rooms/rooms_page.dart';
+import '../features/scenes/scene_editor_page.dart';
+import '../features/scenes/scenes_page.dart';
 import '../features/integrations/integrations_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/app_shell.dart';
-import '../features/shell/coming_soon_page.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'auth/auth_repository.dart';
 
@@ -17,7 +20,7 @@ enum AppDestination {
   dashboard('/', Icons.space_dashboard_outlined, Icons.space_dashboard),
   rooms('/rooms', Icons.meeting_room_outlined, Icons.meeting_room),
   devices('/devices', Icons.devices_other_outlined, Icons.devices_other),
-  automations('/automations', Icons.auto_mode_outlined, Icons.auto_mode),
+  automations('/automations', Icons.auto_awesome_outlined, Icons.auto_awesome),
   integrations('/integrations', Icons.hub_outlined, Icons.hub),
   settings('/settings', Icons.tune_outlined, Icons.tune);
 
@@ -70,8 +73,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/rooms',
-            pageBuilder: (_, _) =>
-                page(const ComingSoonPage(destination: AppDestination.rooms)),
+            pageBuilder: (_, _) => page(const RoomsPage()),
+          ),
+          GoRoute(
+            path: '/rooms/:id',
+            pageBuilder: (_, s) => page(RoomPage(roomId: s.pathParameters['id']!)),
           ),
           GoRoute(
             path: '/devices',
@@ -79,8 +85,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/automations',
-            pageBuilder: (_, _) => page(
-                const ComingSoonPage(destination: AppDestination.automations)),
+            pageBuilder: (_, _) => page(const ScenesPage()),
+          ),
+          GoRoute(
+            path: '/automations/scene/new',
+            pageBuilder: (_, _) => page(const SceneEditorPage()),
+          ),
+          GoRoute(
+            path: '/automations/scene/:id',
+            pageBuilder: (_, s) => page(SceneEditorPage(sceneId: s.pathParameters['id'])),
           ),
           GoRoute(
             path: '/integrations',

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../domain/device.dart';
+import '../../domain/home.dart';
 
 @immutable
 class ChatMessage {
@@ -31,6 +32,16 @@ class DeviceIntent extends AssistantIntent {
   const DeviceIntent(this.device, this.command);
   final Device device;
   final DeviceCommand command;
+}
+
+class SceneIntent extends AssistantIntent {
+  const SceneIntent(this.scene);
+  final Scene scene;
+}
+
+class RoomIntent extends AssistantIntent {
+  const RoomIntent(this.room);
+  final Room room;
 }
 
 class UnknownIntent extends AssistantIntent {
@@ -82,8 +93,20 @@ abstract final class IntentParser {
   static bool _any(String text, List<String> keys) =>
       keys.any((k) => text.contains(k));
 
-  static AssistantIntent parse(String raw, {List<Device> devices = const []}) {
+  static AssistantIntent parse(
+    String raw, {
+    List<Device> devices = const [],
+    List<Scene> scenes = const [],
+    List<Room> rooms = const [],
+  }) {
     final t = _normalize(raw);
+
+    // Sceny (przed urządzeniami: „włącz scenę Dobranoc” to scena, nie lampa)
+    final scene = _bestByName(t, scenes, (s) => s.name);
+    if (scene != null &&
+        (_any(t, _sceneWords) || _normalize(scene.name).trim() == t.trim())) {
+      return SceneIntent(scene);
+    }
     final off = _any(t, ['wylacz', ' off', 'disable', 'ausschalt', ' aus', 'вимк']);
 
     // Sterowanie urządzeniami (wymaga słowa akcji i pasującej nazwy)
@@ -116,6 +139,12 @@ abstract final class IntentParser {
       return SettingIntent((c) => c.setReduceMotion(!off));
     }
 
+    // Pokoje: „pokaż kuchnię”, „przejdź do salonu”
+    final room = _bestByName(t, rooms, (r) => r.name);
+    if (room != null && (_any(t, _showWords) || _normalize(room.name).trim() == t.trim())) {
+      return RoomIntent(room);
+    }
+
     // Nawigacja
     if (_any(t, ['supla', 'ewelink', 'sonoff', 'integra', 'polacz', 'connect',
         'verbind', 'підключ', 'інтегр'])) {
@@ -141,6 +170,24 @@ abstract final class IntentParser {
       return const NavigateIntent(AppDestination.dashboard);
     }
     return const UnknownIntent();
+  }
+
+  static const _sceneWords = ['scen', 'uruchom', 'run ', 'start', 'aktywuj', 'activate', 'szene', 'сцен', 'запуст'];
+  static const _showWords = ['pokaz', 'przejdz', 'idz do', 'otworz pokoj', 'show', 'go to', 'open room', 'zeig', 'geh zu', 'покаж', 'перейд'];
+
+  /// Element, którego nazwa najlepiej pasuje do tekstu (po rdzeniach słów).
+  static T? _bestByName<T>(String t, List<T> items, String Function(T) name) {
+    final textStems = _stems(t).toSet();
+    T? best;
+    var bestScore = 0;
+    for (final item in items) {
+      final score = _stems(_normalize(name(item))).where(textStems.contains).length;
+      if (score > bestScore) {
+        best = item;
+        bestScore = score;
+      }
+    }
+    return best;
   }
 
   static const _onWords = ['wlacz', 'zapal', 'turn on', 'switch on', 'einschalt', 'mach an', 'увімкн'];
