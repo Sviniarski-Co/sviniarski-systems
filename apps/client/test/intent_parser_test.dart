@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sviniarski_systems/core/router.dart';
 import 'package:sviniarski_systems/domain/device.dart';
+import 'package:sviniarski_systems/domain/home.dart';
 import 'package:sviniarski_systems/domain/integration.dart';
 import 'package:sviniarski_systems/features/assistant/assistant_controller.dart';
 
@@ -60,6 +61,42 @@ void main() {
     test('bez dopasowania nie steruje', () {
       expect(cmd('włącz telewizor'), isNull);
       expect(IntentParser.parse('połącz Supla', devices: devices), isA<NavigateIntent>());
+    });
+  });
+
+  group('sceny i pokoje', () {
+    const scenes = [
+      Scene(id: 's1', homeId: 'h', name: 'Dobranoc'),
+      Scene(id: 's2', homeId: 'h', name: 'Wychodzę z domu'),
+    ];
+    const rooms = [
+      Room(id: 'r1', homeId: 'h', name: 'Kuchnia'),
+      Room(id: 'r2', homeId: 'h', name: 'Salon'),
+    ];
+    const devices = [
+      Device(id: '1', provider: IntegrationProvider.demo, externalId: '1',
+          name: 'Salon – światło', type: DeviceType.light),
+    ];
+    AssistantIntent p(String s) =>
+        IntentParser.parse(s, devices: devices, scenes: scenes, rooms: rooms);
+
+    test('uruchamianie scen', () {
+      expect(p('uruchom scenę dobranoc'), isA<SceneIntent>());
+      expect((p('włącz scenę wychodzę') as SceneIntent).scene.id, 's2');
+      expect(p('Dobranoc'), isA<SceneIntent>());
+    });
+
+    test('pokoje', () {
+      expect((p('pokaż kuchnię') as RoomIntent).room.id, 'r1');
+      expect(p('przejdź do salonu'), isA<RoomIntent>());
+    });
+
+    test('urządzenie w pokoju nadal steruje urządzeniem', () {
+      expect(p('włącz światło w salonie'), isA<DeviceIntent>());
+    });
+
+    test('lista scen bez dopasowania nazwy', () {
+      expect(p('pokaż sceny'), isA<NavigateIntent>());
     });
   });
 

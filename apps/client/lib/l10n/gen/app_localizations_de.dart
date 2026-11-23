@@ -25,7 +25,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navDevices => 'Geräte';
 
   @override
-  String get navAutomations => 'Automationen';
+  String get navAutomations => 'Szenen';
 
   @override
   String get navIntegrations => 'Integrationen';
@@ -207,7 +207,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Hallo! Ich helfe beim Finden von Einstellungen, beim Navigieren, Verbinden von Apps und Steuern des Hauses. Versuchen Sie: „Supla verbinden“, „Licht im Wohnzimmer an“, „Tor öffnen“, „hoher Kontrast“.';
+      'Hallo! Ich helfe beim Steuern Ihres Zuhauses. Versuchen Sie: „Szene Gute Nacht starten“, „Licht im Wohnzimmer an“, „zeig die Küche“, „Supla verbinden“, „hoher Kontrast“.';
 
   @override
   String get assistantHint => 'Schreiben Sie, was Sie suchen…';
@@ -392,5 +392,257 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String assistantDeviceDone(String device) {
     return '$device: erledigt';
+  }
+
+  @override
+  String get integrationDemoDesc =>
+      'Beispielgeräte – testen Sie die App, bevor Sie eigene verbinden.';
+
+  @override
+  String get roleOwner => 'Eigentümer';
+
+  @override
+  String get roleAdmin => 'Administrator';
+
+  @override
+  String get roleMember => 'Mitglied';
+
+  @override
+  String get roleGuest => 'Gast (nur ansehen)';
+
+  @override
+  String get roleChild => 'Kind';
+
+  @override
+  String get cmdOn => 'Einschalten';
+
+  @override
+  String get cmdOff => 'Ausschalten';
+
+  @override
+  String get cmdToggle => 'Umschalten';
+
+  @override
+  String cmdBrightness(int value) {
+    return 'Helligkeit $value%';
+  }
+
+  @override
+  String get cmdOpen => 'Ganz öffnen';
+
+  @override
+  String get cmdClose => 'Ganz schließen';
+
+  @override
+  String get delete => 'Löschen';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get rename => 'Umbenennen';
+
+  @override
+  String get nameRequired => 'Namen eingeben';
+
+  @override
+  String get genericError =>
+      'Etwas ist schiefgelaufen. Bitte erneut versuchen.';
+
+  @override
+  String get iconLabel => 'Symbol';
+
+  @override
+  String get addRoom => 'Raum hinzufügen';
+
+  @override
+  String get roomName => 'Raumname';
+
+  @override
+  String get noRoom => 'Ohne Raum';
+
+  @override
+  String get roomsEmptyTitle => 'Noch keine Räume';
+
+  @override
+  String get roomsEmptyBody =>
+      'Fügen Sie Räume hinzu und ordnen Sie Geräte zu – so finden Sie sie leichter, und der Assistent versteht „zeig die Küche“.';
+
+  @override
+  String roomActive(int count) {
+    return 'aktiv: $count';
+  }
+
+  @override
+  String get roomNotFound => 'Raum nicht gefunden.';
+
+  @override
+  String get roomEmpty => 'In diesem Raum sind noch keine Geräte.';
+
+  @override
+  String get assignDevices => 'Geräte zuordnen';
+
+  @override
+  String deleteRoomConfirm(String name) {
+    return 'Raum $name löschen? Die Geräte bleiben, nur ohne Raum.';
+  }
+
+  @override
+  String get deviceOptions => 'Geräteoptionen';
+
+  @override
+  String get renameDevice => 'Umbenennen';
+
+  @override
+  String get deviceName => 'Gerätename';
+
+  @override
+  String get favoriteAdd => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get favoriteRemove => 'Aus Favoriten entfernen';
+
+  @override
+  String get favoritesTitle => 'Favoriten';
+
+  @override
+  String get moveToRoom => 'In Raum verschieben';
+
+  @override
+  String get scenesTitle => 'Szenen';
+
+  @override
+  String get scenesSubtitle =>
+      'Ein Tippen – viele Geräte gleichzeitig, egal welche Marke.';
+
+  @override
+  String get scenesEmptyTitle => 'Noch keine Szenen';
+
+  @override
+  String get scenesEmptyBody =>
+      'Erstellen Sie eine Szene wie „Gute Nacht“ – sie schaltet Licht aus und schließt Rollläden mit einem Tippen.';
+
+  @override
+  String get newScene => 'Neue Szene';
+
+  @override
+  String get editScene => 'Szene bearbeiten';
+
+  @override
+  String get sceneName => 'Szenenname';
+
+  @override
+  String get sceneActions => 'Was soll passieren';
+
+  @override
+  String get sceneFromCurrent => 'Aktuellen Zustand übernehmen';
+
+  @override
+  String get sceneFromCurrentHint =>
+      'Richten Sie Ihr Zuhause nach Wunsch ein und speichern Sie es mit einem Klick als Szene.';
+
+  @override
+  String get sceneNoActions => 'Wählen Sie mindestens ein Gerät.';
+
+  @override
+  String sceneActionsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aktionen',
+      one: '1 Aktion',
+      zero: 'keine Aktionen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneRan(String name) {
+    return 'Szene „$name“ gestartet';
+  }
+
+  @override
+  String sceneRanPartial(String name, int failed, int total) {
+    return 'Szene „$name“: $failed von $total Befehlen fehlgeschlagen';
+  }
+
+  @override
+  String deleteSceneConfirm(String name) {
+    return 'Szene $name löschen?';
+  }
+
+  @override
+  String get automationsComingTitle => 'Automationen – demnächst';
+
+  @override
+  String get automationsComingBody =>
+      'Markenübergreifende „Wenn → Dann“-Regeln, z. B. ein Supla-Sensor schaltet eine Sonoff-Steckdose.';
+
+  @override
+  String get settingsHome => 'Zuhause & Mitglieder';
+
+  @override
+  String get homeName => 'Name des Zuhauses';
+
+  @override
+  String get homesLabel => 'Ihre Zuhause';
+
+  @override
+  String get membersTitle => 'Mitglieder';
+
+  @override
+  String get you => '(Sie)';
+
+  @override
+  String get removeMember => 'Aus dem Zuhause entfernen';
+
+  @override
+  String removeMemberConfirm(String name) {
+    return '$name aus dem Zuhause entfernen?';
+  }
+
+  @override
+  String get inviteMember => 'Mitglied einladen';
+
+  @override
+  String get inviteRole => 'Welche Rolle?';
+
+  @override
+  String get inviteCodeTitle => 'Einladungscode';
+
+  @override
+  String get inviteCodeBody =>
+      'Geben Sie diesen Code weiter. Er wird unter Einstellungen → Zuhause beitreten eingegeben. Einmalig, 7 Tage gültig.';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get copied => 'Kopiert';
+
+  @override
+  String get joinHome => 'Zuhause beitreten';
+
+  @override
+  String get inviteCodeLabel => 'Einladungscode';
+
+  @override
+  String get joinedHome => 'Sie sind dem Zuhause beigetreten';
+
+  @override
+  String get inviteInvalid =>
+      'Der Code ist ungültig, verwendet oder abgelaufen.';
+
+  @override
+  String get leaveHome => 'Zuhause verlassen';
+
+  @override
+  String leaveHomeConfirm(String name) {
+    return '$name verlassen? Sie verlieren den Zugriff auf die Geräte.';
+  }
+
+  @override
+  String assistantSceneDone(String name) {
+    return 'Starte Szene „$name“';
   }
 }

@@ -5,7 +5,7 @@
   "navDashboard": "Pulpit",
   "navRooms": "Pokoje",
   "navDevices": "Urządzenia",
-  "navAutomations": "Automatyzacje",
+  "navAutomations": "Sceny",
   "navIntegrations": "Integracje",
   "navSettings": "Ustawienia",
   "navMenu": "Menu",
@@ -68,7 +68,7 @@
   "assistantTitle": "Asystent",
   "assistantOpen": "Otwórz asystenta",
   "assistantClose": "Zamknij asystenta",
-  "assistantGreeting": "Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu, połączyć aplikację albo sterować domem. Spróbuj: „połącz Supla”, „włącz światło w salonie”, „otwórz bramę”, „wysoki kontrast”.",
+  "assistantGreeting": "Cześć! Pomogę Ci sterować domem i znaleźć to, czego szukasz. Spróbuj: „uruchom scenę Dobranoc”, „włącz światło w salonie”, „pokaż kuchnię”, „połącz Supla”, „wysoki kontrast”.",
   "assistantHint": "Napisz, czego szukasz…",
   "assistantSend": "Wyślij",
   "assistantNotUnderstood": "Jeszcze tego nie rozumiem. Pełny asystent AI pojawi się wkrótce – na razie potrafię nawigować i zmieniać ustawienia dostępności.",
@@ -205,6 +205,154 @@
   "@assistantDeviceDone": {
     "placeholders": {
       "device": {
+        "type": "String"
+      }
+    }
+  },
+  "integrationDemoDesc": "Przykładowe urządzenia – wypróbuj aplikację, zanim podłączysz własne.",
+  "roleOwner": "Właściciel",
+  "roleAdmin": "Administrator",
+  "roleMember": "Domownik",
+  "roleGuest": "Gość (tylko podgląd)",
+  "roleChild": "Dziecko",
+  "cmdOn": "Włącz",
+  "cmdOff": "Wyłącz",
+  "cmdToggle": "Przełącz",
+  "cmdBrightness": "Jasność {value}%",
+  "@cmdBrightness": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "cmdOpen": "Otwórz w pełni",
+  "cmdClose": "Zamknij w pełni",
+  "delete": "Usuń",
+  "save": "Zapisz",
+  "rename": "Zmień nazwę",
+  "nameRequired": "Podaj nazwę",
+  "genericError": "Coś poszło nie tak. Spróbuj ponownie.",
+  "iconLabel": "Ikona",
+  "addRoom": "Dodaj pokój",
+  "roomName": "Nazwa pokoju",
+  "noRoom": "Bez pokoju",
+  "roomsEmptyTitle": "Nie masz jeszcze pokoi",
+  "roomsEmptyBody": "Dodaj pokoje i przypisz do nich urządzenia – łatwiej będzie je znaleźć, a asystent zrozumie „pokaż kuchnię”.",
+  "roomActive": "aktywne: {count}",
+  "@roomActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomNotFound": "Nie znaleziono pokoju.",
+  "roomEmpty": "W tym pokoju nie ma jeszcze urządzeń.",
+  "assignDevices": "Przypisz urządzenia",
+  "deleteRoomConfirm": "Usunąć pokój {name}? Urządzenia zostaną, tylko bez przypisanego pokoju.",
+  "@deleteRoomConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceOptions": "Opcje urządzenia",
+  "renameDevice": "Zmień nazwę",
+  "deviceName": "Nazwa urządzenia",
+  "favoriteAdd": "Dodaj do ulubionych",
+  "favoriteRemove": "Usuń z ulubionych",
+  "favoritesTitle": "Ulubione",
+  "moveToRoom": "Przenieś do pokoju",
+  "scenesTitle": "Sceny",
+  "scenesSubtitle": "Jedno dotknięcie – wiele urządzeń naraz, niezależnie od marki.",
+  "scenesEmptyTitle": "Nie masz jeszcze scen",
+  "scenesEmptyBody": "Utwórz scenę, np. „Dobranoc” – zgasi światła i zamknie rolety jednym dotknięciem.",
+  "newScene": "Nowa scena",
+  "editScene": "Edytuj scenę",
+  "sceneName": "Nazwa sceny",
+  "sceneActions": "Co ma się stać",
+  "sceneFromCurrent": "Wypełnij obecnym stanem",
+  "sceneFromCurrentHint": "Ustaw dom tak, jak lubisz, i zapisz to jako scenę jednym kliknięciem.",
+  "sceneNoActions": "Wybierz przynajmniej jedno urządzenie.",
+  "sceneActionsCount": "{count, plural, =0{brak akcji} =1{1 akcja} few{{count} akcje} many{{count} akcji} other{{count} akcji}}",
+  "@sceneActionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "sceneRan": "Scena „{name}” uruchomiona",
+  "@sceneRan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneRanPartial": "Scena „{name}”: {failed} z {total} poleceń się nie powiodło",
+  "@sceneRanPartial": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSceneConfirm": "Usunąć scenę {name}?",
+  "@deleteSceneConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsComingTitle": "Automatyzacje – wkrótce",
+  "automationsComingBody": "Reguły „jeśli → to” między markami, np. czujnik Supli włącza gniazdko Sonoff.",
+  "settingsHome": "Dom i domownicy",
+  "homeName": "Nazwa domu",
+  "homesLabel": "Twoje domy",
+  "membersTitle": "Domownicy",
+  "you": "(Ty)",
+  "removeMember": "Usuń z domu",
+  "removeMemberConfirm": "Usunąć {name} z domu?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMember": "Zaproś domownika",
+  "inviteRole": "Jaką rolę ma mieć?",
+  "inviteCodeTitle": "Kod zaproszenia",
+  "inviteCodeBody": "Przekaż ten kod domownikowi. Wpisze go w Ustawieniach → Dołącz do domu. Kod jest jednorazowy i ważny 7 dni.",
+  "copy": "Kopiuj",
+  "copied": "Skopiowano",
+  "joinHome": "Dołącz do domu",
+  "inviteCodeLabel": "Kod zaproszenia",
+  "joinedHome": "Dołączono do domu",
+  "inviteInvalid": "Kod jest nieprawidłowy, wykorzystany albo wygasł.",
+  "leaveHome": "Opuść dom",
+  "leaveHomeConfirm": "Opuścić dom {name}? Stracisz dostęp do jego urządzeń.",
+  "@leaveHomeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSceneDone": "Uruchamiam scenę „{name}”",
+  "@assistantSceneDone": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

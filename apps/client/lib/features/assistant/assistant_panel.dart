@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/settings/app_settings.dart';
 import '../../data/device_control.dart';
+import '../../data/home_context.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -89,8 +90,28 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     ctrl.addMessage(ChatMessage(text: text, fromUser: true));
     _input.clear();
 
-    final devices = ref.read(visibleDevicesProvider).value ?? const [];
-    final reply = switch (IntentParser.parse(text, devices: devices)) {
+    final devices = ref.read(homeDevicesProvider).value ?? const [];
+    final reply = switch (IntentParser.parse(
+      text,
+      devices: devices,
+      scenes: ref.read(scenesProvider),
+      rooms: ref.read(roomsProvider),
+    )) {
+      SceneIntent(:final scene) => () {
+          ref.read(deviceControlProvider).runScene(scene, devices).then((r) {
+            if (r.failed > 0) {
+              ctrl.addMessage(ChatMessage(
+                  text: l.sceneRanPartial(scene.name, r.failed, r.total), fromUser: false));
+            }
+          }).catchError((_) {
+            ctrl.addMessage(ChatMessage(text: l.commandFailed, fromUser: false));
+          });
+          return l.assistantSceneDone(scene.name);
+        }(),
+      RoomIntent(:final room) => () {
+          context.go('/rooms/${room.id}');
+          return l.assistantNavigating(room.name);
+        }(),
       NavigateIntent(:final destination) => () {
           context.go(destination.path);
           return l.assistantNavigating(destination.label(l));
