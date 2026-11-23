@@ -9,6 +9,7 @@ import '../../core/settings/app_settings.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
+import '../history/live_activity_notice.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
 import '../account/user_panel.dart';
@@ -34,6 +35,8 @@ class AppShell extends ConsumerWidget {
     final assistantOpen = ref.watch(assistantProvider.select((s) => s.open));
     final reduceMotion = ref.watch(settingsProvider.select((s) => s.reduceMotion));
     final scheme = Theme.of(context).colorScheme;
+    // Inny domownik czegoś użył — krótkie powiadomienie na dole ekranu.
+    listenForOthersActivity(ref, context);
 
     void go(AppDestination d) => context.go(d.path);
 

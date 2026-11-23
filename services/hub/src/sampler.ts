@@ -139,5 +139,6 @@ export class Sampler {
       if (values) rows.push({ device_id: d.id, home_id: d.home_id, values });
     }
     if (rows.length) await this.store.insertSamples(rows);
+    await this.store.pruneEvents();
   }
 }

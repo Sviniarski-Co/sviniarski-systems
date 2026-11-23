@@ -517,5 +517,161 @@
   "sendEmailCode": "Wyślij kod",
   "emailCodeSent": "Wysłaliśmy kod na adres e-mail Twojego konta. Wpisz go poniżej razem z nowym hasłem.",
   "emailCode": "Kod z e-maila",
-  "wrongEmailCode": "Kod z e-maila jest nieprawidłowy albo wygasł"
+  "wrongEmailCode": "Kod z e-maila jest nieprawidłowy albo wygasł",
+  "navHistory": "Historia",
+  "historySubtitle": "Kto, co i kiedy – ostatnie 7 dni.",
+  "historyFilterActions": "Akcje",
+  "historyFilterStates": "Stany",
+  "historyFilterChanges": "Zmiany",
+  "historyEmpty": "Brak wpisów z ostatnich 7 dni.",
+  "historyToday": "Dziś",
+  "historyYesterday": "Wczoraj",
+  "historySystem": "Urządzenie",
+  "historySomeone": "Ktoś",
+  "historyAssistant": "przez asystenta",
+  "historyOnline": "Połączenie wróciło",
+  "historyOffline": "Utracono połączenie",
+  "historyNoRoom": "bez pokoju",
+  "historySceneRun": "Uruchomiono scenę „{name}”",
+  "@historySceneRun": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRoomCreated": "Dodano pokój „{name}”",
+  "@historyRoomCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRoomRenamed": "Zmieniono nazwę pokoju „{from}” na „{to}”",
+  "@historyRoomRenamed": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRoomDeleted": "Usunięto pokój „{name}”",
+  "@historyRoomDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historySceneCreated": "Dodano scenę „{name}”",
+  "@historySceneCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historySceneUpdated": "Zmieniono scenę „{name}”",
+  "@historySceneUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historySceneDeleted": "Usunięto scenę „{name}”",
+  "@historySceneDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeviceRenamed": "Zmieniono nazwę „{from}” na „{to}”",
+  "@historyDeviceRenamed": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeviceMoved": "{device} → {room}",
+  "@historyDeviceMoved": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMemberJoined": "{name} dołącza do domu",
+  "@historyMemberJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMemberRemoved": "{name} nie jest już domownikiem",
+  "@historyMemberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMemberRole": "{name}: nowa rola – {role}",
+  "@historyMemberRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "historyInviteCreated": "Utworzono zaproszenie ({role})",
+  "@historyInviteCreated": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "historyHomeRenamed": "Zmieniono nazwę domu na „{to}”",
+  "@historyHomeRenamed": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyIntegrationConnected": "Połączono {provider}",
+  "@historyIntegrationConnected": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "historyIntegrationDisconnected": "Odłączono {provider}",
+  "@historyIntegrationDisconnected": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "historyShowMore": "Pokaż starsze",
+  "historyOpenDevice": "Pokaż"
 }

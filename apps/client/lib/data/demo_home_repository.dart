@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../domain/activity.dart';
 import '../domain/charts.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
@@ -20,6 +21,36 @@ class DemoHomeRepository extends HomeRepository {
   final _rooms = <String, Room>{};
   final _scenes = <String, Scene>{};
   final _integrations = <IntegrationProvider, IntegrationInfo>{};
+  final _events = <ActivityEvent>[];
+  var _eventId = 0;
+
+  /// Wpis historii — w trybie offline zapisuje go „baza w pamięci”.
+  void _log(String kind, Map<String, Object?> payload, {String? deviceId, String? actor = _userId}) {
+    _events.insert(
+      0,
+      ActivityEvent(
+        id: ++_eventId,
+        homeId: homeId,
+        deviceId: deviceId,
+        kind: kind,
+        payload: payload,
+        actorId: actor,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Tak jak wyzwalacz w bazie: tylko stany „tak/nie”, bez temperatur.
+  void _logStateChanges(Device before, Device after) {
+    for (final k in const ['on', 'closed', 'detected']) {
+      final a = before.state[k];
+      final b = after.state[k];
+      if (a is bool && b is bool && a != b) {
+        _log('state_changed', {'key': k, 'value': b, 'device': after.name, 'type': after.type.dbName},
+            deviceId: after.id, actor: null);
+      }
+    }
+  }
   final _changes = StreamController<void>.broadcast();
   final _rnd = Random();
 
@@ -91,6 +122,9 @@ class DemoHomeRepository extends HomeRepository {
     }
     next = next.copyWith(state: s);
     _devices[device.id] = next;
+    _log('command', {...command.toJson(), 'device': current.name, 'type': current.type.dbName},
+        deviceId: current.id);
+    _logStateChanges(current, next);
     _emit();
   }
 
@@ -103,9 +137,27 @@ class DemoHomeRepository extends HomeRepository {
 
   @override
   Future<void> updateDevice(Device device) async {
+    final before = _devices[device.id];
+    if (before != null && before.name != device.name) {
+      _log('device_renamed', {'from': before.name, 'to': device.name, 'device': device.name},
+          deviceId: device.id);
+    }
+    if (before != null && before.roomId != device.roomId) {
+      _log('device_moved', {
+        'device': device.name,
+        'from': _rooms[before.roomId]?.name,
+        'to': _rooms[device.roomId]?.name,
+      }, deviceId: device.id);
+    }
     _devices[device.id] = device;
     _emit();
   }
+
+  @override
+  Stream<List<ActivityEvent>> watchActivity(String homeId, {int days = 7}) => _watch(() {
+        final cutoff = DateTime.now().subtract(Duration(days: days));
+        return _events.where((e) => e.createdAt.isAfter(cutoff)).toList();
+      });
 
   // ───────── Pokoje ─────────
 
@@ -115,13 +167,20 @@ class DemoHomeRepository extends HomeRepository {
   @override
   Future<void> saveRoom(Room room) async {
     final id = room.id.isEmpty ? _id() : room.id;
+    final before = _rooms[id];
+    if (before == null) {
+      _log('room_created', {'name': room.name});
+    } else if (before.name != room.name) {
+      _log('room_renamed', {'from': before.name, 'to': room.name});
+    }
     _rooms[id] = Room(id: id, homeId: room.homeId, name: room.name, icon: room.icon, sortOrder: _rooms.length);
     _emit();
   }
 
   @override
   Future<void> deleteRoom(String roomId) async {
-    _rooms.remove(roomId);
+    final removed = _rooms.remove(roomId);
+    if (removed != null) _log('room_deleted', {'name': removed.name});
     for (final d in _devices.values.where((d) => d.roomId == roomId).toList()) {
       _devices[d.id] = d.copyWith(clearRoom: true);
     }
@@ -136,13 +195,15 @@ class DemoHomeRepository extends HomeRepository {
   @override
   Future<void> saveScene(Scene scene) async {
     final id = scene.isNew ? _id() : scene.id;
+    _log(scene.isNew ? 'scene_created' : 'scene_updated', {'name': scene.name});
     _scenes[id] = Scene(id: id, homeId: scene.homeId, name: scene.name, icon: scene.icon, actions: scene.actions);
     _emit();
   }
 
   @override
   Future<void> deleteScene(String sceneId) async {
-    _scenes.remove(sceneId);
+    final removed = _scenes.remove(sceneId);
+    if (removed != null) _log('scene_deleted', {'name': removed.name});
     _emit();
   }
 
@@ -155,8 +216,11 @@ class DemoHomeRepository extends HomeRepository {
         failed++;
         continue;
       }
-      _devices[d.id] = d.applyOptimistic(a.command);
+      final next = d.applyOptimistic(a.command);
+      _devices[d.id] = next;
+      _logStateChanges(d, next);
     }
+    _log('scene_run', {'scene': scene.id, 'name': scene.name, 'failed': failed});
     _emit();
     return SceneRunResult(total: scene.actions.length, failed: failed);
   }

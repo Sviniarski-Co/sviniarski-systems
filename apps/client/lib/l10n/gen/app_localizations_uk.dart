@@ -1043,4 +1043,132 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get wrongEmailCode => 'Код з e-mail неправильний або застарів';
+
+  @override
+  String get navHistory => 'Історія';
+
+  @override
+  String get historySubtitle => 'Хто, що і коли – останні 7 днів.';
+
+  @override
+  String get historyFilterActions => 'Дії';
+
+  @override
+  String get historyFilterStates => 'Стани';
+
+  @override
+  String get historyFilterChanges => 'Зміни';
+
+  @override
+  String get historyEmpty => 'Немає записів за останні 7 днів.';
+
+  @override
+  String get historyToday => 'Сьогодні';
+
+  @override
+  String get historyYesterday => 'Вчора';
+
+  @override
+  String get historySystem => 'Пристрій';
+
+  @override
+  String get historySomeone => 'Хтось';
+
+  @override
+  String get historyAssistant => 'через асистента';
+
+  @override
+  String get historyOnline => 'Зʼєднання відновлено';
+
+  @override
+  String get historyOffline => 'Зʼєднання втрачено';
+
+  @override
+  String get historyNoRoom => 'без кімнати';
+
+  @override
+  String historySceneRun(String name) {
+    return 'Запущено сцену «$name»';
+  }
+
+  @override
+  String historyRoomCreated(String name) {
+    return 'Додано кімнату «$name»';
+  }
+
+  @override
+  String historyRoomRenamed(String from, String to) {
+    return 'Кімнату «$from» перейменовано на «$to»';
+  }
+
+  @override
+  String historyRoomDeleted(String name) {
+    return 'Видалено кімнату «$name»';
+  }
+
+  @override
+  String historySceneCreated(String name) {
+    return 'Додано сцену «$name»';
+  }
+
+  @override
+  String historySceneUpdated(String name) {
+    return 'Змінено сцену «$name»';
+  }
+
+  @override
+  String historySceneDeleted(String name) {
+    return 'Видалено сцену «$name»';
+  }
+
+  @override
+  String historyDeviceRenamed(String from, String to) {
+    return '«$from» перейменовано на «$to»';
+  }
+
+  @override
+  String historyDeviceMoved(String device, String room) {
+    return '$device → $room';
+  }
+
+  @override
+  String historyMemberJoined(String name) {
+    return '$name приєднується до дому';
+  }
+
+  @override
+  String historyMemberRemoved(String name) {
+    return '$name більше не мешканець';
+  }
+
+  @override
+  String historyMemberRole(String name, String role) {
+    return '$name: нова роль – $role';
+  }
+
+  @override
+  String historyInviteCreated(String role) {
+    return 'Створено запрошення ($role)';
+  }
+
+  @override
+  String historyHomeRenamed(String to) {
+    return 'Дім перейменовано на «$to»';
+  }
+
+  @override
+  String historyIntegrationConnected(String provider) {
+    return 'Підключено $provider';
+  }
+
+  @override
+  String historyIntegrationDisconnected(String provider) {
+    return 'Відключено $provider';
+  }
+
+  @override
+  String get historyShowMore => 'Показати старіші';
+
+  @override
+  String get historyOpenDevice => 'Показати';
 }

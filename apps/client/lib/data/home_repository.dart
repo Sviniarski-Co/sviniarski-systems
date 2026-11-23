@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/auth/auth_repository.dart';
 import '../core/config.dart';
+import '../domain/activity.dart';
 import '../domain/charts.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
@@ -89,6 +90,9 @@ abstract class HomeRepository {
   /// Wszystkie dane do wykresów urządzenia (serwis analityki przez Hub).
   /// [range]: '24h', '7d' albo '30d'.
   Future<ChartsData> fetchCharts(String deviceId, String range);
+
+  /// Historia domu z ostatnich [days] dni, najnowsze wpisy pierwsze, na żywo.
+  Stream<List<ActivityEvent>> watchActivity(String homeId, {int days = 7});
 
   // Pokoje
   Stream<List<Room>> watchRooms();
@@ -233,6 +237,22 @@ class SupabaseHomeRepository extends HomeRepository {
   @override
   Future<void> send(Device device, DeviceCommand command) =>
       _hub.post('/v1/devices/${device.id}/command', command.toJson());
+
+  @override
+  Stream<List<ActivityEvent>> watchActivity(String homeId, {int days = 7}) => _db
+      .from('events')
+      .stream(primaryKey: ['id'])
+      .eq('home_id', homeId)
+      .order('created_at', ascending: false)
+      .limit(1500)
+      .map((rows) {
+        final cutoff = DateTime.now().subtract(Duration(days: days));
+        return [
+          for (final r in rows)
+            if (DateTime.parse(r['created_at'] as String).isAfter(cutoff))
+              ActivityEvent.fromJson(r),
+        ];
+      });
 
   @override
   Future<void> updateDevice(Device d) => _db.from('devices').update({

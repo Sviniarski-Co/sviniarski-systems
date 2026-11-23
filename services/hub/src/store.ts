@@ -23,6 +23,8 @@ export interface DeviceRow {
   integration_id: string;
   provider: Provider;
   external_id: string;
+  name: string;
+  type: string;
   state: Record<string, unknown>;
 }
 
@@ -212,7 +214,7 @@ export class Store {
   async device(id: string): Promise<DeviceRow | null> {
     const res = await this.db
       .from('devices')
-      .select('id, home_id, integration_id, provider, external_id, state')
+      .select('id, home_id, integration_id, provider, external_id, name, type, state')
       .eq('id', id)
       .maybeSingle();
     return Store.check(res) as DeviceRow | null;
@@ -270,6 +272,12 @@ export class Store {
       rooms: (Store.check(rooms) ?? []) as Array<{ id: string; name: string }>,
       scenes: (Store.check(scenes) ?? []) as Array<{ id: string; name: string }>,
     };
+  }
+
+  /** Historia trzymana 30 dni (aplikacja pokazuje ostatnie 7). */
+  async pruneEvents(days = 30) {
+    const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
+    Store.check(await this.db.from('events').delete().lt('created_at', cutoff));
   }
 
   async logEvent(event: {

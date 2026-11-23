@@ -272,7 +272,14 @@ app.post<{ Params: { id: string } }>('/v1/devices/:id/command', async (req) => {
   if (!canControl(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
 
   await runCommand({ store, sync, connectors }, device, command);
-  await store.logEvent({ homeId: device.home_id, deviceId: device.id, kind: 'command', payload: command, actor: userId });
+  await store.logEvent({
+    homeId: device.home_id,
+    deviceId: device.id,
+    kind: 'command',
+    // Nazwa zapamiętana w chwili akcji — historia ma sens nawet po zmianie nazwy.
+    payload: { ...command, device: device.name, type: device.type },
+    actor: userId,
+  });
   return { ok: true };
 });
 
@@ -386,7 +393,13 @@ app.post('/v1/assistant', async (req) => {
           const device = await store.device(deviceId);
           if (!device || device.home_id !== body.homeId) throw new Error('device_not_found');
           await runCommand({ store, sync, connectors }, device, command);
-          await store.logEvent({ homeId: body.homeId, deviceId, kind: 'command', payload: { ...command, via: 'assistant' }, actor: userId });
+          await store.logEvent({
+            homeId: body.homeId,
+            deviceId,
+            kind: 'command',
+            payload: { ...command, device: device.name, type: device.type, via: 'assistant' },
+            actor: userId,
+          });
         },
         runScene: async (sceneId) => {
           const scene = await store.scene(sceneId);
