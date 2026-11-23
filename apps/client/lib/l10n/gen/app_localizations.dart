@@ -2129,6 +2129,30 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Pokaż'**
   String get historyOpenDevice;
+
+  /// No description provided for @emailNotConfirmed.
+  ///
+  /// In pl, this message translates to:
+  /// **'To konto nie jest jeszcze potwierdzone. Kliknij link z e-maila albo wyślij go ponownie.'**
+  String get emailNotConfirmed;
+
+  /// No description provided for @resendConfirmation.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyślij e-mail ponownie'**
+  String get resendConfirmation;
+
+  /// No description provided for @confirmationResent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysłaliśmy nowy link. Sprawdź też folder Spam.'**
+  String get confirmationResent;
+
+  /// No description provided for @emailRateLimited.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysłano już kilka maili – spróbuj ponownie za kilka minut.'**
+  String get emailRateLimited;
 }
 
 class _AppLocalizationsDelegate

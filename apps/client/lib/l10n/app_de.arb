@@ -337,5 +337,9 @@
   "historyIntegrationConnected": "{provider} verbunden",
   "historyIntegrationDisconnected": "{provider} getrennt",
   "historyShowMore": "Ältere anzeigen",
-  "historyOpenDevice": "Anzeigen"
+  "historyOpenDevice": "Anzeigen",
+  "emailNotConfirmed": "Dieses Konto ist noch nicht bestätigt. Klicke auf den Link in der E-Mail oder sende sie erneut.",
+  "resendConfirmation": "E-Mail erneut senden",
+  "confirmationResent": "Wir haben einen neuen Link gesendet. Sieh auch im Spam-Ordner nach.",
+  "emailRateLimited": "Es wurden bereits mehrere E-Mails gesendet – versuche es in ein paar Minuten erneut."
 }

@@ -1171,4 +1171,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get historyOpenDevice => 'Показати';
+
+  @override
+  String get emailNotConfirmed =>
+      'Цей обліковий запис ще не підтверджено. Перейдіть за посиланням з листа або надішліть його ще раз.';
+
+  @override
+  String get resendConfirmation => 'Надіслати лист ще раз';
+
+  @override
+  String get confirmationResent =>
+      'Ми надіслали нове посилання. Перевірте також папку «Спам».';
+
+  @override
+  String get emailRateLimited =>
+      'Уже надіслано кілька листів – спробуйте ще раз за кілька хвилин.';
 }
