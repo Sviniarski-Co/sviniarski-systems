@@ -3,7 +3,7 @@
  * Shelly, Tuya, Hue…) tłumaczy swoje API na ujednolicony model urządzeń.
  */
 
-export type Provider = 'supla' | 'ewelink';
+export type Provider = 'supla' | 'ewelink' | 'demo';
 
 export type DeviceType =
   | 'light'
