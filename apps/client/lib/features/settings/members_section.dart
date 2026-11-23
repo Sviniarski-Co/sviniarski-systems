@@ -9,6 +9,7 @@ import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../account/user_avatar.dart';
 import '../shared/labels.dart';
+import '../history/live_activity_notice.dart';
 
 /// Dom i domownicy: nazwa domu, lista członków z rolami, zaproszenia,
 /// dołączanie do cudzego domu i przełączanie między domami.
@@ -213,7 +214,8 @@ class MembersSection extends ConsumerWidget {
     try {
       final homeId = await ref.read(homeRepositoryProvider).acceptInvite(code);
       ref.read(selectedHomeIdProvider.notifier).select(homeId);
-      if (context.mounted) showSnack(context, l.joinedHome);
+      // Taka sama karta jak inne powiadomienia: „Dołączyłeś(-aś) do domu …”.
+      await showJoinedHomeNotice(ref, l, homeId);
     } on InviteException {
       if (context.mounted) showSnack(context, l.inviteInvalid);
     } catch (_) {

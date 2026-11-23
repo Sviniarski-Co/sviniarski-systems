@@ -1186,4 +1186,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get noticeNow => 'щойно';
+
+  @override
+  String get noticeMemberJoined => 'приєднався(-лася) до дому';
+
+  @override
+  String noticeYouJoined(String home) {
+    return 'Ви приєдналися до дому «$home»';
+  }
 }

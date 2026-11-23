@@ -1192,4 +1192,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noticeNow => 'jetzt';
+
+  @override
+  String get noticeMemberJoined => 'ist dem Zuhause beigetreten';
+
+  @override
+  String noticeYouJoined(String home) {
+    return 'Du bist „$home“ beigetreten';
+  }
 }

@@ -44,12 +44,12 @@ void main() {
       ev(3, 'command', actor: 'anna', device: 'd1', cmd: 'open'), // tak
       ...before,
     ];
-    final fresh = othersNewActions(act(before), act(after), 'me', now: now);
+    final fresh = othersNewEvents(act(before), act(after), 'me', now: now);
     expect(fresh.map((e) => e.id), [3]);
   });
 
   test('pierwsze wczytanie historii nie zasypuje powiadomieniami', () {
-    expect(othersNewActions(null, act([ev(1, 'command', actor: 'anna')]), 'me', now: now), isEmpty);
+    expect(othersNewEvents(null, act([ev(1, 'command', actor: 'anna')]), 'me', now: now), isEmpty);
   });
 
   test('dołączenie do innego domu nie pokazuje jego starej historii', () {
@@ -57,11 +57,11 @@ void main() {
     final joined = act([
       for (var i = 50; i > 0; i--) ev(i, 'command', actor: 'wlasciciel', home: 'jego', ago: const Duration(hours: 4)),
     ], 'jego');
-    expect(othersNewActions(ownHome, joined, 'me', now: now), isEmpty);
+    expect(othersNewEvents(ownHome, joined, 'me', now: now), isEmpty);
   });
 
   test('akcja sprzed 3 minut już nie wyskakuje, sprzed 30 sekund tak', () {
-    final fresh = othersNewActions(
+    final fresh = othersNewEvents(
       act(const []),
       act([
         ev(2, 'command', actor: 'anna', device: 'd1', cmd: 'open', ago: const Duration(seconds: 30)),
@@ -74,7 +74,7 @@ void main() {
   });
 
   test('stare wpisy, które dotarły później, nie są „właśnie teraz”', () {
-    final fresh = othersNewActions(
+    final fresh = othersNewEvents(
       act(const []),
       act([ev(9, 'command', actor: 'anna', ago: const Duration(hours: 2))]),
       'me',
@@ -88,12 +88,12 @@ void main() {
       for (var i = 15; i > 0; i--)
         ev(i, 'command', actor: 'anna', device: 'd1', cmd: 'set_brightness', ago: Duration(seconds: 15 - i)),
     ];
-    final fresh = othersNewActions(act(const []), act(burst), 'me', now: now);
+    final fresh = othersNewEvents(act(const []), act(burst), 'me', now: now);
     expect(fresh.map((e) => e.id), [15]);
   });
 
   test('różne urządzenia i osoby to osobne powiadomienia, w kolejności zdarzeń', () {
-    final fresh = othersNewActions(
+    final fresh = othersNewEvents(
       act(const []),
       act([
         ev(3, 'command', actor: 'bartek', device: 'd1', cmd: 'open'),
@@ -104,6 +104,22 @@ void main() {
       now: now,
     );
     expect(fresh.map((e) => e.id), [1, 2, 3]);
+  });
+
+  test('dołączenie nowego domownika: powiadomienie u pozostałych, nie u niego', () {
+    final joined = act([ev(7, 'member_joined', actor: 'nowy')]);
+    expect(othersNewEvents(act(const []), joined, 'me', now: now).map((e) => e.id), [7]);
+    expect(othersNewEvents(act(const []), joined, 'nowy', now: now), isEmpty);
+  });
+
+  test('zmiany ustawień i stany nie wyskakują', () {
+    final fresh = othersNewEvents(
+      act(const []),
+      act([ev(3, 'room_renamed', actor: 'anna'), ev(2, 'state_changed'), ev(1, 'invite_created', actor: 'anna')]),
+      'me',
+      now: now,
+    );
+    expect(fresh, isEmpty);
   });
 
   test('historia: seria zwinięta, różne akcje zostają', () {

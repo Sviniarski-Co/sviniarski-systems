@@ -2153,6 +2153,18 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'teraz'**
   String get noticeNow;
+
+  /// No description provided for @noticeMemberJoined.
+  ///
+  /// In pl, this message translates to:
+  /// **'dołączył(a) do domu'**
+  String get noticeMemberJoined;
+
+  /// No description provided for @noticeYouJoined.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dołączyłeś(-aś) do domu „{home}”'**
+  String noticeYouJoined(String home);
 }
 
 class _AppLocalizationsDelegate
