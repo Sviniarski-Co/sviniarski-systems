@@ -23,7 +23,15 @@ const schema = z.object({
   EWELINK_APP_SECRET: z.string().optional(),
   EWELINK_REGION: z.enum(['eu', 'us', 'as', 'cn']).default('eu'),
 
-  ANTHROPIC_API_KEY: z.string().optional(),
+  // Asystent AI — dowolne API zgodne z OpenAI (domyślnie Cloudflare Workers AI).
+  CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
+  CLOUDFLARE_AI_TOKEN: z.string().optional(),
+  /** Nadpisanie adresu API (np. Groq lub lokalna Ollama); domyślnie Cloudflare. */
+  AI_BASE_URL: z.string().url().optional(),
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().default('@cf/zai-org/glm-4.7-flash'),
+  /** Limit pytań do AI na użytkownika w oknie 10 minut (chroni darmowy limit). */
+  AI_RATE_LIMIT: z.coerce.number().default(30),
 });
 
 export type Config = z.infer<typeof schema>;

@@ -8,6 +8,9 @@ import { SuplaConnector } from './connectors/supla.ts';
 import { EwelinkConnector } from './connectors/ewelink.ts';
 import { DemoConnector, demoDevices } from './connectors/demo.ts';
 import { canControl, commandSchema, runCommand } from './commands.ts';
+import { createChat, LlmError } from './assistant/llm.ts';
+import { runAssistant } from './assistant/assistant.ts';
+import { RateLimiter } from './assistant/rate-limit.ts';
 import type { Connector, Provider } from './connectors/types.ts';
 import { createVault } from './crypto.ts';
 import { signState, verifyState } from './oauth-state.ts';
@@ -96,7 +99,7 @@ app.get('/health', async () => ({
   oauth: Object.fromEntries(
     Object.values(connectors).map((c) => [c.provider, c.isConfigured()]),
   ),
-  ai: Boolean(config.ANTHROPIC_API_KEY),
+  ai: Boolean(chat),
 }));
 
 app.get('/v1/me', async (req) => ({ userId: await requireUser(req) }));
@@ -270,6 +273,73 @@ app.post<{ Params: { id: string } }>('/v1/scenes/:id/run', async (req) => {
     actor: userId,
   });
   return { ok: failed === 0, total: results.length, failed };
+});
+
+// ───────────────────────── Asystent AI ─────────────────────────
+
+const chat = createChat(config);
+const aiLimiter = new RateLimiter(config.AI_RATE_LIMIT, 10 * 60_000);
+
+const assistantSchema = z.object({
+  homeId: z.string().uuid(),
+  locale: z.enum(['pl', 'en', 'de', 'uk']).default('pl'),
+  messages: z
+    .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(2000) }))
+    .min(1)
+    .max(20),
+});
+
+/**
+ * Rozmowa z asystentem. Do modelu trafia tylko treść rozmowy i stan
+ * bieżącego domu pod aliasami — bez e-maili, identyfikatorów i tokenów.
+ * Treści rozmów nie są logowane ani zapisywane.
+ */
+app.post('/v1/assistant', async (req) => {
+  const { store, sync } = services();
+  if (!chat) throw new HttpError(503, 'ai_not_configured');
+  const userId = await requireUser(req);
+  const body = assistantSchema.parse(req.body);
+  const role = await store.role(userId, body.homeId);
+  if (!role) throw new HttpError(403, 'forbidden');
+  if (!aiLimiter.allow(userId)) throw new HttpError(429, 'rate_limited');
+
+  const snapshot = await store.homeSnapshot(body.homeId);
+  try {
+    const result = await runAssistant(
+      {
+        chat,
+        snapshot,
+        canControl: canControl(role),
+        executeDevice: async (deviceId, command) => {
+          const device = await store.device(deviceId);
+          if (!device || device.home_id !== body.homeId) throw new Error('device_not_found');
+          await runCommand({ store, sync, connectors }, device, command);
+          await store.logEvent({ homeId: body.homeId, deviceId, kind: 'command', payload: { ...command, via: 'assistant' }, actor: userId });
+        },
+        runScene: async (sceneId) => {
+          const scene = await store.scene(sceneId);
+          if (!scene || scene.home_id !== body.homeId) throw new Error('scene_not_found');
+          await Promise.allSettled(
+            (scene.actions ?? []).map(async (a) => {
+              const device = await store.device(a.device_id);
+              if (device && device.home_id === body.homeId) {
+                await runCommand({ store, sync, connectors }, device, commandSchema.parse(a.command));
+              }
+            }),
+          );
+          await store.logEvent({ homeId: body.homeId, kind: 'scene_run', payload: { scene: scene.id, name: scene.name, via: 'assistant' }, actor: userId });
+        },
+      },
+      { locale: body.locale, messages: body.messages },
+    );
+    return result;
+  } catch (e) {
+    if (e instanceof LlmError) {
+      app.log.warn({ status: e.status }, 'llm request failed');
+      throw new HttpError(e.status === 429 ? 429 : 502, e.status === 429 ? 'ai_quota_exceeded' : 'ai_unavailable');
+    }
+    throw e;
+  }
 });
 
 // ───────────────────────── Start ─────────────────────────
