@@ -217,12 +217,14 @@ abstract final class AppTheme {
 
     final radius = BorderRadius.circular(18);
     final borderSide = BorderSide(color: tokens.cardBorder, width: hc ? 2 : 1);
+    // Podkreślanie obejmuje wszystkie elementy klikalne: linki, przyciski,
+    // etykiety nawigacji i chipy — tak, aby było je widać na każdym ekranie.
     final underline = s.underlineLinks || hc;
-    final linkStyle = TextStyle(
-      decoration: underline ? TextDecoration.underline : TextDecoration.none,
-      decorationThickness: hc ? 2 : 1,
-      fontWeight: FontWeight.w600,
-    );
+    final deco = underline ? TextDecoration.underline : TextDecoration.none;
+    final decoThickness = hc ? 2.5 : 1.6;
+    TextStyle ul(TextStyle t) =>
+        t.copyWith(decoration: deco, decorationThickness: decoThickness);
+    final linkStyle = ul(const TextStyle(fontWeight: FontWeight.w600));
 
     return base.copyWith(
       textTheme: textTheme,
@@ -258,15 +260,18 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         indicatorColor: hc ? yellow : scheme.primary.withValues(alpha: 0.16),
         selectedIconTheme: IconThemeData(color: hc ? Brand.hcBlack : scheme.primary),
-        selectedLabelTextStyle: TextStyle(
+        selectedLabelTextStyle: ul(TextStyle(
           color: hc ? yellow : scheme.primary,
           fontWeight: FontWeight.w700,
-        ),
-        unselectedLabelTextStyle: TextStyle(color: scheme.onSurfaceVariant),
+        )),
+        unselectedLabelTextStyle: ul(TextStyle(color: scheme.onSurfaceVariant)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surfaceContainerLow,
         indicatorColor: hc ? yellow : scheme.primary.withValues(alpha: 0.16),
+        labelTextStyle: WidgetStatePropertyAll(
+          ul(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        ),
         iconTheme: WidgetStateProperty.resolveWith(
           (st) => IconThemeData(
             color: st.contains(WidgetState.selected)
@@ -280,7 +285,7 @@ abstract final class AppTheme {
           minimumSize: const Size(48, 52),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: ul(const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -289,7 +294,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           side: BorderSide(color: hc ? yellow : scheme.outline, width: hc ? 2 : 1),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          textStyle: ul(const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -312,6 +317,8 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: scheme.primary, width: 2),
         ),
       ),
+      chipTheme: ChipThemeData(labelStyle: ul(const TextStyle())),
+      popupMenuTheme: PopupMenuThemeData(labelTextStyle: WidgetStatePropertyAll(ul(TextStyle(color: scheme.onSurface)))),
       tooltipTheme: TooltipThemeData(
         waitDuration: const Duration(milliseconds: 400),
         textStyle: TextStyle(color: hc ? Brand.hcBlack : Colors.white),

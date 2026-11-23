@@ -5,7 +5,7 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = sviniarski_systems
+PRODUCT_NAME = Sviniarski Systems
 
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = pl.sviniarski.sviniarskiSystems
