@@ -23,6 +23,19 @@ export interface DeviceRow {
   integration_id: string;
   provider: Provider;
   external_id: string;
+  state: Record<string, unknown>;
+}
+
+export interface SceneAction {
+  device_id: string;
+  command: unknown;
+}
+
+export interface SceneRow {
+  id: string;
+  home_id: string;
+  name: string;
+  actions: SceneAction[];
 }
 
 /** Dostęp Huba do bazy (klucz secret — omija RLS, więc uprawnienia sprawdzamy tutaj). */
@@ -117,22 +130,28 @@ export class Store {
     );
   }
 
-  /** Integracje do synchronizacji wraz z zaszyfrowanymi tokenami. */
+  /** Integracje do synchronizacji (bez „demo”, którego nie trzeba odpytywać). */
   async activeIntegrations(): Promise<Array<IntegrationRow & { ciphertext: string }>> {
-    const res = await this.db
-      .from('integrations')
-      .select('id, home_id, provider, status, integration_credentials(ciphertext)')
-      .in('status', ['connected', 'error']);
-    return (Store.check(res) ?? []).flatMap((r: Record<string, unknown>) => {
+    return this.integrationsWithCredentials((q) => q.in('status', ['connected', 'error']).neq('provider', 'demo'));
+  }
+
+  async integration(id: string): Promise<(IntegrationRow & { ciphertext: string }) | null> {
+    const list = await this.integrationsWithCredentials((q) => q.eq('id', id));
+    return list[0] ?? null;
+  }
+
+  private async integrationsWithCredentials(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    filter: (q: any) => any,
+  ): Promise<Array<IntegrationRow & { ciphertext: string }>> {
+    const res = await filter(
+      this.db.from('integrations').select('id, home_id, provider, status, integration_credentials(ciphertext)'),
+    );
+    return ((Store.check(res) ?? []) as Record<string, unknown>[]).flatMap((r) => {
       const cred = r.integration_credentials as { ciphertext: string } | { ciphertext: string }[] | null;
       const ciphertext = Array.isArray(cred) ? cred[0]?.ciphertext : cred?.ciphertext;
       return ciphertext ? [{ ...(r as unknown as IntegrationRow), ciphertext }] : [];
     });
-  }
-
-  async integration(id: string): Promise<(IntegrationRow & { ciphertext: string }) | null> {
-    const all = await this.activeIntegrations();
-    return all.find((i) => i.id === id) ?? null;
   }
 
   /**
@@ -193,10 +212,28 @@ export class Store {
   async device(id: string): Promise<DeviceRow | null> {
     const res = await this.db
       .from('devices')
-      .select('id, home_id, integration_id, provider, external_id')
+      .select('id, home_id, integration_id, provider, external_id, state')
       .eq('id', id)
       .maybeSingle();
     return Store.check(res) as DeviceRow | null;
+  }
+
+  async updateDeviceState(id: string, state: Record<string, unknown>) {
+    Store.check(
+      await this.db
+        .from('devices')
+        .update({ state, state_updated_at: new Date().toISOString() })
+        .eq('id', id),
+    );
+  }
+
+  async scene(id: string): Promise<SceneRow | null> {
+    const res = await this.db
+      .from('scenes')
+      .select('id, home_id, name, actions')
+      .eq('id', id)
+      .maybeSingle();
+    return Store.check(res) as SceneRow | null;
   }
 
   async logEvent(event: {
