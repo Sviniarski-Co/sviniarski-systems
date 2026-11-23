@@ -99,14 +99,32 @@ class SupabaseAccountRepository extends AccountRepository {
   static const _bucket = 'avatars';
 
   @override
-  Stream<UserProfile?> watchProfile() {
+  Stream<UserProfile?> watchProfile() async* {
     final user = _db.auth.currentUser;
-    if (user == null) return Stream.value(null);
-    return _db
-        .from('profiles')
-        .stream(primaryKey: ['id'])
-        .eq('id', user.id)
-        .map((rows) => rows.isEmpty ? null : UserProfile.fromJson(rows.first, fallbackEmail: user.email));
+    if (user == null) {
+      yield null;
+      return;
+    }
+    UserProfile? parse(Map<String, dynamic>? row) =>
+        row == null ? null : UserProfile.fromJson(row, fallbackEmail: user.email);
+
+    // Najpierw zwykły odczyt — profil jest widoczny od razu, nawet gdy
+    // połączenie na żywo (Realtime) jeszcze się nie zestawiło albo zawiodło.
+    try {
+      yield parse(await _db.from('profiles').select().eq('id', user.id).maybeSingle());
+    } catch (e) {
+      debugPrint('profile: odczyt nie powiódł się: $e');
+    }
+    // Potem zmiany na żywo (nick, zdjęcie z innego urządzenia). Błąd Realtime
+    // nie kasuje już wczytanego profilu.
+    try {
+      await for (final rows
+          in _db.from('profiles').stream(primaryKey: ['id']).eq('id', user.id)) {
+        yield parse(rows.isEmpty ? null : rows.first);
+      }
+    } catch (e) {
+      debugPrint('profile: Realtime niedostępny: $e');
+    }
   }
 
   @override

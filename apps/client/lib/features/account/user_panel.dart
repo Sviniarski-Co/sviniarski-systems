@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/auth/auth_repository.dart';
 import '../../core/router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/account_repository.dart';
@@ -27,7 +28,13 @@ class UserPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final profile = ref.watch(profileProvider).value;
+    // Dopóki profil z bazy się nie wczyta, panel pokazuje dane z logowania
+    // (nazwa z e-maila, inicjał) — nigdy nie znika.
+    final user = ref.watch(authRepositoryProvider).currentUser;
+    final profile = ref.watch(profileProvider).value ??
+        (user == null
+            ? null
+            : UserProfile(id: user.id, email: user.email, displayName: user.displayName));
     if (profile == null) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
