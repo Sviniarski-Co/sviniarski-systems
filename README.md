@@ -82,6 +82,6 @@ docker compose --profile tunnel up -d
 | 2 | Supla: OAuth, urządzenia, sterowanie, stan na żywo | ✅ kod gotowy, do przetestowania na koncie Supli |
 | 3 | eWeLink: OAuth, WebSocket, sterowanie | ⏳ |
 | 4 | Pokoje, ulubione, sceny, domownicy i role, dom demonstracyjny | ✅ |
-| 5 | Agent AI (Claude) z narzędziami nawigacji i sterowania, głos | ⏳ |
+| 5 | Asystent AI (Cloudflare Workers AI, Mistral Small 3.1): sterowanie, sceny, nawigacja, pytania o dom; bez danych osobowych | ✅ (głos – później) |
 | 6 | Automatyzacje między markami, harmonogramy, push | ⏳ |
 | 7 | Sklepy, instalatory Windows/macOS, hosting web | ⏳ |
