@@ -933,4 +933,92 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncedSettingsNote =>
       'Aussehen, Barrierefreiheit, Sprache und das gewählte Zuhause werden im Konto gespeichert – auf jedem Gerät gleich.';
+
+  @override
+  String get continueWithGoogle => 'Weiter mit Google';
+
+  @override
+  String get orDivider => 'oder';
+
+  @override
+  String get googleUnavailableDemo =>
+      'Die Anmeldung mit Google funktioniert, sobald der Kontoserver (Supabase) verbunden ist.';
+
+  @override
+  String get twoFactorTitle => 'Zwei-Schritt-Anmeldung';
+
+  @override
+  String get twoFactorPrompt =>
+      'Gib den 6-stelligen Code aus deiner Authenticator-App ein (z. B. Google Authenticator).';
+
+  @override
+  String get twoFactorCode => 'Code aus der App';
+
+  @override
+  String get twoFactorVerify => 'Bestätigen';
+
+  @override
+  String get twoFactorInvalid =>
+      'Der Code ist falsch oder abgelaufen. Versuche einen neuen.';
+
+  @override
+  String get twoFactorCodeFormat => 'Der Code hat 6 Ziffern';
+
+  @override
+  String get twoFactorUseOtherAccount => 'Anderes Konto verwenden';
+
+  @override
+  String get securityTitle => 'Sicherheit';
+
+  @override
+  String get twoFactorOn =>
+      'An – bei der Anmeldung fragen wir nach einem Code aus deiner App.';
+
+  @override
+  String get twoFactorOff =>
+      'Aus – zur Anmeldung reicht dein Passwort oder Google-Konto.';
+
+  @override
+  String get twoFactorEnable => 'Aktivieren';
+
+  @override
+  String get twoFactorDisable => 'Deaktivieren';
+
+  @override
+  String get twoFactorStep1 =>
+      'Installiere eine Authenticator-App, z. B. Google Authenticator oder Microsoft Authenticator.';
+
+  @override
+  String get twoFactorStep2 =>
+      'Scanne den QR-Code in der App oder gib den Schlüssel manuell ein.';
+
+  @override
+  String get twoFactorStep3 =>
+      'Gib den 6-stelligen Code ein, den die App anzeigt.';
+
+  @override
+  String get twoFactorSecret => 'Schlüssel';
+
+  @override
+  String get twoFactorCopy => 'Schlüssel kopieren';
+
+  @override
+  String get twoFactorCopied => 'Schlüssel kopiert';
+
+  @override
+  String get twoFactorOpenApp => 'In App öffnen';
+
+  @override
+  String get twoFactorEnabledMsg => 'Zwei-Schritt-Anmeldung ist aktiviert';
+
+  @override
+  String get twoFactorDisabledMsg => 'Zwei-Schritt-Anmeldung wurde deaktiviert';
+
+  @override
+  String get twoFactorDisableConfirm =>
+      'Zwei-Schritt-Anmeldung deaktivieren? Dann reicht allein dein Passwort zur Anmeldung.';
+
+  @override
+  String get twoFactorDemo =>
+      'Verfügbar, sobald der Kontoserver (Supabase) verbunden ist.';
 }

@@ -929,4 +929,91 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get syncedSettingsNote =>
       'Вигляд, доступність, мова та вибраний дім зберігаються в акаунті – однакові на кожному пристрої.';
+
+  @override
+  String get continueWithGoogle => 'Продовжити з Google';
+
+  @override
+  String get orDivider => 'або';
+
+  @override
+  String get googleUnavailableDemo =>
+      'Вхід через Google працює після підключення сервера облікових записів (Supabase).';
+
+  @override
+  String get twoFactorTitle => 'Двоетапний вхід';
+
+  @override
+  String get twoFactorPrompt =>
+      'Введіть 6-значний код із застосунку автентифікації (напр. Google Authenticator).';
+
+  @override
+  String get twoFactorCode => 'Код із застосунку';
+
+  @override
+  String get twoFactorVerify => 'Підтвердити';
+
+  @override
+  String get twoFactorInvalid =>
+      'Код неправильний або застарів. Спробуйте новий.';
+
+  @override
+  String get twoFactorCodeFormat => 'Код має 6 цифр';
+
+  @override
+  String get twoFactorUseOtherAccount => 'Увійти в інший обліковий запис';
+
+  @override
+  String get securityTitle => 'Безпека';
+
+  @override
+  String get twoFactorOn =>
+      'Увімкнено – під час входу попросимо код із застосунку.';
+
+  @override
+  String get twoFactorOff =>
+      'Вимкнено – для входу достатньо пароля або облікового запису Google.';
+
+  @override
+  String get twoFactorEnable => 'Увімкнути';
+
+  @override
+  String get twoFactorDisable => 'Вимкнути';
+
+  @override
+  String get twoFactorStep1 =>
+      'Встановіть застосунок автентифікації, напр. Google Authenticator або Microsoft Authenticator.';
+
+  @override
+  String get twoFactorStep2 =>
+      'Відскануйте QR-код у застосунку або введіть ключ вручну.';
+
+  @override
+  String get twoFactorStep3 => 'Введіть 6-значний код, який покаже застосунок.';
+
+  @override
+  String get twoFactorSecret => 'Ключ';
+
+  @override
+  String get twoFactorCopy => 'Копіювати ключ';
+
+  @override
+  String get twoFactorCopied => 'Ключ скопійовано';
+
+  @override
+  String get twoFactorOpenApp => 'Відкрити в застосунку';
+
+  @override
+  String get twoFactorEnabledMsg => 'Двоетапний вхід увімкнено';
+
+  @override
+  String get twoFactorDisabledMsg => 'Двоетапний вхід вимкнено';
+
+  @override
+  String get twoFactorDisableConfirm =>
+      'Вимкнути двоетапний вхід? Тоді для входу вистачить лише пароля.';
+
+  @override
+  String get twoFactorDemo =>
+      'Доступно після підключення сервера облікових записів (Supabase).';
 }

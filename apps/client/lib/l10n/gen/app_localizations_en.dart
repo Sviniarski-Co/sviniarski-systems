@@ -927,4 +927,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncedSettingsNote =>
       'Appearance, accessibility, language and the selected home are saved to your account – the same on every device.';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get googleUnavailableDemo =>
+      'Google sign-in works once the account server (Supabase) is connected.';
+
+  @override
+  String get twoFactorTitle => 'Two-step sign-in';
+
+  @override
+  String get twoFactorPrompt =>
+      'Enter the 6-digit code from your authenticator app (e.g. Google Authenticator).';
+
+  @override
+  String get twoFactorCode => 'Code from the app';
+
+  @override
+  String get twoFactorVerify => 'Verify';
+
+  @override
+  String get twoFactorInvalid =>
+      'The code is wrong or has expired. Try a new one.';
+
+  @override
+  String get twoFactorCodeFormat => 'The code has 6 digits';
+
+  @override
+  String get twoFactorUseOtherAccount => 'Use another account';
+
+  @override
+  String get securityTitle => 'Security';
+
+  @override
+  String get twoFactorOn =>
+      'On – we ask for a code from your app when you sign in.';
+
+  @override
+  String get twoFactorOff =>
+      'Off – your password or Google account is enough to sign in.';
+
+  @override
+  String get twoFactorEnable => 'Turn on';
+
+  @override
+  String get twoFactorDisable => 'Turn off';
+
+  @override
+  String get twoFactorStep1 =>
+      'Install an authenticator app, e.g. Google Authenticator or Microsoft Authenticator.';
+
+  @override
+  String get twoFactorStep2 =>
+      'Scan the QR code in the app or enter the key manually.';
+
+  @override
+  String get twoFactorStep3 => 'Enter the 6-digit code the app shows.';
+
+  @override
+  String get twoFactorSecret => 'Key';
+
+  @override
+  String get twoFactorCopy => 'Copy key';
+
+  @override
+  String get twoFactorCopied => 'Key copied';
+
+  @override
+  String get twoFactorOpenApp => 'Open in app';
+
+  @override
+  String get twoFactorEnabledMsg => 'Two-step sign-in is on';
+
+  @override
+  String get twoFactorDisabledMsg => 'Two-step sign-in has been turned off';
+
+  @override
+  String get twoFactorDisableConfirm =>
+      'Turn off two-step sign-in? Your password alone will then be enough to sign in.';
+
+  @override
+  String get twoFactorDemo =>
+      'Available once the account server (Supabase) is connected.';
 }

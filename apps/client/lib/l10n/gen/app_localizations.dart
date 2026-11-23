@@ -1733,6 +1733,162 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wygląd, dostępność, język i wybrany dom zapisują się na Twoim koncie – na każdym urządzeniu są takie same.'**
   String get syncedSettingsNote;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kontynuuj z Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In pl, this message translates to:
+  /// **'lub'**
+  String get orDivider;
+
+  /// No description provided for @googleUnavailableDemo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie przez Google działa po podłączeniu serwera kont (Supabase).'**
+  String get googleUnavailableDemo;
+
+  /// No description provided for @twoFactorTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie dwuetapowe'**
+  String get twoFactorTitle;
+
+  /// No description provided for @twoFactorPrompt.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej (np. Google Authenticator).'**
+  String get twoFactorPrompt;
+
+  /// No description provided for @twoFactorCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod z aplikacji'**
+  String get twoFactorCode;
+
+  /// No description provided for @twoFactorVerify.
+  ///
+  /// In pl, this message translates to:
+  /// **'Potwierdź'**
+  String get twoFactorVerify;
+
+  /// No description provided for @twoFactorInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod jest nieprawidłowy albo wygasł. Spróbuj z nowym kodem.'**
+  String get twoFactorInvalid;
+
+  /// No description provided for @twoFactorCodeFormat.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod ma 6 cyfr'**
+  String get twoFactorCodeFormat;
+
+  /// No description provided for @twoFactorUseOtherAccount.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj się na inne konto'**
+  String get twoFactorUseOtherAccount;
+
+  /// No description provided for @securityTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bezpieczeństwo'**
+  String get securityTitle;
+
+  /// No description provided for @twoFactorOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączone – przy logowaniu poprosimy o kod z aplikacji.'**
+  String get twoFactorOn;
+
+  /// No description provided for @twoFactorOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączone – do logowania wystarczy hasło lub konto Google.'**
+  String get twoFactorOff;
+
+  /// No description provided for @twoFactorEnable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włącz'**
+  String get twoFactorEnable;
+
+  /// No description provided for @twoFactorDisable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłącz'**
+  String get twoFactorDisable;
+
+  /// No description provided for @twoFactorStep1.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zainstaluj aplikację uwierzytelniającą, np. Google Authenticator lub Microsoft Authenticator.'**
+  String get twoFactorStep1;
+
+  /// No description provided for @twoFactorStep2.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zeskanuj kod QR w aplikacji albo wpisz klucz ręcznie.'**
+  String get twoFactorStep2;
+
+  /// No description provided for @twoFactorStep3.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wpisz 6-cyfrowy kod, który pokaże aplikacja.'**
+  String get twoFactorStep3;
+
+  /// No description provided for @twoFactorSecret.
+  ///
+  /// In pl, this message translates to:
+  /// **'Klucz'**
+  String get twoFactorSecret;
+
+  /// No description provided for @twoFactorCopy.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kopiuj klucz'**
+  String get twoFactorCopy;
+
+  /// No description provided for @twoFactorCopied.
+  ///
+  /// In pl, this message translates to:
+  /// **'Skopiowano klucz'**
+  String get twoFactorCopied;
+
+  /// No description provided for @twoFactorOpenApp.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz w aplikacji'**
+  String get twoFactorOpenApp;
+
+  /// No description provided for @twoFactorEnabledMsg.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie dwuetapowe jest włączone'**
+  String get twoFactorEnabledMsg;
+
+  /// No description provided for @twoFactorDisabledMsg.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie dwuetapowe zostało wyłączone'**
+  String get twoFactorDisabledMsg;
+
+  /// No description provided for @twoFactorDisableConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączyć logowanie dwuetapowe? Do zalogowania wystarczy wtedy samo hasło.'**
+  String get twoFactorDisableConfirm;
+
+  /// No description provided for @twoFactorDemo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostępne po podłączeniu serwera kont (Supabase).'**
+  String get twoFactorDemo;
 }
 
 class _AppLocalizationsDelegate

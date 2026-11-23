@@ -35,13 +35,68 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
+/// Kod z aplikacji uwierzytelniającej jest błędny albo wygasł.
+class InvalidCodeException implements Exception {
+  const InvalidCodeException();
+}
+
+/// Dane do dodania konta w aplikacji uwierzytelniającej (Google Authenticator,
+/// Microsoft Authenticator, 1Password…). Nie logujemy ich nigdzie.
+@immutable
+class TotpSetup {
+  const TotpSetup({
+    required this.factorId,
+    required this.qrSvg,
+    required this.secret,
+    required this.uri,
+  });
+
+  final String factorId;
+
+  /// Kod QR jako SVG.
+  final String qrSvg;
+
+  /// Klucz do ręcznego wpisania, gdy nie da się zeskanować kodu.
+  final String secret;
+  final String uri;
+}
+
 /// Wspólny interfejs logowania. ChangeNotifier, aby router mógł reagować
 /// na zalogowanie / wylogowanie.
 abstract class AuthRepository extends ChangeNotifier {
+  /// Zalogowany użytkownik — dopiero po pełnym zalogowaniu, czyli także po
+  /// podaniu kodu 2FA, jeśli konto go wymaga.
   AppUser? get currentUser;
   bool get isDemo;
 
+  /// Hasło (lub Google) się zgadza, ale konto ma włączone 2FA i czeka
+  /// na kod z aplikacji uwierzytelniającej.
+  bool get needsSecondFactor;
+
+  /// Czy na koncie jest włączone logowanie dwuetapowe (TOTP).
+  bool get twoFactorEnabled;
+
   Future<void> signIn(String email, String password);
+
+  /// Logowanie kontem Google (OAuth). Na webie strona przechodzi do Google
+  /// i wraca; w aplikacjach mobilnych powrót przez sviniarski://login-callback.
+  Future<void> signInWithGoogle();
+
+  /// Drugi krok logowania: 6-cyfrowy kod z aplikacji uwierzytelniającej.
+  Future<void> verifySecondFactor(String code);
+
+  /// Rozpoczyna włączanie 2FA: zwraca kod QR i klucz.
+  Future<TotpSetup> startTwoFactorSetup();
+
+  /// Kończy włączanie 2FA — kod potwierdza, że aplikacja jest poprawnie dodana.
+  Future<void> confirmTwoFactorSetup(String factorId, String code);
+
+  /// Porzuca rozpoczęte (niepotwierdzone) włączanie.
+  Future<void> cancelTwoFactorSetup(String factorId);
+
+  /// Wyłącza 2FA. Wymaga sesji potwierdzonej kodem.
+  Future<void> disableTwoFactor();
+
   /// [locale] trafia do metadanych użytkownika – maile z Supabase
   /// przychodzą w tym języku.
   Future<SignUpResult> signUp(String email, String password, {String? locale});
@@ -69,10 +124,33 @@ class SupabaseAuthRepository extends AuthRepository {
   @override
   bool get isDemo => false;
 
+  static const _mobileRedirect = 'sviniarski://login-callback';
+  static const _issuer = 'Sviniarski Systems';
+
+  @override
+  bool get needsSecondFactor {
+    final aal = _client.auth.mfa.getAuthenticatorAssuranceLevel();
+    return aal.currentLevel == sb.AuthenticatorAssuranceLevels.aal1 &&
+        aal.nextLevel == sb.AuthenticatorAssuranceLevels.aal2;
+  }
+
+  @override
+  bool get twoFactorEnabled =>
+      _verifiedTotp(_client.auth.currentUser).isNotEmpty;
+
+  static List<sb.Factor> _verifiedTotp(sb.User? u) => [
+        for (final f in u?.factors ?? const <sb.Factor>[])
+          if (f.factorType == sb.FactorType.totp &&
+              f.status == sb.FactorStatus.verified)
+            f,
+      ];
+
   @override
   AppUser? get currentUser {
     final u = _client.auth.currentUser;
-    if (u == null) return null;
+    // Do czasu podania kodu 2FA aplikacja traktuje użytkownika jako
+    // niezalogowanego — żadne dane domu nie są wtedy pobierane.
+    if (u == null || needsSecondFactor) return null;
     return AppUser(
       id: u.id,
       email: u.email ?? '',
@@ -87,6 +165,104 @@ class SupabaseAuthRepository extends AuthRepository {
     } on sb.AuthException catch (e) {
       throw AuthException(e.message);
     }
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    try {
+      await _client.auth.signInWithOAuth(
+        sb.OAuthProvider.google,
+        redirectTo: kIsWeb ? Uri.base.origin : _mobileRedirect,
+        authScreenLaunchMode:
+            kIsWeb ? sb.LaunchMode.platformDefault : sb.LaunchMode.externalApplication,
+      );
+    } on sb.AuthException catch (e) {
+      throw AuthException(e.message);
+    }
+  }
+
+  Never _rethrowCode(sb.AuthException e) {
+    final code = e.code ?? '';
+    if (code.contains('mfa_verification_failed') ||
+        code.contains('invalid') ||
+        e.statusCode == '422') {
+      throw const InvalidCodeException();
+    }
+    throw AuthException(e.message);
+  }
+
+  @override
+  Future<void> verifySecondFactor(String code) async {
+    final factors = _verifiedTotp(_client.auth.currentUser);
+    if (factors.isEmpty) throw AuthException('no_factor');
+    try {
+      await _client.auth.mfa
+          .challengeAndVerify(factorId: factors.first.id, code: code.trim());
+    } on sb.AuthException catch (e) {
+      _rethrowCode(e);
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<TotpSetup> startTwoFactorSetup() async {
+    try {
+      // Porzucone wcześniej próby blokowałyby nową (ta sama nazwa).
+      final all = (await _client.auth.mfa.listFactors()).all;
+      for (final f in all) {
+        if (f.factorType == sb.FactorType.totp &&
+            f.status == sb.FactorStatus.unverified) {
+          await _client.auth.mfa.unenroll(f.id);
+        }
+      }
+      final res = await _client.auth.mfa.enroll(
+        factorType: sb.FactorType.totp,
+        issuer: _issuer,
+        friendlyName: _issuer,
+      );
+      final totp = res.totp!;
+      return TotpSetup(
+        factorId: res.id,
+        qrSvg: totp.qrCode,
+        secret: totp.secret,
+        uri: totp.uri,
+      );
+    } on sb.AuthException catch (e) {
+      throw AuthException(e.message);
+    }
+  }
+
+  @override
+  Future<void> confirmTwoFactorSetup(String factorId, String code) async {
+    try {
+      await _client.auth.mfa.challengeAndVerify(factorId: factorId, code: code.trim());
+      await _client.auth.refreshSession();
+    } on sb.AuthException catch (e) {
+      _rethrowCode(e);
+    }
+    notifyListeners();
+  }
+
+  @override
+  Future<void> cancelTwoFactorSetup(String factorId) async {
+    try {
+      await _client.auth.mfa.unenroll(factorId);
+    } on sb.AuthException catch (_) {
+      // Niepotwierdzony czynnik i tak wygasa — nie blokujemy użytkownika.
+    }
+  }
+
+  @override
+  Future<void> disableTwoFactor() async {
+    try {
+      for (final f in _verifiedTotp(_client.auth.currentUser)) {
+        await _client.auth.mfa.unenroll(f.id);
+      }
+      await _client.auth.refreshSession();
+    } on sb.AuthException catch (e) {
+      throw AuthException(e.message);
+    }
+    notifyListeners();
   }
 
   @override
@@ -133,6 +309,32 @@ class DemoAuthRepository extends AuthRepository {
 
   @override
   AppUser? get currentUser => _user;
+
+  // Tryb demo nie ma serwera logowania: Google i 2FA działają dopiero
+  // po podłączeniu Supabase.
+  @override
+  bool get needsSecondFactor => false;
+
+  @override
+  bool get twoFactorEnabled => false;
+
+  @override
+  Future<void> signInWithGoogle() async => throw AuthException('demo');
+
+  @override
+  Future<void> verifySecondFactor(String code) async {}
+
+  @override
+  Future<TotpSetup> startTwoFactorSetup() async => throw AuthException('demo');
+
+  @override
+  Future<void> confirmTwoFactorSetup(String factorId, String code) async {}
+
+  @override
+  Future<void> cancelTwoFactorSetup(String factorId) async {}
+
+  @override
+  Future<void> disableTwoFactor() async {}
 
   @override
   Future<void> signIn(String email, String password) async {
