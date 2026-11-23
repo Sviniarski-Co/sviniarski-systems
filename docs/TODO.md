@@ -4,7 +4,8 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 
 ## Poczta (maile z Supabase)
 - [ ] Kupić domenę (np. `.com` w Cloudflare, ~10 USD/rok) — potrzebna też dla Huba (stały adres przez Cloudflare Tunnel).
-- [ ] Podpiąć własny SMTP (Resend: darmowo 3000/mies.) z adresem `no-reply@<domena>`; tymczasowo można Gmail SMTP z hasłem aplikacji.
+- [x] Tymczasowo: Gmail SMTP z hasłem aplikacji (działa, do 500 maili dziennie; limit w Supabase podniesiony).
+- [ ] Docelowo własny SMTP (Resend: darmowo 3000/mies.) z adresem `no-reply@<domena>`.
 - [ ] Supabase → Storage: publiczny bucket `brand`, wgrać `supabase/templates/assets/logo-email.png`.
 - [ ] Supabase → Authentication → Emails → Templates: wkleić 6 szablonów z `supabase/templates/` + tematy z `subjects.txt`.
 - [ ] Sprawdzić prawdziwym mailem, czy wybór języka (`.Data.locale`) w szablonach działa.
