@@ -34,6 +34,14 @@ test('parser: JSON w bloku kodu, błędne akcje odrzucone', () => {
   assert.equal(r.actions.length, 1);
 });
 
+test('parser: ucięty JSON nie wycieka do użytkownika', () => {
+  assert.deepEqual(parseResponse('{\n  "reply": "Włączam scenę \\"Dobranoc\\" i'), {
+    reply: 'Włączam scenę "Dobranoc" i',
+    actions: [],
+  });
+  assert.deepEqual(parseResponse('```json\n{"rep'), { reply: '', actions: [] });
+});
+
 test('parser: zwykły tekst bez JSON-a staje się odpowiedzią', () => {
   assert.deepEqual(parseResponse('Dzień dobry!'), { reply: 'Dzień dobry!', actions: [] });
 });

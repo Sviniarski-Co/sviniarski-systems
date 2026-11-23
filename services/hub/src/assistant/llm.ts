@@ -50,7 +50,7 @@ export function createChat(config: Config, fetchImpl: typeof fetch = fetch): Cha
         model: config.AI_MODEL,
         messages,
         temperature: 0.2,
-        max_tokens: 600,
+        max_tokens: 800,
       }),
       signal: AbortSignal.timeout(30_000),
     });

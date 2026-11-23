@@ -29,7 +29,8 @@ const schema = z.object({
   /** Nadpisanie adresu API (np. Groq lub lokalna Ollama); domyślnie Cloudflare. */
   AI_BASE_URL: z.string().url().optional(),
   AI_API_KEY: z.string().optional(),
-  AI_MODEL: z.string().default('@cf/zai-org/glm-4.7-flash'),
+  // Mistral Small 3.1: ~1 s odpowiedzi, dobry polski, bez ukrytego „myślenia”.
+  AI_MODEL: z.string().default('@cf/mistralai/mistral-small-3.1-24b-instruct'),
   /** Limit pytań do AI na użytkownika w oknie 10 minut (chroni darmowy limit). */
   AI_RATE_LIMIT: z.coerce.number().default(30),
 });
