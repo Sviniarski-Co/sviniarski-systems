@@ -330,7 +330,7 @@
   "historyDeviceRenamed": "«{from}» перейменовано на «{to}»",
   "historyDeviceMoved": "{device} → {room}",
   "historyMemberJoined": "{name} приєднується до дому",
-  "historyMemberRemoved": "{name} більше не мешканець",
+  "historyMemberRemoved": "Видалено з дому: {name}",
   "historyMemberRole": "{name}: нова роль – {role}",
   "historyInviteCreated": "Створено запрошення ({role})",
   "historyHomeRenamed": "Дім перейменовано на «{to}»",
@@ -343,5 +343,13 @@
   "emailRateLimited": "Уже надіслано кілька листів – спробуйте ще раз за кілька хвилин.",
   "noticeNow": "щойно",
   "noticeMemberJoined": "приєднався(-лася) до дому",
-  "noticeYouJoined": "Ви приєдналися до дому «{home}»"
+  "noticeYouJoined": "Ви приєдналися до дому «{home}»",
+  "historyTabUsers": "Користувачі",
+  "historyMemberLeft": "{name} залишає дім",
+  "noticeMemberLeft": "залишив(-ла) дім",
+  "noticeMemberRemoved": "видалив(-ла) з дому: {name}",
+  "noticeRoleChanged": "змінив(-ла) роль: {name} – {role}",
+  "noticeYourRole": "змінив(-ла) вашу роль на: {role}",
+  "noticeYouLeft": "Ви залишили дім «{home}»",
+  "noticeYouWereRemoved": "Вас видалено з дому «{home}»"
 }

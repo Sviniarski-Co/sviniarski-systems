@@ -330,7 +330,7 @@
   "historyDeviceRenamed": "„{from}“ in „{to}“ umbenannt",
   "historyDeviceMoved": "{device} → {room}",
   "historyMemberJoined": "{name} ist dem Zuhause beigetreten",
-  "historyMemberRemoved": "{name} gehört nicht mehr zum Zuhause",
+  "historyMemberRemoved": "Aus dem Zuhause entfernt: {name}",
   "historyMemberRole": "{name}: neue Rolle – {role}",
   "historyInviteCreated": "Einladung erstellt ({role})",
   "historyHomeRenamed": "Zuhause in „{to}“ umbenannt",
@@ -343,5 +343,13 @@
   "emailRateLimited": "Es wurden bereits mehrere E-Mails gesendet – versuche es in ein paar Minuten erneut.",
   "noticeNow": "jetzt",
   "noticeMemberJoined": "ist dem Zuhause beigetreten",
-  "noticeYouJoined": "Du bist „{home}“ beigetreten"
+  "noticeYouJoined": "Du bist „{home}“ beigetreten",
+  "historyTabUsers": "Benutzer",
+  "historyMemberLeft": "{name} hat das Zuhause verlassen",
+  "noticeMemberLeft": "hat das Zuhause verlassen",
+  "noticeMemberRemoved": "hat {name} aus dem Zuhause entfernt",
+  "noticeRoleChanged": "hat die Rolle geändert: {name} – {role}",
+  "noticeYourRole": "hat deine Rolle geändert: {role}",
+  "noticeYouLeft": "Du hast „{home}“ verlassen",
+  "noticeYouWereRemoved": "Du wurdest aus „{home}“ entfernt"
 }

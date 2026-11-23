@@ -1138,7 +1138,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String historyMemberRemoved(String name) {
-    return '$name більше не мешканець';
+    return 'Видалено з дому: $name';
   }
 
   @override
@@ -1193,5 +1193,41 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String noticeYouJoined(String home) {
     return 'Ви приєдналися до дому «$home»';
+  }
+
+  @override
+  String get historyTabUsers => 'Користувачі';
+
+  @override
+  String historyMemberLeft(String name) {
+    return '$name залишає дім';
+  }
+
+  @override
+  String get noticeMemberLeft => 'залишив(-ла) дім';
+
+  @override
+  String noticeMemberRemoved(String name) {
+    return 'видалив(-ла) з дому: $name';
+  }
+
+  @override
+  String noticeRoleChanged(String name, String role) {
+    return 'змінив(-ла) роль: $name – $role';
+  }
+
+  @override
+  String noticeYourRole(String role) {
+    return 'змінив(-ла) вашу роль на: $role';
+  }
+
+  @override
+  String noticeYouLeft(String home) {
+    return 'Ви залишили дім «$home»';
+  }
+
+  @override
+  String noticeYouWereRemoved(String home) {
+    return 'Вас видалено з дому «$home»';
   }
 }

@@ -134,7 +134,13 @@ class MembersSection extends ConsumerWidget {
                 onPressed: () async {
                   if (await confirmDialog(context, l.leaveHomeConfirm(home.name), confirm: l.leaveHome) &&
                       context.mounted) {
-                    await guarded(context, () => repo.removeMember(home.id, me));
+                    await guarded(context, () async {
+                      // Najpierw znacznik — zniknięcie domu z listy to wtedy
+                      // „opuściłeś”, a nie „usunięto Cię”.
+                      markLeavingHome(home.id);
+                      await repo.removeMember(home.id, me);
+                      showLeftHomeNotice(ref, l, home.name);
+                    });
                   }
                 },
                 icon: Icon(Icons.logout, color: scheme.error),

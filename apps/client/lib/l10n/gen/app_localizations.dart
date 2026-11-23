@@ -2085,7 +2085,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyMemberRemoved.
   ///
   /// In pl, this message translates to:
-  /// **'{name} nie jest już domownikiem'**
+  /// **'Usunięto z domu: {name}'**
   String historyMemberRemoved(String name);
 
   /// No description provided for @historyMemberRole.
@@ -2165,6 +2165,54 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Dołączyłeś(-aś) do domu „{home}”'**
   String noticeYouJoined(String home);
+
+  /// No description provided for @historyTabUsers.
+  ///
+  /// In pl, this message translates to:
+  /// **'Użytkownicy'**
+  String get historyTabUsers;
+
+  /// No description provided for @historyMemberLeft.
+  ///
+  /// In pl, this message translates to:
+  /// **'{name} opuszcza dom'**
+  String historyMemberLeft(String name);
+
+  /// No description provided for @noticeMemberLeft.
+  ///
+  /// In pl, this message translates to:
+  /// **'opuścił(a) dom'**
+  String get noticeMemberLeft;
+
+  /// No description provided for @noticeMemberRemoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'usunął(-ęła) z domu: {name}'**
+  String noticeMemberRemoved(String name);
+
+  /// No description provided for @noticeRoleChanged.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmienił(a) rolę: {name} – {role}'**
+  String noticeRoleChanged(String name, String role);
+
+  /// No description provided for @noticeYourRole.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmienił(a) Twoją rolę na: {role}'**
+  String noticeYourRole(String role);
+
+  /// No description provided for @noticeYouLeft.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuściłeś(-aś) dom „{home}”'**
+  String noticeYouLeft(String home);
+
+  /// No description provided for @noticeYouWereRemoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunięto Cię z domu „{home}”'**
+  String noticeYouWereRemoved(String home);
 }
 
 class _AppLocalizationsDelegate

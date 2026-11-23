@@ -330,7 +330,7 @@
   "historyDeviceRenamed": "Renamed “{from}” to “{to}”",
   "historyDeviceMoved": "{device} → {room}",
   "historyMemberJoined": "{name} joined the home",
-  "historyMemberRemoved": "{name} was removed from the home",
+  "historyMemberRemoved": "Removed from the home: {name}",
   "historyMemberRole": "{name}: new role – {role}",
   "historyInviteCreated": "Created an invite ({role})",
   "historyHomeRenamed": "Renamed the home to “{to}”",
@@ -343,5 +343,13 @@
   "emailRateLimited": "Several e-mails were already sent – try again in a few minutes.",
   "noticeNow": "now",
   "noticeMemberJoined": "joined the home",
-  "noticeYouJoined": "You joined “{home}”"
+  "noticeYouJoined": "You joined “{home}”",
+  "historyTabUsers": "Users",
+  "historyMemberLeft": "{name} left the home",
+  "noticeMemberLeft": "left the home",
+  "noticeMemberRemoved": "removed {name} from the home",
+  "noticeRoleChanged": "changed the role: {name} – {role}",
+  "noticeYourRole": "changed your role to: {role}",
+  "noticeYouLeft": "You left “{home}”",
+  "noticeYouWereRemoved": "You were removed from “{home}”"
 }

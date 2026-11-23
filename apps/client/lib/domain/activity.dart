@@ -38,6 +38,14 @@ class ActivityEvent {
   final DateTime createdAt;
 
   static const _actions = {'command', 'scene_run'};
+  static const _people = {'member_joined', 'member_removed', 'member_role_changed', 'invite_created'};
+
+  /// Zdarzenie dotyczy domowników (zakładka „Użytkownicy” w Historii),
+  /// a nie urządzeń, pokoi i scen (zakładka „Urządzenia”).
+  bool get isAboutPeople => _people.contains(kind);
+
+  /// Osoba sama opuściła dom (a nie została usunięta przez administratora).
+  bool get isSelfLeave => kind == 'member_removed' && actorId != null && actorId == str('user');
   static const _states = {'state_changed', 'online_changed'};
 
   ActivityCategory get category => _actions.contains(kind)
