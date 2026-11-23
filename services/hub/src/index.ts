@@ -52,8 +52,11 @@ function services() {
 
 app.setErrorHandler((err: Error & { statusCode?: number }, _req, reply) => {
   const status = err.statusCode ?? (err instanceof z.ZodError ? 400 : 500);
-  if (status >= 500) app.log.error(err);
-  reply.code(status).send({ error: status >= 500 ? 'internal_error' : err.message });
+  // Nasze HttpError mają bezpieczne kody (np. ai_not_configured) — przekazujemy je.
+  // Nieoczekiwane wyjątki logujemy, a klientowi zwracamy tylko ogólny kod.
+  const known = err instanceof HttpError || status < 500;
+  if (!known) app.log.error(err);
+  reply.code(status).send({ error: known ? err.message : 'internal_error' });
 });
 
 /** Weryfikuje token Supabase z nagłówka Authorization i zwraca id użytkownika. */
