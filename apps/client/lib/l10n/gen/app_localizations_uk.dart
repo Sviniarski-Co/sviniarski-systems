@@ -52,7 +52,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get a11yTextReset => 'Стандартний розмір тексту';
 
   @override
-  String get a11yUnderline => 'Підкреслювати посилання';
+  String get a11yUnderline => 'Підкреслювати посилання та кнопки';
 
   @override
   String get a11yHighContrast => 'Високий контраст (жовтий на чорному)';
