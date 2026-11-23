@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,7 +82,8 @@ class AppShell extends ConsumerWidget {
       ],
     );
 
-    final panelWidth = compact ? width - 24 : 400.0;
+    // Przy starcie okno może mieć szerokość 0 – rozmiar nigdy nie może być ujemny.
+    final panelWidth = compact ? math.max(0.0, width - 24) : 400.0;
     final panelHeight = compact
         ? MediaQuery.sizeOf(context).height * 0.72
         : (MediaQuery.sizeOf(context).height - 180).clamp(320.0, 600.0);
