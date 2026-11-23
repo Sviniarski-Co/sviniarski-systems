@@ -26,7 +26,7 @@ class _SecuritySectionState extends ConsumerState<SecuritySection> {
       barrierDismissible: false,
       builder: (_) => const _SetupDialog(),
     );
-    if (ok == true && mounted) showSnack(context, l.twoFactorEnabledMsg);
+    if (ok == true && mounted) showSuccess(context, l.twoFactorEnabledMsg, icon: Icons.verified_user);
   }
 
   Future<void> _disable() async {
@@ -35,7 +35,7 @@ class _SecuritySectionState extends ConsumerState<SecuritySection> {
       context: context,
       builder: (_) => const _DisableDialog(),
     );
-    if (done == true && mounted) showSnack(context, l.twoFactorDisabledMsg);
+    if (done == true && mounted) showSnack(context, l.twoFactorDisabledMsg, icon: Icons.shield_outlined);
   }
 
   @override
@@ -331,7 +331,7 @@ class _SetupDialogState extends ConsumerState<_SetupDialog> {
                 icon: const Icon(Icons.copy),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: s.secret));
-                  if (context.mounted) showSnack(context, l.twoFactorCopied);
+                  if (context.mounted) showSuccess(context, l.twoFactorCopied, icon: Icons.copy);
                 },
               ),
             ],

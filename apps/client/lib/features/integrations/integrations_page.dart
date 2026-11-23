@@ -162,13 +162,11 @@ class IntegrationCard extends ConsumerWidget {
                           : provider == IntegrationProvider.demo
                           ? () => guarded(context, () async {
                                 await ref.read(homeRepositoryProvider).connectDemo(info.homeId);
-                                if (context.mounted) showSnack(context, l.connectedSnack(provider.displayName));
+                                if (context.mounted) showSuccess(context, l.connectedSnack(provider.displayName), icon: Icons.link);
                               })
                           : provider.available
                           ? () => showConnectDialog(context, provider)
-                          : () => ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(l.connectComingSoon)),
-                              ),
+                          : () => showSnack(context, l.connectComingSoon, icon: Icons.schedule),
                       icon: const Icon(Icons.link),
                       label: Text(l.connect),
                     ),

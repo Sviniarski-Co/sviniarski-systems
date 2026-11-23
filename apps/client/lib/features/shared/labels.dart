@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/device.dart';
 import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../history/live_notice_host.dart';
 
 String roleLabel(AppLocalizations l, HomeRole r) => switch (r) {
       HomeRole.owner => l.roleOwner,
@@ -88,8 +89,17 @@ Future<String?> textDialog(
   );
 }
 
-void showSnack(BuildContext context, String message) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+/// Komunikat aplikacji w nowym stylu (mała karta w kolorach motywu).
+void showSnack(BuildContext context, String message, {IconData icon = Icons.info_outline}) =>
+    showNotice(context, LiveNotice.message(message, icon: icon));
+
+/// Udało się — zielony znaczek.
+void showSuccess(BuildContext context, String message, {IconData icon = Icons.check_circle_outline}) =>
+    showNotice(context, LiveNotice.message(message, icon: icon, tone: NoticeTone.success));
+
+/// Coś poszło nie tak — czerwony znaczek.
+void showError(BuildContext context, String message) =>
+    showNotice(context, LiveNotice.message(message, icon: Icons.error_outline, tone: NoticeTone.error));
 
 /// Wykonuje akcję i pokazuje ogólny komunikat, jeśli się nie uda.
 Future<void> guarded(BuildContext context, Future<void> Function() action) async {
@@ -97,6 +107,6 @@ Future<void> guarded(BuildContext context, Future<void> Function() action) async
   try {
     await action();
   } catch (_) {
-    if (context.mounted) showSnack(context, l.genericError);
+    if (context.mounted) showError(context, l.genericError);
   }
 }

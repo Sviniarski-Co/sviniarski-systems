@@ -40,11 +40,11 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     try {
       final bytes = await f.xFile.readAsBytes();
       await _repo.uploadAvatar(bytes, f.extension ?? 'jpg');
-      if (mounted) showSnack(context, l.photoUpdated);
+      if (mounted) showSuccess(context, l.photoUpdated);
     } on PhotoTooLargeException {
-      if (mounted) showSnack(context, l.photoTooLarge);
+      if (mounted) showError(context, l.photoTooLarge);
     } catch (_) {
-      if (mounted) showSnack(context, l.genericError);
+      if (mounted) showError(context, l.genericError);
     } finally {
       if (mounted) setState(() => _busyPhoto = false);
     }
@@ -56,7 +56,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     setState(() => _busyNick = true);
     await guarded(context, () async {
       await _repo.updateNickname(_nick.text);
-      if (mounted) showSnack(context, l.saved);
+      if (mounted) showSuccess(context, l.saved);
     });
     if (mounted) setState(() => _busyNick = false);
   }
@@ -66,7 +66,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     final email = await textDialog(context, title: l.changeEmail, label: l.newEmail, initial: current);
     if (email == null || email == current || !mounted) return;
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      showSnack(context, l.emailInvalid);
+      showError(context, l.emailInvalid);
       return;
     }
     try {
@@ -82,7 +82,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
         );
       }
     } catch (e) {
-      if (mounted) showSnack(context, l.genericError);
+      if (mounted) showError(context, l.genericError);
     }
   }
 
@@ -264,9 +264,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         await widget.repo.setPassword(_next.text, _current.text);
       }
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
+      showSuccess(context, l.passwordChanged, icon: Icons.lock_reset);
       Navigator.pop(context);
-      messenger.showSnackBar(SnackBar(content: Text(l.passwordChanged)));
     } on WrongPasswordException {
       setState(() => _error = l.wrongPassword);
     } on WrongCodeException {

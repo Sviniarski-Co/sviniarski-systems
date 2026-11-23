@@ -2,34 +2,51 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../account/user_avatar.dart';
 
-/// Jedno powiadomienie „na żywo”: kto i co zrobił.
+/// Wydźwięk komunikatu — decyduje o kolorze ikony.
+enum NoticeTone { info, success, error }
+
+/// Każdy komunikat w aplikacji: „Anna · teraz — Garaż: Otwórz”,
+/// „Zapisano”, „Skopiowano klucz”, „Kod jest nieprawidłowy”…
+/// Wszystkie mają ten sam wygląd: mała karta w kolorach motywu.
 @immutable
 class LiveNotice {
+  /// Powiadomienie o domowniku: zdjęcie, nick, „teraz” i co zrobił.
   const LiveNotice({
     required this.id,
-    required this.who,
+    required String this.who,
     required this.what,
     required this.icon,
     this.avatarUrl,
     this.deviceId,
+    this.tone = NoticeTone.info,
   });
 
+  /// Zwykły komunikat aplikacji (bez osoby).
+  LiveNotice.message(this.what, {this.icon = Icons.info_outline, this.tone = NoticeTone.info})
+      : id = -DateTime.now().microsecondsSinceEpoch,
+        who = null,
+        avatarUrl = null,
+        deviceId = null;
+
   final int id;
-  final String who;
+
+  /// null = komunikat aplikacji, nie powiadomienie o osobie.
+  final String? who;
   final String what;
   final IconData icon;
   final String? avatarUrl;
   final String? deviceId;
+  final NoticeTone tone;
 }
 
-/// Widoczne powiadomienia (najwyżej 3 naraz; każde znika samo).
+/// Widoczne komunikaty (najwyżej 3 naraz; każdy znika sam).
 class LiveNotices extends Notifier<List<LiveNotice>> {
   static const visibleFor = Duration(seconds: 6);
   static const maxVisible = 3;
@@ -46,11 +63,18 @@ class LiveNotices extends Notifier<List<LiveNotice>> {
   }
 
   void show(LiveNotice n) {
-    final next = [...state, n];
-    // Za dużo naraz — najstarsze ustępują nowym.
+    // Ten sam komunikat dwa razy z rzędu (np. podwójne kliknięcie) — raz.
+    final next = [
+      for (final x in state)
+        if (!(x.who == null && n.who == null && x.what == n.what)) x,
+      n,
+    ];
     while (next.length > maxVisible) {
       _timers.remove(next.first.id)?.cancel();
       next.removeAt(0);
+    }
+    for (final x in state) {
+      if (!next.contains(x)) _timers.remove(x.id)?.cancel();
     }
     state = next;
     _timers[n.id] = Timer(visibleFor, () => dismiss(n.id));
@@ -64,17 +88,23 @@ class LiveNotices extends Notifier<List<LiveNotice>> {
 
 final liveNoticesProvider = NotifierProvider<LiveNotices, List<LiveNotice>>(LiveNotices.new);
 
-/// Miejsce na powiadomienia: prawy górny róg pod paskiem (na telefonie
-/// u góry, z marginesami). Małe karty w kolorach bieżącego motywu.
+/// Pokazuje komunikat w nowym stylu z dowolnego miejsca aplikacji.
+void showNotice(BuildContext context, LiveNotice notice) =>
+    ProviderScope.containerOf(context, listen: false).read(liveNoticesProvider.notifier).show(notice);
+
+/// Miejsce na komunikaty: prawy górny róg (na telefonie u góry).
+/// Rysowane nad całą aplikacją — także nad oknami dialogowymi.
 class LiveNoticeHost extends ConsumerWidget {
-  const LiveNoticeHost({super.key, required this.compact});
-  final bool compact;
+  const LiveNoticeHost({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notices = ref.watch(liveNoticesProvider);
+    if (notices.isEmpty) return const SizedBox.shrink();
+    final mq = MediaQuery.of(context);
+    final compact = mq.size.width < 720;
     return Positioned(
-      top: 80,
+      top: mq.padding.top + 80,
       right: 12,
       left: compact ? 12 : null,
       child: Align(
@@ -112,6 +142,79 @@ class _NoticeCard extends ConsumerWidget {
     final n = notice;
     final ctrl = ref.read(liveNoticesProvider.notifier);
 
+    final (accent, onAccent) = switch (n.tone) {
+      NoticeTone.error => (scheme.error, scheme.onError),
+      NoticeTone.success => (scheme.tertiary, scheme.onTertiary),
+      NoticeTone.info => (scheme.primary, scheme.onPrimary),
+    };
+
+    final Widget leading = n.who == null
+        // Komunikat aplikacji: ikona w kolorowym kółku.
+        ? Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), shape: BoxShape.circle),
+            child: Icon(n.icon, size: 20, color: accent),
+          )
+        // Domownik: zdjęcie z małą ikoną urządzenia w rogu.
+        : SizedBox(
+            width: 40,
+            height: 40,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                UserAvatar(label: n.who!, url: n.avatarUrl, radius: 18),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: accent,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.surfaceContainerHigh, width: 2),
+                    ),
+                    child: Icon(n.icon, size: 11, color: onAccent),
+                  ),
+                ),
+              ],
+            ),
+          );
+
+    final body = n.who == null
+        ? Text(
+            n.what,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w500),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      n.who!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: scheme.onSurface),
+                    ),
+                  ),
+                  Text(' · ${l.noticeNow}', style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                n.what,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          );
+
     final card = Material(
       color: scheme.surfaceContainerHigh,
       elevation: 6,
@@ -119,85 +222,37 @@ class _NoticeCard extends ConsumerWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: hc ? scheme.primary : scheme.outlineVariant,
+          color: hc ? scheme.primary : (n.tone == NoticeTone.error ? scheme.error.withValues(alpha: 0.6) : scheme.outlineVariant),
           width: hc ? 2 : 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: n.deviceId == null
-            ? null
+            ? () => ctrl.dismiss(n.id)
             : () {
                 ctrl.dismiss(n.id);
-                GoRouter.of(context).go('/devices/${n.deviceId}');
+                ref.read(routerProvider).go('/devices/${n.deviceId}');
               },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: Row(
             children: [
-              // Zdjęcie osoby z małą ikoną urządzenia w rogu.
-              SizedBox(
-                width: 40,
-                height: 40,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    UserAvatar(label: n.who, url: n.avatarUrl, radius: 18),
-                    Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: scheme.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: scheme.surfaceContainerHigh, width: 2),
-                        ),
-                        child: Icon(n.icon, size: 11, color: scheme.onPrimary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              leading,
               const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            n.who,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700, color: scheme.onSurface),
-                          ),
-                        ),
-                        Text(
-                          ' · ${l.noticeNow}',
-                          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      n.what,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
+              Expanded(child: body),
+              // Bez podpowiedzi (Tooltip) — karta leży nad nawigatorem,
+              // gdzie nie ma warstwy na dymki. Opis ma czytnik ekranu.
+              Semantics(
+                button: true,
+                label: MaterialLocalizations.of(context).closeButtonLabel,
+                excludeSemantics: true,
+                child: IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  icon: Icon(Icons.close, color: scheme.onSurfaceVariant),
+                  onPressed: () => ctrl.dismiss(n.id),
                 ),
-              ),
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonLabel,
-                visualDensity: VisualDensity.compact,
-                iconSize: 18,
-                icon: Icon(Icons.close, color: scheme.onSurfaceVariant),
-                onPressed: () => ctrl.dismiss(n.id),
               ),
             ],
           ),
@@ -207,12 +262,11 @@ class _NoticeCard extends ConsumerWidget {
 
     final announced = Semantics(
       liveRegion: true,
-      label: '${n.who}: ${n.what}',
+      label: n.who == null ? n.what : '${n.who}: ${n.what}',
       child: card,
     );
 
     if (reduceMotion) return announced;
-    // Wjazd z prawej z lekkim zanikaniem.
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 220),
