@@ -189,7 +189,7 @@ abstract class AppLocalizations {
   /// No description provided for @a11yUnderline.
   ///
   /// In pl, this message translates to:
-  /// **'Podkreślaj linki i przyciski'**
+  /// **'Podkreślaj cały tekst'**
   String get a11yUnderline;
 
   /// No description provided for @a11yHighContrast.

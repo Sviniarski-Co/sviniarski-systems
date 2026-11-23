@@ -45,7 +45,13 @@ class SviniarskiApp extends ConsumerWidget {
             textScaler: TextScaler.linear(systemScale * settings.textScale),
             disableAnimations: mq.disableAnimations || settings.reduceMotion,
           ),
-          child: child!,
+          // Tekst poza motywem (własne style) też dziedziczy podkreślenie.
+          child: settings.underlineLinks
+              ? DefaultTextStyle.merge(
+                  style: const TextStyle(decoration: TextDecoration.underline),
+                  child: child!,
+                )
+              : child!,
         );
       },
     );
