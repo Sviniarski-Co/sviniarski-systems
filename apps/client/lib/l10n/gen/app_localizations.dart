@@ -1607,6 +1607,132 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Analityka jest chwilowo niedostępna.'**
   String get analyticsUnavailable;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustawienia konta'**
+  String get openSettings;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień zdjęcie'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń zdjęcie'**
+  String get removePhoto;
+
+  /// No description provided for @photoHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'PNG, JPG lub WebP, maks. 2 MB. Widzą je domownicy.'**
+  String get photoHint;
+
+  /// No description provided for @photoTooLarge.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zdjęcie jest za duże (maks. 2 MB).'**
+  String get photoTooLarge;
+
+  /// No description provided for @photoUpdated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisano zdjęcie'**
+  String get photoUpdated;
+
+  /// No description provided for @nickname.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nick'**
+  String get nickname;
+
+  /// No description provided for @nicknameHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tak będą Cię widzieć domownicy'**
+  String get nicknameHint;
+
+  /// No description provided for @nicknameInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nick musi mieć od 2 do 40 znaków'**
+  String get nicknameInvalid;
+
+  /// No description provided for @saved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisano'**
+  String get saved;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień e-mail'**
+  String get changeEmail;
+
+  /// No description provided for @newEmail.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nowy adres e-mail'**
+  String get newEmail;
+
+  /// No description provided for @emailChangeSent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysłaliśmy link potwierdzający na {email}. Adres zmieni się po kliknięciu w link (Supabase może też poprosić o potwierdzenie na obecnym adresie).'**
+  String emailChangeSent(String email);
+
+  /// No description provided for @changePassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień hasło'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obecne hasło'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nowe hasło'**
+  String get newPassword;
+
+  /// No description provided for @repeatPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powtórz nowe hasło'**
+  String get repeatPassword;
+
+  /// No description provided for @passwordsDontMatch.
+  ///
+  /// In pl, this message translates to:
+  /// **'Hasła się nie zgadzają'**
+  String get passwordsDontMatch;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obecne hasło jest nieprawidłowe'**
+  String get wrongPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In pl, this message translates to:
+  /// **'Hasło zostało zmienione'**
+  String get passwordChanged;
+
+  /// No description provided for @syncedSettingsNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wygląd, dostępność, język i wybrany dom zapisują się na Twoim koncie – na każdym urządzeniu są takie same.'**
+  String get syncedSettingsNote;
 }
 
 class _AppLocalizationsDelegate

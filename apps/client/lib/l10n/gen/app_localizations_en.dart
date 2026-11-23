@@ -860,4 +860,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsUnavailable => 'Analytics is temporarily unavailable.';
+
+  @override
+  String get openSettings => 'Account settings';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get photoHint =>
+      'PNG, JPG or WebP, max 2 MB. Visible to your home members.';
+
+  @override
+  String get photoTooLarge => 'The photo is too large (max 2 MB).';
+
+  @override
+  String get photoUpdated => 'Photo saved';
+
+  @override
+  String get nickname => 'Nickname';
+
+  @override
+  String get nicknameHint => 'This is how your home members will see you';
+
+  @override
+  String get nicknameInvalid => 'Nickname must be 2–40 characters';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get changeEmail => 'Change e-mail';
+
+  @override
+  String get newEmail => 'New e-mail address';
+
+  @override
+  String emailChangeSent(String email) {
+    return 'We sent a confirmation link to $email. The address changes after you click it (Supabase may also ask you to confirm on your current address).';
+  }
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get repeatPassword => 'Repeat new password';
+
+  @override
+  String get passwordsDontMatch => 'Passwords do not match';
+
+  @override
+  String get wrongPassword => 'The current password is incorrect';
+
+  @override
+  String get passwordChanged => 'Password changed';
+
+  @override
+  String get syncedSettingsNote =>
+      'Appearance, accessibility, language and the selected home are saved to your account – the same on every device.';
 }

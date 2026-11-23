@@ -866,4 +866,70 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get analyticsUnavailable => 'Analityka jest chwilowo niedostępna.';
+
+  @override
+  String get openSettings => 'Ustawienia konta';
+
+  @override
+  String get changePhoto => 'Zmień zdjęcie';
+
+  @override
+  String get removePhoto => 'Usuń zdjęcie';
+
+  @override
+  String get photoHint => 'PNG, JPG lub WebP, maks. 2 MB. Widzą je domownicy.';
+
+  @override
+  String get photoTooLarge => 'Zdjęcie jest za duże (maks. 2 MB).';
+
+  @override
+  String get photoUpdated => 'Zapisano zdjęcie';
+
+  @override
+  String get nickname => 'Nick';
+
+  @override
+  String get nicknameHint => 'Tak będą Cię widzieć domownicy';
+
+  @override
+  String get nicknameInvalid => 'Nick musi mieć od 2 do 40 znaków';
+
+  @override
+  String get saved => 'Zapisano';
+
+  @override
+  String get changeEmail => 'Zmień e-mail';
+
+  @override
+  String get newEmail => 'Nowy adres e-mail';
+
+  @override
+  String emailChangeSent(String email) {
+    return 'Wysłaliśmy link potwierdzający na $email. Adres zmieni się po kliknięciu w link (Supabase może też poprosić o potwierdzenie na obecnym adresie).';
+  }
+
+  @override
+  String get changePassword => 'Zmień hasło';
+
+  @override
+  String get currentPassword => 'Obecne hasło';
+
+  @override
+  String get newPassword => 'Nowe hasło';
+
+  @override
+  String get repeatPassword => 'Powtórz nowe hasło';
+
+  @override
+  String get passwordsDontMatch => 'Hasła się nie zgadzają';
+
+  @override
+  String get wrongPassword => 'Obecne hasło jest nieprawidłowe';
+
+  @override
+  String get passwordChanged => 'Hasło zostało zmienione';
+
+  @override
+  String get syncedSettingsNote =>
+      'Wygląd, dostępność, język i wybrany dom zapisują się na Twoim koncie – na każdym urządzeniu są takie same.';
 }

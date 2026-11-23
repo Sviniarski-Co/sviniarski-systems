@@ -171,7 +171,7 @@ class SupabaseHomeRepository extends HomeRepository {
         final ids = [for (final r in rows) r['user_id'] as String];
         final profiles = ids.isEmpty
             ? const <Map<String, dynamic>>[]
-            : await _db.from('profiles').select('id, email, display_name').inFilter('id', ids);
+            : await _db.from('profiles').select('id, email, display_name, avatar_url').inFilter('id', ids);
         final byId = {for (final p in profiles) p['id'] as String: p};
         final list = [
           for (final r in rows)
@@ -180,6 +180,7 @@ class SupabaseHomeRepository extends HomeRepository {
               role: HomeRole.fromDb(r['role'] as String?),
               email: byId[r['user_id']]?['email'] as String?,
               displayName: byId[r['user_id']]?['display_name'] as String?,
+              avatarUrl: byId[r['user_id']]?['avatar_url'] as String?,
             ),
         ]..sort((a, b) => a.role.index.compareTo(b.role.index));
         return list;
