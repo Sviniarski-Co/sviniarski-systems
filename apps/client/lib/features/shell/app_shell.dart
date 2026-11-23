@@ -10,6 +10,7 @@ import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
+import 'brand_square.dart';
 
 /// Breakpointy układu.
 abstract final class Breakpoints {
@@ -43,7 +44,10 @@ class AppShell extends ConsumerWidget {
           child: Row(
             children: [
               if (!compact) ...[
-                NavigationRail(
+                Column(
+                  children: [
+                    Expanded(
+                      child: NavigationRail(
                   extended: width >= Breakpoints.wide,
                   minExtendedWidth: 210,
                   selectedIndex: current.index,
@@ -58,6 +62,11 @@ class AppShell extends ConsumerWidget {
                         selectedIcon: Icon(d.selectedIcon),
                         label: Text(d.label(l)),
                       ),
+                  ],
+                    ),
+                    ),
+                    // Kwadrat marki na dole menu (zamiast banera na pulpicie).
+                    BrandSquare(extended: width >= Breakpoints.wide),
                   ],
                 ),
                 VerticalDivider(width: 1, color: scheme.outlineVariant),
@@ -147,7 +156,7 @@ class _TopBar extends ConsumerWidget {
         children: [
           Semantics(
             header: true,
-            child: BrandMark(size: compact ? 34 : 42, showMotto: wide),
+            child: BrandMark(size: compact ? 34 : 42),
           ),
           const Spacer(),
           if (wide)
