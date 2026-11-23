@@ -60,6 +60,19 @@ void main() {
     expect(othersNewActions(ownHome, joined, 'me', now: now), isEmpty);
   });
 
+  test('akcja sprzed 3 minut już nie wyskakuje, sprzed 30 sekund tak', () {
+    final fresh = othersNewActions(
+      act(const []),
+      act([
+        ev(2, 'command', actor: 'anna', device: 'd1', cmd: 'open', ago: const Duration(seconds: 30)),
+        ev(1, 'command', actor: 'anna', device: 'd2', cmd: 'open', ago: const Duration(minutes: 3)),
+      ]),
+      'me',
+      now: now,
+    );
+    expect(fresh.map((e) => e.id), [2]);
+  });
+
   test('stare wpisy, które dotarły później, nie są „właśnie teraz”', () {
     final fresh = othersNewActions(
       act(const []),

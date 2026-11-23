@@ -11,8 +11,9 @@ import '../../l10n/gen/app_localizations.dart';
 import '../account/user_avatar.dart';
 import 'activity_text.dart';
 
-/// Akcja starsza niż to okno nie jest „właśnie teraz” — nie powiadamiamy.
-const noticeWindow = Duration(minutes: 15);
+/// Powiadomienie jest „na żywo”: tylko akcja sprzed najwyżej 2 minut
+/// (zapas na opóźnienie sieci i różnicę zegarów). Starsze są tylko w Historii.
+const noticeWindow = Duration(minutes: 2);
 
 /// Nowe akcje innych domowników, których jeszcze nie pokazaliśmy.
 ///
