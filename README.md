@@ -10,10 +10,13 @@
 [![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Node%2024-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Fastify](https://img.shields.io/badge/Fastify-5-000000?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.13-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![pandas](https://img.shields.io/badge/pandas-2.2-150458?style=flat-square&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
 [![MLflow](https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white)](https://mlflow.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
 [![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
 
@@ -30,12 +33,12 @@
 | **Languages** | Dart, TypeScript, Python, SQL |
 | **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, gen-l10n (Polish, English, German, Ukrainian) |
 | **Backend ("Hub")** | Node.js 24, Fastify 5, Zod, supabase-js; Supla and eWeLink connectors, state sync, history sampler, AI assistant |
-| **Analytics service** | Python 3.13, FastAPI, pandas, NumPy: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection; internal only, reached through the Hub |
+| **Analytics service** | Python 3.13, FastAPI, Uvicorn, Pydantic Settings, httpx, pandas, NumPy: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection; internal only, reached through the Hub |
 | **Data & accounts** | Supabase: Postgres, Auth (many devices at once), Realtime, Row Level Security, SQL functions |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
 | **Observability & evaluation** | MLflow 3.18: tracing of every assistant request and model call (`mlflow-tracing`), an evaluation suite of 25 conversations logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
-| **Security** | AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit |
-| **Deployment** | Docker (x86 and ARM64), Cloudflare Tunnel; the Hub can run at home on a Raspberry Pi or mini PC |
+| **Security** | AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit, internal token between the Hub and the analytics service (constant-time comparison) |
+| **Deployment** | Docker Compose (x86 and ARM64) with the Hub, the analytics service, MLflow and Cloudflare Tunnel as separate containers; everything can run at home on a Raspberry Pi or mini PC |
 | **Testing** | `node:test` (45 Hub tests), `pytest` (16 analytics tests), `flutter_test` (14 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
 
 ## The Problem
