@@ -10,6 +10,18 @@ services:
     ports:
       - "127.0.0.1:8787:8787"   # tylko lokalnie; z zewnątrz przez tunel
 
+  # MLflow: śledzenie asystenta i wyniki ewaluacji (npm run eval).
+  # Włącz: docker compose --profile mlops up -d, w .env: MLFLOW_TRACKING_URI=http://mlflow:5000
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    restart: unless-stopped
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts
+    volumes:
+      - mlflow-data:/mlflow
+    ports:
+      - "127.0.0.1:5000:5000"   # tylko lokalnie
+    profiles: ["mlops"]
+
   tunnel:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
@@ -19,3 +31,6 @@ services:
     depends_on:
       - hub
     profiles: ["tunnel"]   # włącz: docker compose --profile tunnel up -d
+
+volumes:
+  mlflow-data:

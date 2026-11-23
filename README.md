@@ -12,6 +12,7 @@
 [![Fastify](https://img.shields.io/badge/Fastify-5-000000?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
+[![MLflow](https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
 [![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
 
@@ -21,7 +22,7 @@
 
 </div>
 
-## 🧰 Technology Stack
+## Technology Stack
 
 | Layer | Technologies |
 |---|---|
@@ -30,11 +31,12 @@
 | **Backend ("Hub")** | Node.js 24, Fastify 5, Zod, supabase-js; Supla and eWeLink connectors, state sync, history sampler, AI assistant |
 | **Data & accounts** | Supabase: Postgres, Auth (many devices at once), Realtime, Row Level Security, SQL functions |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
+| **Observability & evaluation** | MLflow 3.18: tracing of every assistant request and model call (`mlflow-tracing`), an evaluation suite of 25 conversations logged as MLflow runs with metrics and artifacts |
 | **Security** | AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit |
 | **Deployment** | Docker (x86 and ARM64), Cloudflare Tunnel; the Hub can run at home on a Raspberry Pi or mini PC |
-| **Testing** | `node:test` (37 Hub tests), `flutter_test` (14 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+| **Testing** | `node:test` (44 Hub tests), `flutter_test` (14 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
 
-## ❓ The Problem
+## The Problem
 
 A smart home quickly turns into a collection of apps: Supla for the gate, blinds and energy meter, eWeLink for sockets and sensors, each with its own look, its own account and its own ads. None of them knows about the other, so a simple "Leaving home" scene that turns off the lights from both systems and closes the gate is impossible.
 
@@ -42,37 +44,37 @@ These apps also rarely think about the whole family. An older person needs large
 
 ---
 
-## 💡 Our Solution
+## Our Solution
 
 Sviniarski Systems merges every system into one coherent home. You sign in once, and your connected integrations are instantly available on every device you use.
 
 | Part | Role |
 |---|---|
-| 📱 **Flutter app** | One codebase for every platform; controls depend on the device type, not the brand |
-| 🧠 **Hub** | Talks to the Supla and eWeLink APIs, syncs state, runs scenes, records reading history and powers the AI assistant |
-| 🗄️ **Supabase** | Accounts, homes, members, rooms, scenes and devices, with permissions enforced in the database itself |
+| **Flutter app** | One codebase for every platform; controls depend on the device type, not the brand |
+| **Hub** | Talks to the Supla and eWeLink APIs, syncs state, runs scenes, records reading history and powers the AI assistant |
+| **Supabase** | Accounts, homes, members, rooms, scenes and devices, with permissions enforced in the database itself |
 
 > **Privacy is built in, not bolted on.** Supla and eWeLink tokens are encrypted in the Hub and never reach the app. Simple commands are understood by a local parser on the device. The AI model only receives the question and the home state under short aliases (`d1`, `r1`, `s1`): no e-mails, no database IDs, no tokens, and the provider does not train on this data.
 
 ---
 
-## ✅ The Working Prototype
+## The Working Prototype
 
 | Feature | What it does |
 |---|---|
-| 🔐 **Accounts & homes** | Sign in on many devices at once, multiple homes, roles (owner, admin, member, child, guest), one-time invite codes |
-| ♿ **Accessibility in the navbar** | Text size, underlined links and buttons, yellow-on-black high contrast, light / dark / OLED black theme, accent colour, reduced motion, 4 languages |
-| 🏠 **Rooms & favourites** | Rooms with icons, device assignment, favourites on the dashboard, temperature and active-device count on every room card |
-| ✨ **Cross-brand scenes** | Scene editor with "Use current state": set your home the way you like it and save it with one click |
-| 🚪 **Gate & garage, doorbell-style** | State from the opening sensor plus **Open**, **Step** (open → stop → close → stop) and **Close**; the app never guesses, it shows what the sensor reports |
-| ⚡ **Energy meter** | Every phase: voltage, current, active, reactive and apparent power, cos φ, frequency, energy; cost; 24 h / 7 day / 30 day charts and daily usage |
-| 🔌 **Full Supla support** | Every channel function: lights, RGB with a colour picker, dimmers, roller blinds with step mode, gates, garages, locks, valves, thermostats, gas, water and heat meters, and sensors |
-| 🤖 **AI assistant** | Understands natural sentences ("make the kitchen cosy", "I'm going to bed"), controls devices, runs scenes, answers questions about the home and shows a **"✓" for every action actually executed** |
-| 🧪 **Demo home** | Sample devices with a week of history, so you can try the app before connecting your own installation |
+| **Accounts & homes** | Sign in on many devices at once, multiple homes, roles (owner, admin, member, child, guest), one-time invite codes |
+| **Accessibility in the navbar** | Text size, underlined links and buttons, yellow-on-black high contrast, light / dark / OLED black theme, accent colour, reduced motion, 4 languages |
+| **Rooms & favourites** | Rooms with icons, device assignment, favourites on the dashboard, temperature and active-device count on every room card |
+| **Cross-brand scenes** | Scene editor with "Use current state": set your home the way you like it and save it with one click |
+| **Gate & garage, doorbell-style** | State from the opening sensor plus **Open**, **Step** (open → stop → close → stop) and **Close**; the app never guesses, it shows what the sensor reports |
+| **Energy meter** | Every phase: voltage, current, active, reactive and apparent power, cos φ, frequency, energy; cost; 24 h / 7 day / 30 day charts and daily usage |
+| **Full Supla support** | Every channel function: lights, RGB with a colour picker, dimmers, roller blinds with step mode, gates, garages, locks, valves, thermostats, gas, water and heat meters, and sensors |
+| **AI assistant** | Understands natural sentences ("make the kitchen cosy", "I'm going to bed"), controls devices, runs scenes, answers questions about the home and shows a **checkmark next to every action actually executed** |
+| **Demo home** | Sample devices with a week of history, so you can try the app before connecting your own installation |
 
 ---
 
-## 🛠️ Behind the Build
+## Behind the Build
 
 ```
 [Flutter: web / Windows / macOS / iOS / Android]
@@ -88,28 +90,29 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
    └─ AI assistant → Cloudflare Workers AI
 ```
 
-- 🔄 **One device model for every brand.** The Hub translates Supla channels (and soon eWeLink devices) into shared types and capabilities. A Supla relay and a Sonoff socket look and behave the same, and scenes span both brands at once.
-- 🛡️ **Permissions live in the database, not the app.** Every table has an RLS policy and explicit GRANTs. Members only see their own homes, the client cannot change device state behind the Hub's back, and nobody but the Hub can read the encrypted tokens.
-- 🤖 **The model never acts on its own.** It replies with strict JSON proposing actions. The Hub maps aliases to real IDs, checks that the device belongs to the home and that the user is allowed to control it, and only then executes the commands.
-- 📈 **History the API doesn't provide.** Supla's API does not expose energy-meter history, so the Hub records the readings itself and a SQL function aggregates them for charts (average, minimum, maximum, last value).
-- ⚡ **Instant feedback.** Tiles show the predicted state right after a tap and hand over to the real state as soon as it arrives via Realtime. Pulse-controlled gates and blinds are the exception: there, the sensor always has the final word.
+- **One device model for every brand.** The Hub translates Supla channels (and soon eWeLink devices) into shared types and capabilities. A Supla relay and a Sonoff socket look and behave the same, and scenes span both brands at once.
+- **Permissions live in the database, not the app.** Every table has an RLS policy and explicit GRANTs. Members only see their own homes, the client cannot change device state behind the Hub's back, and nobody but the Hub can read the encrypted tokens.
+- **The model never acts on its own.** It replies with strict JSON proposing actions. The Hub maps aliases to real IDs, checks that the device belongs to the home and that the user is allowed to control it, and only then executes the commands.
+- **History the API doesn't provide.** Supla's API does not expose energy-meter history, so the Hub records the readings itself and a SQL function aggregates them for charts (average, minimum, maximum, last value).
+- **Measured, not guessed.** MLflow traces every assistant request and model call. By default a trace stores only numbers (latency, how many actions were proposed and executed), never the conversation, unless tracing of content is explicitly enabled. An evaluation suite of 25 conversations on synthetic homes (control, scenes, questions, safety, navigation, accessibility, four languages) runs against the real model and logs pass rate, action accuracy, safety and latency to MLflow, so every change of model or prompt is compared by numbers.
+- **Instant feedback.** Tiles show the predicted state right after a tap and hand over to the real state as soon as it arrives via Realtime. Pulse-controlled gates and blinds are the exception: there, the sensor always has the final word.
 
 ---
 
-## 🧗 Challenges and Discoveries
+## Challenges and Discoveries
 
 | Challenge | What we learned |
 |---|---|
-| 🔍 **Gaps in vendor APIs** | Supla's public API has no meter history and no scene management, and eWeLink shares full device protocols only with paying partners. We mapped every function of both APIs in a [coverage table](docs/INTEGRATIONS-PARITY.md) and fill the gaps on our side. |
-| 🤖 **Choosing the AI model** | The first model "thought" for 10–27 seconds and cut its answers short. Benchmarking several models on a recreated home pointed to Mistral Small 3.1: answers in about one second with correct actions. |
-| 🗣️ **A model that promises but doesn't act** | The model said "turning off" without sending an action, or switched on a "substitute" for a device that didn't exist. Clear rules in the prompt, a descriptive home context and a visible list of executed actions fixed it. |
-| 🔤 **Polish words in a simple parser** | "Przy**ciemn**ij światło" ("dim the light") switched the app to dark mode. Theme and navigation commands now require explicit keywords, and every such case has a test. |
-| 🚪 **A gate that stops by itself** | With pulse control you cannot predict what a tap will do. The app doesn't guess the state, it waits for the sensor, and Open and Close only send a pulse when it makes sense. |
-| 🧩 **Platform surprises** | A space in the Flutter install path broke native builds, and an empty JSON body on `DELETE` was rejected by the server. Each issue has a fix and an explanation in the commit history. |
+| **Gaps in vendor APIs** | Supla's public API has no meter history and no scene management, and eWeLink shares full device protocols only with paying partners. We mapped every function of both APIs in a [coverage table](docs/INTEGRATIONS-PARITY.md) and fill the gaps on our side. |
+| **Choosing the AI model** | The first model "thought" for 10–27 seconds and cut its answers short. Benchmarking several models on a recreated home pointed to Mistral Small 3.1: answers in about one second with correct actions. The MLflow evaluation later confirmed it: a faster model scored 92% and, when asked "I'm leaving the house", sent a pulse to a closed garage, which would have opened it. |
+| **A model that promises but doesn't act** | The model said "turning off" without sending an action, or switched on a "substitute" for a device that didn't exist. Clear rules in the prompt, a descriptive home context and a visible list of executed actions fixed it. |
+| **Polish words in a simple parser** | "Przy**ciemn**ij światło" ("dim the light") switched the app to dark mode. Theme and navigation commands now require explicit keywords, and every such case has a test. |
+| **A gate that stops by itself** | With pulse control you cannot predict what a tap will do. The app doesn't guess the state, it waits for the sensor, and Open and Close only send a pulse when it makes sense. |
+| **Platform surprises** | A space in the Flutter install path broke native builds, and an empty JSON body on `DELETE` was rejected by the server. Each issue has a fix and an explanation in the commit history. |
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 **Requirements:** Flutter 3.47+, Node.js 24+, a Supabase project (the free plan is enough).
 
@@ -137,6 +140,8 @@ npm test
 
 **AI assistant:** set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN` in `services/hub/.env` (dash.cloudflare.com → AI → Workers AI → Use REST API).
 
+**MLflow:** start a local server (`pip install mlflow`, then `mlflow server --port 5000`) or `docker compose --profile mlops up -d`, set `MLFLOW_TRACKING_URI` in `services/hub/.env`, and run `npm run eval` (add `-- --model @cf/...` to compare models). Results appear as runs in the `sviniarski-assistant-eval` experiment.
+
 **On your own hardware:** `docker compose --profile tunnel up -d` in `services/hub` runs the Hub behind Cloudflare Tunnel, without opening any ports on your router.
 
 <details>
@@ -154,18 +159,18 @@ docs/                 API coverage, backlog, logo
 
 ---
 
-## 🎯 Results and Next Steps
+## Results and Next Steps
 
-The whole product skeleton already works: accounts, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 37 tests, the app 14, and the database migrations and security policies are verified on a real Postgres engine.
+The whole product skeleton already works: accounts, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 44 tests, the app 14, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
 
-### ⚠️ Current limitations
+### Current limitations
 
 - Some Supla actions are documented only in the old wiki and still need confirming on a real installation
 - The eWeLink integration is designed but not implemented yet
 - Supabase e-mails need a custom domain and SMTP server
 - The Hub currently runs locally; the tunnel and domain are planned
 
-### 🗺️ Next steps
+### Next steps
 
 - [ ] Supla management: schedules, channel groups, direct links, IO devices, locations, channel configuration, CSV export
 - [ ] eWeLink: OAuth, live state over WebSocket, every device type, timers, groups, sharing
@@ -177,7 +182,7 @@ The whole product skeleton already works: accounts, homes with members, rooms, s
 
 <div align="center">
 
-Built with ☕ & ❤️ by **Sviniarski Systems**
+Built by **Sviniarski Systems**
 
 [Source Code](https://github.com/1xnmx1/sviniarski-systems)
 

@@ -33,6 +33,14 @@ const schema = z.object({
   AI_API_KEY: z.string().optional(),
   // Mistral Small 3.1: ~1 s odpowiedzi, dobry polski, bez ukrytego „myślenia”.
   AI_MODEL: z.string().default('@cf/mistralai/mistral-small-3.1-24b-instruct'),
+  /** MLflow: śledzenie wywołań asystenta i ewaluacje (opcjonalne). */
+  MLFLOW_TRACKING_URI: z.string().url().optional(),
+  MLFLOW_EXPERIMENT: z.string().default('sviniarski-assistant'),
+  /** true = zapisuj treść rozmów w śladach. Domyślnie tylko liczby (prywatność). */
+  MLFLOW_TRACE_CONTENT: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   /** Limit pytań do AI na użytkownika w oknie 10 minut (chroni darmowy limit). */
   AI_RATE_LIMIT: z.coerce.number().default(30),
 });

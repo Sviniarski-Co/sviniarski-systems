@@ -23,3 +23,9 @@ Thumbs.db
 
 # Narzędzia lokalne
 .claude/
+
+# MLflow (lokalny serwer i dane)
+tools/mlflow/.venv/
+tools/mlflow/mlflow.db
+tools/mlflow/artifacts/
+mlruns/
