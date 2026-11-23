@@ -30,8 +30,9 @@ class HubClient {
       Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}$path')
           .replace(queryParameters: query);
 
-  Map<String, String> get _headers => {
-        'content-type': 'application/json',
+  /// Nagłówek JSON tylko przy żądaniach z treścią – pusty JSON serwer odrzuca.
+  Map<String, String> _headers({bool json = false}) => {
+        if (json) 'content-type': 'application/json',
         if (accessToken() case final t?) 'authorization': 'Bearer $t',
       };
 
@@ -52,11 +53,11 @@ class HubClient {
   }
 
   Future<Map<String, dynamic>> get(String path, [Map<String, String>? q]) =>
-      _send(_http.get(_uri(path, q), headers: _headers));
+      _send(_http.get(_uri(path, q), headers: _headers()));
 
   Future<Map<String, dynamic>> post(String path, Object body) =>
-      _send(_http.post(_uri(path), headers: _headers, body: jsonEncode(body)));
+      _send(_http.post(_uri(path), headers: _headers(json: true), body: jsonEncode(body)));
 
   Future<Map<String, dynamic>> delete(String path) =>
-      _send(_http.delete(_uri(path), headers: _headers));
+      _send(_http.delete(_uri(path), headers: _headers()));
 }
