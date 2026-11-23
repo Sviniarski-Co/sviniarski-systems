@@ -1,0 +1,6 @@
+confirmation: Potwierdź swoje konto w Sviniarski Systems
+recovery: Ustaw nowe hasło – Sviniarski Systems
+magic_link: Twój link do logowania – Sviniarski Systems
+email_change: Potwierdź nowy adres e-mail – Sviniarski Systems
+invite: Zaproszenie do Sviniarski Systems
+reauthentication: Kod weryfikacyjny – Sviniarski Systems

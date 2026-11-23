@@ -42,7 +42,9 @@ abstract class AuthRepository extends ChangeNotifier {
   bool get isDemo;
 
   Future<void> signIn(String email, String password);
-  Future<SignUpResult> signUp(String email, String password);
+  /// [locale] trafia do metadanych użytkownika – maile z Supabase
+  /// przychodzą w tym języku.
+  Future<SignUpResult> signUp(String email, String password, {String? locale});
   Future<void> signOut();
 }
 
@@ -88,9 +90,15 @@ class SupabaseAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<SignUpResult> signUp(String email, String password) async {
+  Future<SignUpResult> signUp(String email, String password, {String? locale}) async {
     try {
-      final res = await _client.auth.signUp(email: email, password: password);
+      final res = await _client.auth.signUp(
+        email: email,
+        password: password,
+        data: {'locale': ?locale},
+        // Na webie link z maila wraca do tej samej aplikacji.
+        emailRedirectTo: kIsWeb ? Uri.base.origin : null,
+      );
       return res.session == null
           ? SignUpResult.confirmEmail
           : SignUpResult.signedIn;
@@ -134,7 +142,7 @@ class DemoAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<SignUpResult> signUp(String email, String password) async {
+  Future<SignUpResult> signUp(String email, String password, {String? locale}) async {
     await signIn(email, password);
     return SignUpResult.signedIn;
   }
