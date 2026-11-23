@@ -24,6 +24,18 @@ await app.register(cors, {
   methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
 });
 
+// Pusta treść z nagłówkiem JSON (np. DELETE) nie jest błędem — traktujemy jak brak treści.
+app.removeContentTypeParser('application/json');
+app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
+  const text = String(body ?? '').trim();
+  if (!text) return done(null, undefined);
+  try {
+    done(null, JSON.parse(text));
+  } catch {
+    done(Object.assign(new Error('invalid_json'), { statusCode: 400 }), undefined);
+  }
+});
+
 const supla = new SuplaConnector(config);
 const connectors: Record<Provider, Connector> = {
   supla,
