@@ -1,11 +1,11 @@
 {
-    "name": "sviniarski_systems",
-    "short_name": "sviniarski_systems",
+    "name": "Sviniarski Systems",
+    "short_name": "Sviniarski",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F2240",
+    "theme_color": "#0F2240",
+    "description": "Sviniarski Systems — innovations for all generations",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
