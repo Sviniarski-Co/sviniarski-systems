@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
 import '../history/live_activity_notice.dart';
+import '../history/live_notice_host.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
 import '../account/user_panel.dart';
@@ -35,7 +36,7 @@ class AppShell extends ConsumerWidget {
     final assistantOpen = ref.watch(assistantProvider.select((s) => s.open));
     final reduceMotion = ref.watch(settingsProvider.select((s) => s.reduceMotion));
     final scheme = Theme.of(context).colorScheme;
-    // Inny domownik czegoś użył — krótkie powiadomienie na dole ekranu.
+    // Inny domownik czegoś użył — mała karta w prawym górnym rogu.
     listenForOthersActivity(ref, context);
 
     void go(AppDestination d) => context.go(d.path);
@@ -124,6 +125,8 @@ class AppShell extends ConsumerWidget {
               ),
             ),
             const Positioned(right: 16, bottom: 16, child: AssistantBubble()),
+            // Powiadomienia o akcjach innych domowników.
+            LiveNoticeHost(compact: compact),
           ],
         ),
       ),

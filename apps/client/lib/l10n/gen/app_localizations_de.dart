@@ -1176,9 +1176,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyShowMore => 'Ältere anzeigen';
 
   @override
-  String get historyOpenDevice => 'Anzeigen';
-
-  @override
   String get emailNotConfirmed =>
       'Dieses Konto ist noch nicht bestätigt. Klicke auf den Link in der E-Mail oder sende sie erneut.';
 
@@ -1192,4 +1189,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get emailRateLimited =>
       'Es wurden bereits mehrere E-Mails gesendet – versuche es in ein paar Minuten erneut.';
+
+  @override
+  String get noticeNow => 'jetzt';
 }

@@ -1170,9 +1170,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get historyShowMore => 'Показати старіші';
 
   @override
-  String get historyOpenDevice => 'Показати';
-
-  @override
   String get emailNotConfirmed =>
       'Цей обліковий запис ще не підтверджено. Перейдіть за посиланням з листа або надішліть його ще раз.';
 
@@ -1186,4 +1183,7 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get emailRateLimited =>
       'Уже надіслано кілька листів – спробуйте ще раз за кілька хвилин.';
+
+  @override
+  String get noticeNow => 'щойно';
 }

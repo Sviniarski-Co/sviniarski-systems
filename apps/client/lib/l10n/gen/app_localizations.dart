@@ -2124,12 +2124,6 @@ abstract class AppLocalizations {
   /// **'Pokaż starsze'**
   String get historyShowMore;
 
-  /// No description provided for @historyOpenDevice.
-  ///
-  /// In pl, this message translates to:
-  /// **'Pokaż'**
-  String get historyOpenDevice;
-
   /// No description provided for @emailNotConfirmed.
   ///
   /// In pl, this message translates to:
@@ -2153,6 +2147,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wysłano już kilka maili – spróbuj ponownie za kilka minut.'**
   String get emailRateLimited;
+
+  /// No description provided for @noticeNow.
+  ///
+  /// In pl, this message translates to:
+  /// **'teraz'**
+  String get noticeNow;
 }
 
 class _AppLocalizationsDelegate
