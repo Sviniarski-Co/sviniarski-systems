@@ -46,12 +46,23 @@ class DeviceCommand {
   final int? value;
 
   Map<String, Object?> toJson() => {'kind': kind, 'value': ?value};
+
+  factory DeviceCommand.fromJson(Map<String, dynamic> j) =>
+      DeviceCommand._(j['kind'] as String, (j['value'] as num?)?.toInt());
+
+  @override
+  bool operator ==(Object other) =>
+      other is DeviceCommand && other.kind == kind && other.value == value;
+
+  @override
+  int get hashCode => Object.hash(kind, value);
 }
 
 @immutable
 class Device {
   const Device({
     required this.id,
+    this.homeId = '',
     required this.provider,
     required this.externalId,
     required this.name,
@@ -64,6 +75,7 @@ class Device {
   });
 
   final String id;
+  final String homeId;
   final IntegrationProvider provider;
   final String externalId;
   final String name;
@@ -86,6 +98,7 @@ class Device {
 
   factory Device.fromJson(Map<String, dynamic> j) => Device(
         id: j['id'] as String,
+        homeId: j['home_id'] as String? ?? '',
         provider: IntegrationProvider.values.byName(j['provider'] as String),
         externalId: j['external_id'] as String,
         name: j['name'] as String,
@@ -97,15 +110,24 @@ class Device {
         state: Map<String, Object?>.from(j['state'] as Map? ?? const {}),
       );
 
-  Device copyWith({Map<String, Object?>? state, bool? online}) => Device(
+  Device copyWith({
+    Map<String, Object?>? state,
+    bool? online,
+    String? name,
+    String? roomId,
+    bool clearRoom = false,
+    bool? isFavorite,
+  }) =>
+      Device(
         id: id,
+        homeId: homeId,
         provider: provider,
         externalId: externalId,
-        name: name,
+        name: name ?? this.name,
         type: type,
         capabilities: capabilities,
-        roomId: roomId,
-        isFavorite: isFavorite,
+        roomId: clearRoom ? null : (roomId ?? this.roomId),
+        isFavorite: isFavorite ?? this.isFavorite,
         online: online ?? this.online,
         state: state ?? this.state,
       );
