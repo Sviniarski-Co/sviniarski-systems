@@ -17,7 +17,7 @@ const snapshot = {
 
 test('kontekst używa aliasów i nie zawiera identyfikatorów z bazy', () => {
   const { text, aliases } = buildContext(snapshot);
-  assert.ok(text.includes('d1 | Salon – światło | light | room r1 | on'));
+  assert.ok(text.includes('d1 | Salon – światło | light (on/off) | room: Salon (r1) | on'));
   assert.ok(text.includes('6.4 °C'));
   assert.ok(!text.includes('uuid-'));
   // Nazwa z nową linią nie może rozbić struktury promptu.
@@ -74,6 +74,10 @@ test('asystent wykonuje akcje po aliasach i zwraca akcje klienta', async () => {
   assert.ok(systemSeen.includes('Always reply in English'));
   assert.deepEqual(executed, ['uuid-lamp:turn_off', 'scene:uuid-scene']);
   assert.equal(result.failed, 1); // d99 nie istnieje
+  assert.deepEqual(result.done, [
+    { kind: 'device', name: 'Salon – światło', command: { kind: 'turn_off' } },
+    { kind: 'scene', name: 'Dobranoc' },
+  ]);
   assert.deepEqual(result.clientActions, [
     { type: 'navigate', screen: 'rooms', roomId: 'uuid-room' },
     { type: 'setting', name: 'high_contrast', value: true },

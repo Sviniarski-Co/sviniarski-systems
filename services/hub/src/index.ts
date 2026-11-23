@@ -335,6 +335,11 @@ app.post('/v1/assistant', async (req) => {
       },
       { locale: body.locale, messages: body.messages },
     );
+    // Tylko liczby — treść rozmowy nie trafia do logów.
+    app.log.info(
+      { proposed: result.proposed, executed: result.executed, failed: result.failed, denied: result.denied, client: result.clientActions.length },
+      'assistant reply',
+    );
     return result;
   } catch (e) {
     if (e instanceof LlmError) {

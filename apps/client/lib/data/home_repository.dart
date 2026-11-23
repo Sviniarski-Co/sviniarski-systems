@@ -38,10 +38,20 @@ class AssistantSetting extends AssistantClientAction {
   final bool? value;
 }
 
+/// Akcja, którą Hub faktycznie wykonał (urządzenie lub scena).
+class AssistantDone {
+  const AssistantDone({required this.name, this.command});
+  final String name;
+
+  /// null = uruchomiona scena.
+  final DeviceCommand? command;
+}
+
 class AssistantReply {
   const AssistantReply({
     required this.reply,
     this.actions = const [],
+    this.done = const [],
     this.executed = 0,
     this.failed = 0,
     this.denied = 0,
@@ -49,6 +59,7 @@ class AssistantReply {
 
   final String reply;
   final List<AssistantClientAction> actions;
+  final List<AssistantDone> done;
   final int executed;
   final int failed;
   final int denied;
@@ -302,6 +313,16 @@ class SupabaseHomeRepository extends HomeRepository {
       actions: [
         for (final a in (res['clientActions'] as List? ?? const []))
           ?AssistantClientAction.fromJson(Map<String, dynamic>.from(a as Map)),
+      ],
+      done: [
+        for (final d in (res['done'] as List? ?? const []))
+          if (d is Map)
+            AssistantDone(
+              name: d['name'] as String? ?? '',
+              command: d['kind'] == 'device' && d['command'] is Map
+                  ? DeviceCommand.fromJson(Map<String, dynamic>.from(d['command'] as Map))
+                  : null,
+            ),
       ],
       executed: (res['executed'] as num?)?.toInt() ?? 0,
       failed: (res['failed'] as num?)?.toInt() ?? 0,

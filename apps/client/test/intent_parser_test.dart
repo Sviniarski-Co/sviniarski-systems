@@ -19,7 +19,8 @@ void main() {
 
   test('nawigacja do innych sekcji', () {
     expect(nav('pokaż pokoje'), AppDestination.rooms);
-    expect(nav('gdzie są urządzenia'), AppDestination.devices);
+    expect(nav('pokaż urządzenia'), AppDestination.devices);
+    expect(nav('urządzenia'), AppDestination.devices);
     expect(nav('ustawienia'), AppDestination.settings);
   });
 
@@ -98,6 +99,21 @@ void main() {
     test('lista scen bez dopasowania nazwy', () {
       expect(p('pokaż sceny'), isA<NavigateIntent>());
     });
+  });
+
+  test('zdania o urządzeniach nie zmieniają motywu ani nie nawigują (idą do AI)', () {
+    expect(IntentParser.parse('Przyciemnij światło do 30%'), isA<UnknownIntent>());
+    expect(IntentParser.parse('rozjaśnij trochę w salonie'), isA<UnknownIntent>());
+    expect(IntentParser.parse('zgaś wszystkie światła w domu'), isA<UnknownIntent>());
+    expect(IntentParser.parse('gdzie są urządzenia w kuchni'), isA<UnknownIntent>());
+    expect(IntentParser.parse('make it brighter in here'), isA<UnknownIntent>());
+  });
+
+  test('motyw i tekst tylko z wyraźnym słowem', () {
+    expect(IntentParser.parse('tryb jasny'), isA<SettingIntent>());
+    expect(IntentParser.parse('ciemny motyw'), isA<SettingIntent>());
+    expect(IntentParser.parse('większy tekst'), isA<SettingIntent>());
+    expect(IntentParser.parse('dark mode'), isA<SettingIntent>());
   });
 
   test('nieznane polecenie', () {

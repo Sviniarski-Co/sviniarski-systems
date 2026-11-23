@@ -36,12 +36,27 @@ function describeState(type: string, s: Record<string, unknown>): string {
   return parts.join(', ') || (type === 'sensor' ? 'no data' : 'unknown');
 }
 
+/** Opisowe typy — model lepiej rozumie „dimmable light” niż „dimmer”. */
+const TYPE_LABEL: Record<string, string> = {
+  light: 'light (on/off)',
+  dimmer: 'dimmable light (on/off, brightness)',
+  switch: 'switch (on/off)',
+  socket: 'power socket (on/off)',
+  roller_shutter: 'roller blind (position 0-100, 100 = open)',
+  gate: 'gate (open_close)',
+  thermometer: 'thermometer (read only)',
+  humidity: 'humidity sensor (read only)',
+  energy_meter: 'energy meter (read only)',
+  sensor: 'sensor (read only)',
+};
+
 /** Usuwa znaki, które mogłyby udawać strukturę promptu (nowe linie, „|”). */
 const clean = (v: string) => v.replace(/[\r\n|]+/g, ' ').trim().slice(0, 60);
 
 export function buildContext(home: HomeSnapshot): { text: string; aliases: AliasMaps } {
   const aliases: AliasMaps = { devices: new Map(), rooms: new Map(), scenes: new Map() };
   const roomAlias = new Map<string, string>();
+  const roomName = new Map(home.rooms.map((r) => [r.id, clean(r.name)]));
 
   const roomLines = home.rooms.map((r, i) => {
     const a = `r${i + 1}`;
@@ -53,9 +68,11 @@ export function buildContext(home: HomeSnapshot): { text: string; aliases: Alias
   const deviceLines = home.devices.map((d, i) => {
     const a = `d${i + 1}`;
     aliases.devices.set(a, d.id);
-    const room = d.room_id ? (roomAlias.get(d.room_id) ?? '-') : '-';
+    const room = d.room_id && roomAlias.has(d.room_id)
+      ? `${roomName.get(d.room_id)} (${roomAlias.get(d.room_id)})`
+      : 'no room';
     const status = d.online ? describeState(d.type, d.state ?? {}) : 'offline';
-    return `${a} | ${clean(d.name)} | ${d.type} | room ${room} | ${status}`;
+    return `${a} | ${clean(d.name)} | ${TYPE_LABEL[d.type] ?? d.type} | room: ${room} | ${status}`;
   });
 
   const sceneLines = home.scenes.map((s, i) => {
@@ -68,7 +85,7 @@ export function buildContext(home: HomeSnapshot): { text: string; aliases: Alias
     'ROOMS (alias | name):',
     ...(roomLines.length ? roomLines : ['(none)']),
     '',
-    'DEVICES (alias | name | type | room | state):',
+    'DEVICES (alias | name | type | room | current state):',
     ...(deviceLines.length ? deviceLines : ['(none)']),
     '',
     'SCENES (alias | name):',
