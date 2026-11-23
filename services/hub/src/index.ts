@@ -18,6 +18,7 @@ import { signState, verifyState } from './oauth-state.ts';
 import { HttpError, Store } from './store.ts';
 import { SyncService } from './sync.ts';
 import { Sampler, demoBackfill } from './sampler.ts';
+import { mfaSatisfied } from './mfa.ts';
 
 const app = Fastify({ logger: { level: 'info' } });
 await app.register(cors, {
@@ -82,6 +83,8 @@ async function requireUser(req: FastifyRequest): Promise<string> {
   if (!token) throw new HttpError(401, 'unauthorized');
   const { data, error } = await db.auth.getUser(token);
   if (error || !data.user) throw new HttpError(401, 'unauthorized');
+  // Konto z 2FA zalogowane samym hasłem: najpierw kod z aplikacji.
+  if (!mfaSatisfied(data.user, token)) throw new HttpError(401, 'mfa_required');
   return data.user.id;
 }
 
