@@ -33,6 +33,9 @@ const schema = z.object({
   AI_API_KEY: z.string().optional(),
   // Mistral Small 3.1: ~1 s odpowiedzi, dobry polski, bez ukrytego „myślenia”.
   AI_MODEL: z.string().default('@cf/mistralai/mistral-small-3.1-24b-instruct'),
+  /** Serwis analityki (FastAPI) — dane do wykresów, prognozy, anomalie. */
+  ANALYTICS_URL: z.string().url().optional(),
+  ANALYTICS_TOKEN: z.string().optional(),
   /** MLflow: śledzenie wywołań asystenta i ewaluacje (opcjonalne). */
   MLFLOW_TRACKING_URI: z.string().url().optional(),
   MLFLOW_EXPERIMENT: z.string().default('sviniarski-assistant'),

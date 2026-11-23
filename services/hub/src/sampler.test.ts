@@ -28,3 +28,8 @@ test('historia demo: 7 dni co 15 minut', () => {
   assert.equal(rows.length, 7 * 24 * 4);
   assert.ok(rows.at(-1)!.values.energy > rows[0].values.energy);
 });
+
+test('historia demo kończy się na bieżącym stanie licznika', () => {
+  const rows = demoBackfill('energy_meter', { energy: 15234.5 }, Date.UTC(2026, 10, 24));
+  assert.ok(Math.abs(rows.at(-1)!.values.energy - 15234.5) < 0.01);
+});

@@ -10,6 +10,13 @@ services:
     ports:
       - "127.0.0.1:8787:8787"   # tylko lokalnie; z zewnątrz przez tunel
 
+  # Analityka (FastAPI): wykresy, prognozy, anomalie. Tylko w sieci wewnętrznej.
+  # W .env Huba: ANALYTICS_URL=http://analytics:8790 i ANALYTICS_TOKEN taki sam jak w ../analytics/.env
+  analytics:
+    build: ../analytics
+    restart: unless-stopped
+    env_file: ../analytics/.env
+
   # MLflow: śledzenie asystenta i wyniki ewaluacji (npm run eval).
   # Włącz: docker compose --profile mlops up -d, w .env: MLFLOW_TRACKING_URI=http://mlflow:5000
   mlflow:
