@@ -94,8 +94,9 @@ abstract class AuthRepository extends ChangeNotifier {
   /// Porzuca rozpoczęte (niepotwierdzone) włączanie.
   Future<void> cancelTwoFactorSetup(String factorId);
 
-  /// Wyłącza 2FA. Wymaga sesji potwierdzonej kodem.
-  Future<void> disableTwoFactor();
+  /// Wyłącza 2FA — tylko po podaniu aktualnego kodu z aplikacji, żeby nikt
+  /// z dostępem do odblokowanego urządzenia nie mógł go po cichu wyłączyć.
+  Future<void> disableTwoFactor(String code);
 
   /// [locale] trafia do metadanych użytkownika – maile z Supabase
   /// przychodzą w tym języku.
@@ -253,9 +254,18 @@ class SupabaseAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<void> disableTwoFactor() async {
+  Future<void> disableTwoFactor(String code) async {
+    final factors = _verifiedTotp(_client.auth.currentUser);
+    if (factors.isEmpty) return;
+    // Najpierw kod: zły kod = nic się nie zmienia.
     try {
-      for (final f in _verifiedTotp(_client.auth.currentUser)) {
+      await _client.auth.mfa
+          .challengeAndVerify(factorId: factors.first.id, code: code.trim());
+    } on sb.AuthException catch (e) {
+      _rethrowCode(e);
+    }
+    try {
+      for (final f in factors) {
         await _client.auth.mfa.unenroll(f.id);
       }
       await _client.auth.refreshSession();
@@ -334,7 +344,7 @@ class DemoAuthRepository extends AuthRepository {
   Future<void> cancelTwoFactorSetup(String factorId) async {}
 
   @override
-  Future<void> disableTwoFactor() async {}
+  Future<void> disableTwoFactor(String code) async {}
 
   @override
   Future<void> signIn(String email, String password) async {

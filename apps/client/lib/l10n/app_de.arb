@@ -297,5 +297,13 @@
   "twoFactorEnabledMsg": "Zwei-Schritt-Anmeldung ist aktiviert",
   "twoFactorDisabledMsg": "Zwei-Schritt-Anmeldung wurde deaktiviert",
   "twoFactorDisableConfirm": "Zwei-Schritt-Anmeldung deaktivieren? Dann reicht allein dein Passwort zur Anmeldung.",
-  "twoFactorDemo": "Verfügbar, sobald der Kontoserver (Supabase) verbunden ist."
+  "twoFactorDemo": "Verfügbar, sobald der Kontoserver (Supabase) verbunden ist.",
+  "twoFactorDisableNeedsCode": "Gib zur Bestätigung den aktuellen Code aus deiner Authenticator-App ein.",
+  "setPassword": "Passwort festlegen",
+  "noPasswordYet": "Keins – du meldest dich mit Google an",
+  "setPasswordIntro": "Lege ein Passwort fest, um dich auch per E-Mail anzumelden. Zur Sicherheit senden wir einen Code an die E-Mail-Adresse deines Kontos.",
+  "sendEmailCode": "Code senden",
+  "emailCodeSent": "Wir haben einen Code an die E-Mail-Adresse deines Kontos gesendet. Gib ihn unten mit deinem neuen Passwort ein.",
+  "emailCode": "Code aus der E-Mail",
+  "wrongEmailCode": "Der Code aus der E-Mail ist falsch oder abgelaufen"
 }
