@@ -13,14 +13,15 @@
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![pandas](https://img.shields.io/badge/pandas-2.2-150458?style=flat-square&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Riverpod](https://img.shields.io/badge/Riverpod-3-00B4AB?style=flat-square)](https://riverpod.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%C2%B7%20Auth%20%C2%B7%20Realtime%20%C2%B7%20Storage-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
 [![MLflow](https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
 [![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
 
-**Sviniarski Systems** is one app for the whole smart home: it brings **Supla** and **eWeLink** devices together in one place, ad-free, on web, Windows, macOS, iOS and Android. Rooms, scenes and an AI assistant work across brands, and accessibility is built in from the very first screen.
+**Sviniarski Systems** is one app for the whole smart home: it brings **Supla** and **eWeLink** devices together in one place, ad-free, on web, Windows, macOS, iOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away on every screen, and your profile, appearance and settings follow your account to every device you sign in on.
 
 [Source Code](https://github.com/1xnmx1/sviniarski-systems) · [API coverage](docs/INTEGRATIONS-PARITY.md) · [Backlog](docs/TODO.md)
 
@@ -31,15 +32,15 @@
 | Layer | Technologies |
 |---|---|
 | **Languages** | Dart, TypeScript, Python, SQL |
-| **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, gen-l10n (Polish, English, German, Ukrainian) |
+| **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, flutter_svg (official Supla and eWeLink logos), file_picker (profile photos), Google Fonts, gen-l10n (Polish, English, German, Ukrainian) |
 | **Backend ("Hub")** | Node.js 24, Fastify 5, Zod, supabase-js; Supla and eWeLink connectors, state sync, history sampler, AI assistant |
 | **Analytics service** | Python 3.13, FastAPI, Uvicorn, Pydantic Settings, httpx, pandas, NumPy: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection; internal only, reached through the Hub |
-| **Data & accounts** | Supabase: Postgres, Auth (many devices at once), Realtime, Row Level Security, SQL functions |
+| **Data & accounts** | Supabase: Postgres, Auth (many devices at once), Realtime, Storage (profile photos, per-user folders), Row Level Security, column-level GRANTs, SQL functions and triggers |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
 | **Observability & evaluation** | MLflow 3.18: tracing of every assistant request and model call (`mlflow-tracing`), an evaluation suite of 25 conversations logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
 | **Security** | AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit, internal token between the Hub and the analytics service (constant-time comparison) |
 | **Deployment** | Docker Compose (x86 and ARM64) with the Hub, the analytics service, MLflow and Cloudflare Tunnel as separate containers; everything can run at home on a Raspberry Pi or mini PC |
-| **Testing** | `node:test` (45 Hub tests), `pytest` (16 analytics tests), `flutter_test` (14 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+| **Testing** | `node:test` (45 Hub tests), `pytest` (16 analytics tests), `flutter_test` (17 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
 
 ## The Problem
 
@@ -68,7 +69,10 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 | Feature | What it does |
 |---|---|
 | **Accounts & homes** | Sign in on many devices at once, multiple homes, roles (owner, admin, member, child, guest), one-time invite codes |
-| **Accessibility in the navbar** | Text size, underlined links and buttons, yellow-on-black high contrast, light / dark / OLED black theme, accent colour, reduced motion, 4 languages |
+| **Your profile** | Profile photo, nickname, e-mail change with confirmation and password change verified against the current one; shown in the side menu (photo, nickname, settings) and in the top bar on phones |
+| **Settings follow the account** | Theme, accent colour, text size, accessibility options, language and the selected home are stored in the profile and applied on every device right after signing in |
+| **Accessibility on every screen** | One person icon in the top bar, at every screen size and on the sign-in page: text size, underline for all text, yellow-on-black high contrast, light / dark / OLED black theme, accent colour, reduced motion, 4 languages |
+| **Official brand logos** | Supla and eWeLink logos on the sign-in page, integration cards, device tiles and filters, so you always see which system a device comes from |
 | **Rooms & favourites** | Rooms with icons, device assignment, favourites on the dashboard, temperature and active-device count on every room card |
 | **Cross-brand scenes** | Scene editor with "Use current state": set your home the way you like it and save it with one click |
 | **Gate & garage, doorbell-style** | State from the opening sensor plus **Open**, **Step** (open → stop → close → stop) and **Close**; the app never guesses, it shows what the sensor reports |
@@ -98,6 +102,7 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 
 - **One device model for every brand.** The Hub translates Supla channels (and soon eWeLink devices) into shared types and capabilities. A Supla relay and a Sonoff socket look and behave the same, and scenes span both brands at once.
 - **Permissions live in the database, not the app.** Every table has an RLS policy and explicit GRANTs. Members only see their own homes, the client cannot change device state behind the Hub's back, and nobody but the Hub can read the encrypted tokens.
+- **Everything belongs to the account, not the device.** The profile (nickname, photo, preferences) is a database row the user may update only in permitted columns; the e-mail shown to housemates is copied by a trigger after a confirmed change, so it cannot be forged. Photos live in Supabase Storage under the user's own folder, writable by nobody else. The profile is read once on sign-in and then kept live over Realtime, so a new photo or nickname appears on every device at once.
 - **The model never acts on its own.** It replies with strict JSON proposing actions. The Hub maps aliases to real IDs, checks that the device belongs to the home and that the user is allowed to control it, and only then executes the commands.
 - **Every chart comes from one analytics service.** A FastAPI service in Python computes all chart data in pandas: series, per-phase values, daily usage and cost, hourly profiles, forecasts and anomalies. The Hub checks that the user belongs to the device's home and forwards the request with an internal token, so the service is never exposed to the internet. Meter resets and data glitches are detected and ignored instead of producing absurd numbers.
 - **History the API doesn't provide.** Supla's API does not expose energy-meter history, so the Hub records the readings itself and a SQL function aggregates them for charts (average, minimum, maximum, last value).
@@ -116,6 +121,8 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 | **Polish words in a simple parser** | "Przy**ciemn**ij światło" ("dim the light") switched the app to dark mode. Theme and navigation commands now require explicit keywords, and every such case has a test. |
 | **A gate that stops by itself** | With pulse control you cannot predict what a tap will do. The app doesn't guess the state, it waits for the sensor, and Open and Close only send a pulse when it makes sense. |
 | **Platform surprises** | A space in the Flutter install path broke native builds, and an empty JSON body on `DELETE` was rejected by the server. Each issue has a fix and an explanation in the commit history. |
+| **Themes and accessibility in practice** | Underlining only links was not enough for people who rely on it, so the option now underlines every piece of text. Chip labels without a theme colour turned invisible (black on black) in dark mode; every label now takes its colour from the active theme. |
+| **A panel that must never vanish** | On narrow screens the user panel disappeared when the live profile stream was slow or failed. The profile is now read first, Realtime only adds updates, and until the data arrives the panel shows what is known from sign-in. |
 
 ---
 
@@ -171,7 +178,7 @@ docs/                 API coverage, backlog, logo
 
 ## Results and Next Steps
 
-The whole product skeleton already works: accounts, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 45 tests, the analytics service 16, the app 14, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
+The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 45 tests, the analytics service 16, the app 17, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
 
 ### Current limitations
 
