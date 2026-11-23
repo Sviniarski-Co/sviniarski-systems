@@ -206,7 +206,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Hi! I can help you find a setting, open a screen or connect an app. Try: “connect Supla”, “larger text”, “high contrast”.';
+      'Hi! I can help you find a setting, open a screen, connect an app or control your home. Try: “connect Supla”, “turn on the living room light”, “open the gate”, “high contrast”.';
 
   @override
   String get assistantHint => 'Type what you are looking for…';
@@ -241,5 +241,155 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsVersion(String version) {
     return 'Version $version';
+  }
+
+  @override
+  String get devicesEmptyTitle => 'No devices yet';
+
+  @override
+  String get devicesEmptyBody =>
+      'Connect an integration and your devices will appear here automatically.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get deviceOffline => 'Offline';
+
+  @override
+  String get deviceOn => 'On';
+
+  @override
+  String get deviceOff => 'Off';
+
+  @override
+  String get brightnessLabel => 'Brightness';
+
+  @override
+  String positionOpen(int value) {
+    return 'Open $value%';
+  }
+
+  @override
+  String get actionOpen => 'Open';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get actionStop => 'Stop';
+
+  @override
+  String get actionOpenClose => 'Open / close';
+
+  @override
+  String get stateClosed => 'Closed';
+
+  @override
+  String get stateOpen => 'Open';
+
+  @override
+  String humidityLabel(String value) {
+    return 'Humidity $value%';
+  }
+
+  @override
+  String get powerLabel => 'Current power';
+
+  @override
+  String get commandFailed => 'Could not send the command';
+
+  @override
+  String get statusConnected => 'Connected';
+
+  @override
+  String get statusError => 'Sync error';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String disconnectConfirm(String provider) {
+    return 'Disconnect $provider? Its devices will disappear from the app (nothing changes in $provider).';
+  }
+
+  @override
+  String devicesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices',
+      one: '1 device',
+      zero: 'no devices',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connectTitle(String provider) {
+    return 'Connect $provider';
+  }
+
+  @override
+  String connectOAuth(String provider) {
+    return 'Sign in with $provider';
+  }
+
+  @override
+  String get connectOAuthHint =>
+      'Easiest: sign in to your account and approve access.';
+
+  @override
+  String oauthUnavailable(String provider) {
+    return 'Sign-in with $provider will be available once the app is registered. For now, use a token below.';
+  }
+
+  @override
+  String get orUseToken => 'or paste a personal access token';
+
+  @override
+  String get tokenLabel => 'Access token';
+
+  @override
+  String get suplaTokenHelp =>
+      'Supla Cloud → My account → Integrations → Personal access tokens. Select: channels (read and execute actions), devices (read), account (read).';
+
+  @override
+  String get tokenInvalid => 'That does not look like a Supla token';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String connectedSnack(String provider) {
+    return '$provider connected';
+  }
+
+  @override
+  String connectFailed(String reason) {
+    return 'Could not connect: $reason';
+  }
+
+  @override
+  String get errTokenRejected =>
+      'Supla rejected the token – check its permissions';
+
+  @override
+  String get errHubUnreachable => 'cannot reach the Hub';
+
+  @override
+  String get yourDevices => 'Your devices';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String accountLabel(String label) {
+    return 'Account: $label';
+  }
+
+  @override
+  String assistantDeviceDone(String device) {
+    return '$device: done';
   }
 }

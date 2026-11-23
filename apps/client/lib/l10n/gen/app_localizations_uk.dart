@@ -207,7 +207,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Привіт! Я допоможу знайти налаштування, перейти на екран або підключити застосунок. Спробуйте: «підключити Supla», «збільшити текст», «високий контраст».';
+      'Привіт! Допоможу знайти налаштування, перейти на екран, підключити застосунок або керувати домом. Спробуйте: «підключити Supla», «увімкни світло у вітальні», «відкрий ворота», «високий контраст».';
 
   @override
   String get assistantHint => 'Напишіть, що шукаєте…';
@@ -242,5 +242,156 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String settingsVersion(String version) {
     return 'Версія $version';
+  }
+
+  @override
+  String get devicesEmptyTitle => 'Пристроїв ще немає';
+
+  @override
+  String get devicesEmptyBody =>
+      'Підключіть інтеграцію – і пристрої з’являться тут автоматично.';
+
+  @override
+  String get filterAll => 'Усі';
+
+  @override
+  String get deviceOffline => 'Офлайн';
+
+  @override
+  String get deviceOn => 'Увімкнено';
+
+  @override
+  String get deviceOff => 'Вимкнено';
+
+  @override
+  String get brightnessLabel => 'Яскравість';
+
+  @override
+  String positionOpen(int value) {
+    return 'Відкрито $value%';
+  }
+
+  @override
+  String get actionOpen => 'Відкрити';
+
+  @override
+  String get actionClose => 'Закрити';
+
+  @override
+  String get actionStop => 'Стоп';
+
+  @override
+  String get actionOpenClose => 'Відкрити / закрити';
+
+  @override
+  String get stateClosed => 'Закрито';
+
+  @override
+  String get stateOpen => 'Відкрито';
+
+  @override
+  String humidityLabel(String value) {
+    return 'Вологість $value%';
+  }
+
+  @override
+  String get powerLabel => 'Поточна потужність';
+
+  @override
+  String get commandFailed => 'Не вдалося надіслати команду';
+
+  @override
+  String get statusConnected => 'Підключено';
+
+  @override
+  String get statusError => 'Помилка синхронізації';
+
+  @override
+  String get disconnect => 'Відключити';
+
+  @override
+  String disconnectConfirm(String provider) {
+    return 'Відключити $provider? Його пристрої зникнуть із застосунку (у $provider нічого не зміниться).';
+  }
+
+  @override
+  String devicesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пристрою',
+      many: '$count пристроїв',
+      few: '$count пристрої',
+      one: '1 пристрій',
+      zero: 'немає пристроїв',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connectTitle(String provider) {
+    return 'Підключити $provider';
+  }
+
+  @override
+  String connectOAuth(String provider) {
+    return 'Увійти через $provider';
+  }
+
+  @override
+  String get connectOAuthHint =>
+      'Найпростіше: увійдіть в акаунт і підтвердьте доступ.';
+
+  @override
+  String oauthUnavailable(String provider) {
+    return 'Вхід через $provider стане доступним після реєстрації застосунку. Поки що використайте токен нижче.';
+  }
+
+  @override
+  String get orUseToken => 'або вставте особистий токен';
+
+  @override
+  String get tokenLabel => 'Токен доступу';
+
+  @override
+  String get suplaTokenHelp =>
+      'Supla Cloud → Мій акаунт → Інтеграції → Токени доступу. Позначте: канали (читання і виконання дій), пристрої (читання), акаунт (читання).';
+
+  @override
+  String get tokenInvalid => 'Це не схоже на токен Supla';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String connectedSnack(String provider) {
+    return '$provider підключено';
+  }
+
+  @override
+  String connectFailed(String reason) {
+    return 'Не вдалося підключити: $reason';
+  }
+
+  @override
+  String get errTokenRejected => 'Supla відхилила токен – перевірте дозволи';
+
+  @override
+  String get errHubUnreachable => 'немає зв’язку з Hub';
+
+  @override
+  String get yourDevices => 'Ваші пристрої';
+
+  @override
+  String get seeAll => 'Переглянути всі';
+
+  @override
+  String accountLabel(String label) {
+    return 'Акаунт: $label';
+  }
+
+  @override
+  String assistantDeviceDone(String device) {
+    return '$device: готово';
   }
 }

@@ -43,8 +43,10 @@ export type Command =
   | { kind: 'toggle' }
   | { kind: 'set_brightness'; value: number }
   | { kind: 'set_position'; value: number }
+  | { kind: 'stop' }
   | { kind: 'open' }
-  | { kind: 'close' };
+  | { kind: 'close' }
+  | { kind: 'open_close' };
 
 export interface OAuthTokens {
   accessToken: string;

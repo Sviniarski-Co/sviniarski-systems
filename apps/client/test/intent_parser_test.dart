@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sviniarski_systems/core/router.dart';
+import 'package:sviniarski_systems/domain/device.dart';
+import 'package:sviniarski_systems/domain/integration.dart';
 import 'package:sviniarski_systems/features/assistant/assistant_controller.dart';
 
 void main() {
@@ -24,6 +26,41 @@ void main() {
     expect(IntentParser.parse('powiększ tekst'), isA<SettingIntent>());
     expect(IntentParser.parse('wysoki kontrast'), isA<SettingIntent>());
     expect(IntentParser.parse('tryb ciemny'), isA<SettingIntent>());
+  });
+
+  group('sterowanie urządzeniami', () {
+    const devices = [
+      Device(id: '1', provider: IntegrationProvider.supla, externalId: '1',
+          name: 'Salon – światło', type: DeviceType.light),
+      Device(id: '2', provider: IntegrationProvider.supla, externalId: '2',
+          name: 'Sypialnia – roleta', type: DeviceType.rollerShutter),
+      Device(id: '3', provider: IntegrationProvider.supla, externalId: '3',
+          name: 'Brama wjazdowa', type: DeviceType.gate),
+      Device(id: '4', provider: IntegrationProvider.supla, externalId: '4',
+          name: 'Kuchnia – ściemniacz', type: DeviceType.dimmer),
+    ];
+
+    (String, String)? cmd(String s) => switch (IntentParser.parse(s, devices: devices)) {
+          DeviceIntent(:final device, :final command) => (device.id, command.kind),
+          _ => null,
+        };
+
+    test('odmiana polska', () {
+      expect(cmd('włącz światło w salonie'), ('1', 'turn_on'));
+      expect(cmd('wyłącz salon'), ('1', 'turn_off'));
+      expect(cmd('otwórz bramę'), ('3', 'open_close'));
+      expect(cmd('zamknij roletę w sypialni'), ('2', 'set_position'));
+      expect(cmd('zgaś kuchnię'), ('4', 'turn_off'));
+    });
+
+    test('angielski', () {
+      expect(cmd('turn off the salon light'), ('1', 'turn_off'));
+    });
+
+    test('bez dopasowania nie steruje', () {
+      expect(cmd('włącz telewizor'), isNull);
+      expect(IntentParser.parse('połącz Supla', devices: devices), isA<NavigateIntent>());
+    });
   });
 
   test('nieznane polecenie', () {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/settings/app_settings.dart';
+import '../../data/device_control.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -88,7 +89,8 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     ctrl.addMessage(ChatMessage(text: text, fromUser: true));
     _input.clear();
 
-    final reply = switch (IntentParser.parse(text)) {
+    final devices = ref.read(visibleDevicesProvider).value ?? const [];
+    final reply = switch (IntentParser.parse(text, devices: devices)) {
       NavigateIntent(:final destination) => () {
           context.go(destination.path);
           return l.assistantNavigating(destination.label(l));
@@ -96,6 +98,12 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
       SettingIntent(:final apply) => () {
           apply(ref.read(settingsProvider.notifier));
           return l.assistantDone;
+        }(),
+      DeviceIntent(:final device, :final command) => () {
+          ref.read(deviceControlProvider).send(device, command).catchError((_) {
+            ctrl.addMessage(ChatMessage(text: l.commandFailed, fromUser: false));
+          });
+          return l.assistantDeviceDone(device.name);
         }(),
       UnknownIntent() => l.assistantNotUnderstood,
     };

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
+import '../../domain/device.dart';
 
 @immutable
 class ChatMessage {
@@ -24,6 +25,12 @@ class NavigateIntent extends AssistantIntent {
 class SettingIntent extends AssistantIntent {
   const SettingIntent(this.apply);
   final void Function(SettingsController c) apply;
+}
+
+class DeviceIntent extends AssistantIntent {
+  const DeviceIntent(this.device, this.command);
+  final Device device;
+  final DeviceCommand command;
 }
 
 class UnknownIntent extends AssistantIntent {
@@ -75,9 +82,13 @@ abstract final class IntentParser {
   static bool _any(String text, List<String> keys) =>
       keys.any((k) => text.contains(k));
 
-  static AssistantIntent parse(String raw) {
+  static AssistantIntent parse(String raw, {List<Device> devices = const []}) {
     final t = _normalize(raw);
     final off = _any(t, ['wylacz', ' off', 'disable', 'ausschalt', ' aus', 'вимк']);
+
+    // Sterowanie urządzeniami (wymaga słowa akcji i pasującej nazwy)
+    final device = _deviceCommand(t, devices);
+    if (device != null) return device;
 
     // Dostępność
     if (_any(t, ['kontrast', 'contrast', 'контраст'])) {
@@ -130,5 +141,52 @@ abstract final class IntentParser {
       return const NavigateIntent(AppDestination.dashboard);
     }
     return const UnknownIntent();
+  }
+
+  static const _onWords = ['wlacz', 'zapal', 'turn on', 'switch on', 'einschalt', 'mach an', 'увімкн'];
+  static const _offWords = ['wylacz', 'zgas', 'turn off', 'switch off', 'ausschalt', 'mach aus', 'вимкн'];
+  static const _openWords = ['otworz', 'podnies', 'odslon', 'open', 'offne', 'oeffne', 'відкр', 'відчин'];
+  static const _closeWords = ['zamknij', 'opusc', 'zaslon', 'close', 'schliess', 'закр', 'зачин'];
+
+  /// Rdzenie słów (4 litery), aby „salonie” pasowało do „Salon”,
+  /// a „bramę” do „Brama”.
+  static Iterable<String> _stems(String s) => s
+      .split(RegExp(r'[^a-z0-9Ѐ-ӿ]+'))
+      .where((w) => w.length >= 4)
+      .map((w) => w.substring(0, 4));
+
+  static AssistantIntent? _deviceCommand(String t, List<Device> devices) {
+    if (devices.isEmpty) return null;
+    final wantsOn = _any(t, _onWords);
+    final wantsOff = _any(t, _offWords);
+    final wantsOpen = _any(t, _openWords);
+    final wantsClose = _any(t, _closeWords);
+    if (!(wantsOn || wantsOff || wantsOpen || wantsClose)) return null;
+
+    final textStems = _stems(t).toSet();
+    Device? best;
+    var bestScore = 0;
+    for (final d in devices) {
+      final score = _stems(_normalize(d.name)).where(textStems.contains).length;
+      final fits = (wantsOn || wantsOff)
+          ? d.type.isSwitchable
+          : d.type == DeviceType.rollerShutter || d.type == DeviceType.gate;
+      final total = score * 2 + (fits && score > 0 ? 1 : 0);
+      if (total > bestScore) {
+        best = d;
+        bestScore = total;
+      }
+    }
+    if (best == null) return null;
+
+    final DeviceCommand? command = switch (best.type) {
+      DeviceType.rollerShutter when wantsOpen || wantsOn => const DeviceCommand.setPosition(100),
+      DeviceType.rollerShutter when wantsClose || wantsOff => const DeviceCommand.setPosition(0),
+      DeviceType.gate => const DeviceCommand.openClose(),
+      _ when best.type.isSwitchable && wantsOff => const DeviceCommand.turnOff(),
+      _ when best.type.isSwitchable && wantsOn => const DeviceCommand.turnOn(),
+      _ => null,
+    };
+    return command == null ? null : DeviceIntent(best, command);
   }
 }
