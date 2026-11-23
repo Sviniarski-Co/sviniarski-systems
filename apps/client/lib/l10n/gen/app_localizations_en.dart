@@ -662,4 +662,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String assistantActionsFailed(int count) {
     return 'Commands that failed: $count';
   }
+
+  @override
+  String get gateClosed => 'Closed';
+
+  @override
+  String get gateOpen => 'Open';
+
+  @override
+  String get gatePartial => 'Partially open';
+
+  @override
+  String get gateUnknown => 'State unknown (no sensor)';
+
+  @override
+  String get actionStep => 'Step';
+
+  @override
+  String get actionStepHint => 'Each press: open → stop → close → stop';
+
+  @override
+  String get commandSent => 'Command sent';
+
+  @override
+  String get calibrating => 'Calibrating…';
+
+  @override
+  String get detectedYes => 'Detected';
+
+  @override
+  String get detectedNo => 'Not detected';
+
+  @override
+  String get colorLabel => 'Colour';
+
+  @override
+  String get chooseColor => 'Choose colour';
+
+  @override
+  String get energyTotal => 'Energy consumed';
+
+  @override
+  String get energyReturned => 'Energy returned';
+
+  @override
+  String get energyReactive => 'Reactive energy';
+
+  @override
+  String get costLabel => 'Cost';
+
+  @override
+  String get pricePerUnit => 'Price per unit';
+
+  @override
+  String get readingsTitle => 'Readings';
+
+  @override
+  String get phasesTitle => 'Phases';
+
+  @override
+  String phaseLabel(int n) {
+    return 'Phase $n';
+  }
+
+  @override
+  String get voltageLabel => 'Voltage';
+
+  @override
+  String get currentLabel => 'Current';
+
+  @override
+  String get reactivePower => 'Reactive power';
+
+  @override
+  String get apparentPower => 'Apparent power';
+
+  @override
+  String get powerFactor => 'Power factor (cos φ)';
+
+  @override
+  String get phaseAngle => 'Phase angle';
+
+  @override
+  String get frequencyLabel => 'Frequency';
+
+  @override
+  String get meterReading => 'Meter reading';
+
+  @override
+  String get impulses => 'Impulses';
+
+  @override
+  String get impulsesPerUnit => 'Impulses per unit';
+
+  @override
+  String get rawState => 'Device state';
+
+  @override
+  String rawStateCount(int count) {
+    return 'Details: $count values';
+  }
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get deviceOnline => 'Online';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get range24h => '24 h';
+
+  @override
+  String get range7d => '7 days';
+
+  @override
+  String get range30d => '30 days';
+
+  @override
+  String get noHistory =>
+      'No history yet. Readings are saved every 5 minutes – the chart will appear soon.';
+
+  @override
+  String get dailyUsage => 'Daily usage';
+
+  @override
+  String get usedInRange => 'Used in period';
+
+  @override
+  String get averageLabel => 'Average';
+
+  @override
+  String get minLabel => 'Minimum';
+
+  @override
+  String get maxLabel => 'Maximum';
 }

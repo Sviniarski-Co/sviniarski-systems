@@ -665,4 +665,142 @@ class AppLocalizationsDe extends AppLocalizations {
   String assistantActionsFailed(int count) {
     return 'Fehlgeschlagene Befehle: $count';
   }
+
+  @override
+  String get gateClosed => 'Geschlossen';
+
+  @override
+  String get gateOpen => 'Offen';
+
+  @override
+  String get gatePartial => 'Teilweise offen';
+
+  @override
+  String get gateUnknown => 'Zustand unbekannt (kein Sensor)';
+
+  @override
+  String get actionStep => 'Schritt';
+
+  @override
+  String get actionStepHint =>
+      'Jeder Druck: öffnen → Stopp → schließen → Stopp';
+
+  @override
+  String get commandSent => 'Befehl gesendet';
+
+  @override
+  String get calibrating => 'Kalibrierung…';
+
+  @override
+  String get detectedYes => 'Erkannt';
+
+  @override
+  String get detectedNo => 'Nicht erkannt';
+
+  @override
+  String get colorLabel => 'Farbe';
+
+  @override
+  String get chooseColor => 'Farbe wählen';
+
+  @override
+  String get energyTotal => 'Bezogene Energie';
+
+  @override
+  String get energyReturned => 'Eingespeiste Energie';
+
+  @override
+  String get energyReactive => 'Blindenergie';
+
+  @override
+  String get costLabel => 'Kosten';
+
+  @override
+  String get pricePerUnit => 'Preis pro Einheit';
+
+  @override
+  String get readingsTitle => 'Messwerte';
+
+  @override
+  String get phasesTitle => 'Phasen';
+
+  @override
+  String phaseLabel(int n) {
+    return 'Phase $n';
+  }
+
+  @override
+  String get voltageLabel => 'Spannung';
+
+  @override
+  String get currentLabel => 'Strom';
+
+  @override
+  String get reactivePower => 'Blindleistung';
+
+  @override
+  String get apparentPower => 'Scheinleistung';
+
+  @override
+  String get powerFactor => 'Leistungsfaktor (cos φ)';
+
+  @override
+  String get phaseAngle => 'Phasenwinkel';
+
+  @override
+  String get frequencyLabel => 'Frequenz';
+
+  @override
+  String get meterReading => 'Zählerstand';
+
+  @override
+  String get impulses => 'Impulse';
+
+  @override
+  String get impulsesPerUnit => 'Impulse pro Einheit';
+
+  @override
+  String get rawState => 'Gerätezustand';
+
+  @override
+  String rawStateCount(int count) {
+    return 'Details: $count Werte';
+  }
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get deviceOnline => 'Online';
+
+  @override
+  String get historyTitle => 'Verlauf';
+
+  @override
+  String get range24h => '24 Std.';
+
+  @override
+  String get range7d => '7 Tage';
+
+  @override
+  String get range30d => '30 Tage';
+
+  @override
+  String get noHistory =>
+      'Noch kein Verlauf. Messwerte werden alle 5 Minuten gespeichert – das Diagramm erscheint bald.';
+
+  @override
+  String get dailyUsage => 'Täglicher Verbrauch';
+
+  @override
+  String get usedInRange => 'Verbrauch im Zeitraum';
+
+  @override
+  String get averageLabel => 'Durchschnitt';
+
+  @override
+  String get minLabel => 'Minimum';
+
+  @override
+  String get maxLabel => 'Maximum';
 }

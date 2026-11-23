@@ -1229,6 +1229,270 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nie udało się wykonać poleceń: {count}'**
   String assistantActionsFailed(int count);
+
+  /// No description provided for @gateClosed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zamknięta'**
+  String get gateClosed;
+
+  /// No description provided for @gateOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwarta'**
+  String get gateOpen;
+
+  /// No description provided for @gatePartial.
+  ///
+  /// In pl, this message translates to:
+  /// **'Częściowo otwarta'**
+  String get gatePartial;
+
+  /// No description provided for @gateUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stan nieznany (brak czujnika)'**
+  String get gateUnknown;
+
+  /// No description provided for @actionStep.
+  ///
+  /// In pl, this message translates to:
+  /// **'Krok'**
+  String get actionStep;
+
+  /// No description provided for @actionStepHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Każde naciśnięcie: otwórz → stop → zamknij → stop'**
+  String get actionStepHint;
+
+  /// No description provided for @commandSent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysłano polecenie'**
+  String get commandSent;
+
+  /// No description provided for @calibrating.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kalibracja…'**
+  String get calibrating;
+
+  /// No description provided for @detectedYes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wykryto'**
+  String get detectedYes;
+
+  /// No description provided for @detectedNo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak'**
+  String get detectedNo;
+
+  /// No description provided for @colorLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kolor'**
+  String get colorLabel;
+
+  /// No description provided for @chooseColor.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz kolor'**
+  String get chooseColor;
+
+  /// No description provided for @energyTotal.
+  ///
+  /// In pl, this message translates to:
+  /// **'Energia pobrana'**
+  String get energyTotal;
+
+  /// No description provided for @energyReturned.
+  ///
+  /// In pl, this message translates to:
+  /// **'Energia oddana'**
+  String get energyReturned;
+
+  /// No description provided for @energyReactive.
+  ///
+  /// In pl, this message translates to:
+  /// **'Energia bierna'**
+  String get energyReactive;
+
+  /// No description provided for @costLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Koszt'**
+  String get costLabel;
+
+  /// No description provided for @pricePerUnit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Cena za jednostkę'**
+  String get pricePerUnit;
+
+  /// No description provided for @readingsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odczyty'**
+  String get readingsTitle;
+
+  /// No description provided for @phasesTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Fazy'**
+  String get phasesTitle;
+
+  /// No description provided for @phaseLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Faza {n}'**
+  String phaseLabel(int n);
+
+  /// No description provided for @voltageLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Napięcie'**
+  String get voltageLabel;
+
+  /// No description provided for @currentLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Prąd'**
+  String get currentLabel;
+
+  /// No description provided for @reactivePower.
+  ///
+  /// In pl, this message translates to:
+  /// **'Moc bierna'**
+  String get reactivePower;
+
+  /// No description provided for @apparentPower.
+  ///
+  /// In pl, this message translates to:
+  /// **'Moc pozorna'**
+  String get apparentPower;
+
+  /// No description provided for @powerFactor.
+  ///
+  /// In pl, this message translates to:
+  /// **'Współczynnik mocy (cos φ)'**
+  String get powerFactor;
+
+  /// No description provided for @phaseAngle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kąt fazowy'**
+  String get phaseAngle;
+
+  /// No description provided for @frequencyLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Częstotliwość'**
+  String get frequencyLabel;
+
+  /// No description provided for @meterReading.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stan licznika'**
+  String get meterReading;
+
+  /// No description provided for @impulses.
+  ///
+  /// In pl, this message translates to:
+  /// **'Impulsy'**
+  String get impulses;
+
+  /// No description provided for @impulsesPerUnit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Impulsów na jednostkę'**
+  String get impulsesPerUnit;
+
+  /// No description provided for @rawState.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stan urządzenia'**
+  String get rawState;
+
+  /// No description provided for @rawStateCount.
+  ///
+  /// In pl, this message translates to:
+  /// **'Szczegóły: {count} wartości'**
+  String rawStateCount(int count);
+
+  /// No description provided for @details.
+  ///
+  /// In pl, this message translates to:
+  /// **'Szczegóły'**
+  String get details;
+
+  /// No description provided for @deviceOnline.
+  ///
+  /// In pl, this message translates to:
+  /// **'Online'**
+  String get deviceOnline;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Historia'**
+  String get historyTitle;
+
+  /// No description provided for @range24h.
+  ///
+  /// In pl, this message translates to:
+  /// **'24 h'**
+  String get range24h;
+
+  /// No description provided for @range7d.
+  ///
+  /// In pl, this message translates to:
+  /// **'7 dni'**
+  String get range7d;
+
+  /// No description provided for @range30d.
+  ///
+  /// In pl, this message translates to:
+  /// **'30 dni'**
+  String get range30d;
+
+  /// No description provided for @noHistory.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak danych historii. Odczyty zapisują się co 5 minut – wykres pojawi się wkrótce.'**
+  String get noHistory;
+
+  /// No description provided for @dailyUsage.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zużycie dzienne'**
+  String get dailyUsage;
+
+  /// No description provided for @usedInRange.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zużycie w okresie'**
+  String get usedInRange;
+
+  /// No description provided for @averageLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Średnio'**
+  String get averageLabel;
+
+  /// No description provided for @minLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Minimum'**
+  String get minLabel;
+
+  /// No description provided for @maxLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Maksimum'**
+  String get maxLabel;
 }
 
 class _AppLocalizationsDelegate

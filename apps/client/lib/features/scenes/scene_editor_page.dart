@@ -12,7 +12,12 @@ import '../shell/page_scaffold.dart';
 
 /// Polecenia, które można zaplanować w scenie dla danego typu urządzenia.
 List<DeviceCommand> sceneOptionsFor(Device d) => switch (d.type) {
-      DeviceType.light || DeviceType.socket || DeviceType.switchRelay => const [
+      DeviceType.light ||
+      DeviceType.socket ||
+      DeviceType.switchRelay ||
+      DeviceType.rgbLight ||
+      DeviceType.thermostat =>
+        const [
           DeviceCommand.turnOn(),
           DeviceCommand.turnOff(),
         ],
@@ -27,14 +32,25 @@ List<DeviceCommand> sceneOptionsFor(Device d) => switch (d.type) {
           DeviceCommand.setPosition(50),
           DeviceCommand.setPosition(0),
         ],
-      DeviceType.gate => const [DeviceCommand.openClose()],
+      // Brama/garaż z czujnikiem: „Otwórz/Zamknij” są bezpieczne (Supla
+      // sprawdza czujnik). Bez czujnika zostaje tylko impuls „Krok”.
+      DeviceType.gate || DeviceType.garageDoor => d.hasSensor
+          ? const [DeviceCommand.close(), DeviceCommand.open(), DeviceCommand.openClose()]
+          : const [DeviceCommand.openClose()],
+      DeviceType.lock => const [DeviceCommand.open()],
+      DeviceType.valve => d.kind == 'percentage' ? const [] : const [DeviceCommand.close(), DeviceCommand.open()],
       _ => const [],
     };
 
 /// Polecenie odtwarzające obecny stan urządzenia (do „Wypełnij obecnym stanem”).
 DeviceCommand? commandFromState(Device d) => switch (d.type) {
-      DeviceType.light || DeviceType.socket || DeviceType.switchRelay =>
+      DeviceType.light || DeviceType.socket || DeviceType.switchRelay || DeviceType.thermostat =>
         d.isOn ? const DeviceCommand.turnOn() : const DeviceCommand.turnOff(),
+      DeviceType.rgbLight => d.isOn && d.color != null
+          ? DeviceCommand.setColor(d.color!, d.colorBrightness ?? 100)
+          : const DeviceCommand.turnOff(),
+      DeviceType.gate || DeviceType.garageDoor when d.hasSensor && d.closed != null =>
+        d.closed! ? const DeviceCommand.close() : const DeviceCommand.open(),
       DeviceType.dimmer => d.isOn
           ? DeviceCommand.setBrightness(d.brightness ?? 100)
           : const DeviceCommand.turnOff(),

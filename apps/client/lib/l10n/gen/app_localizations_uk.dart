@@ -665,4 +665,142 @@ class AppLocalizationsUk extends AppLocalizations {
   String assistantActionsFailed(int count) {
     return 'Не вдалося виконати команд: $count';
   }
+
+  @override
+  String get gateClosed => 'Зачинено';
+
+  @override
+  String get gateOpen => 'Відчинено';
+
+  @override
+  String get gatePartial => 'Частково відчинено';
+
+  @override
+  String get gateUnknown => 'Стан невідомий (немає датчика)';
+
+  @override
+  String get actionStep => 'Крок';
+
+  @override
+  String get actionStepHint =>
+      'Кожне натискання: відкрити → стоп → закрити → стоп';
+
+  @override
+  String get commandSent => 'Команду надіслано';
+
+  @override
+  String get calibrating => 'Калібрування…';
+
+  @override
+  String get detectedYes => 'Виявлено';
+
+  @override
+  String get detectedNo => 'Не виявлено';
+
+  @override
+  String get colorLabel => 'Колір';
+
+  @override
+  String get chooseColor => 'Виберіть колір';
+
+  @override
+  String get energyTotal => 'Спожита енергія';
+
+  @override
+  String get energyReturned => 'Віддана енергія';
+
+  @override
+  String get energyReactive => 'Реактивна енергія';
+
+  @override
+  String get costLabel => 'Вартість';
+
+  @override
+  String get pricePerUnit => 'Ціна за одиницю';
+
+  @override
+  String get readingsTitle => 'Показники';
+
+  @override
+  String get phasesTitle => 'Фази';
+
+  @override
+  String phaseLabel(int n) {
+    return 'Фаза $n';
+  }
+
+  @override
+  String get voltageLabel => 'Напруга';
+
+  @override
+  String get currentLabel => 'Струм';
+
+  @override
+  String get reactivePower => 'Реактивна потужність';
+
+  @override
+  String get apparentPower => 'Повна потужність';
+
+  @override
+  String get powerFactor => 'Коефіцієнт потужності (cos φ)';
+
+  @override
+  String get phaseAngle => 'Фазовий кут';
+
+  @override
+  String get frequencyLabel => 'Частота';
+
+  @override
+  String get meterReading => 'Показник лічильника';
+
+  @override
+  String get impulses => 'Імпульси';
+
+  @override
+  String get impulsesPerUnit => 'Імпульсів на одиницю';
+
+  @override
+  String get rawState => 'Стан пристрою';
+
+  @override
+  String rawStateCount(int count) {
+    return 'Деталі: $count значень';
+  }
+
+  @override
+  String get details => 'Деталі';
+
+  @override
+  String get deviceOnline => 'Онлайн';
+
+  @override
+  String get historyTitle => 'Історія';
+
+  @override
+  String get range24h => '24 год';
+
+  @override
+  String get range7d => '7 днів';
+
+  @override
+  String get range30d => '30 днів';
+
+  @override
+  String get noHistory =>
+      'Історії ще немає. Показники зберігаються кожні 5 хвилин – графік скоро з’явиться.';
+
+  @override
+  String get dailyUsage => 'Щоденне споживання';
+
+  @override
+  String get usedInRange => 'Спожито за період';
+
+  @override
+  String get averageLabel => 'Середнє';
+
+  @override
+  String get minLabel => 'Мінімум';
+
+  @override
+  String get maxLabel => 'Максимум';
 }
