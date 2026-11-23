@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth/auth_repository.dart';
@@ -55,8 +57,13 @@ class DeviceControl {
     }
   }
 
-  Future<void> send(Device device, DeviceCommand command) =>
-      _optimistic(device.applyOptimistic(command), () => _repo.send(device, command));
+  Future<void> send(Device device, DeviceCommand command) {
+    final next = device.applyOptimistic(command);
+    // Bez przewidywanej zmiany (np. impuls bramy) nie zakładamy nakładki –
+    // inaczej zasłoniłaby prawdziwy stan z czujnika na kilka sekund.
+    if (mapEquals(next.state, device.state)) return _repo.send(device, command);
+    return _optimistic(next, () => _repo.send(device, command));
+  }
 
   Future<void> setFavorite(Device device, bool favorite) {
     final next = device.copyWith(isFavorite: favorite);

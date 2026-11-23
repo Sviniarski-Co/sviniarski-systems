@@ -421,13 +421,17 @@ class _LineChart extends StatelessWidget {
               showTitles: true,
               interval: interval,
               reservedSize: 28,
-              getTitlesWidget: (v, meta) => Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  fmt.format(DateTime.fromMillisecondsSinceEpoch((t0 + v * 3_600_000).round())),
-                  style: small,
-                ),
-              ),
+              getTitlesWidget: (v, meta) {
+                // Ostatnia etykieta osi nachodzi na poprzednią – pomijamy ją.
+                if (v == meta.max && v % interval > interval * 0.01) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    fmt.format(DateTime.fromMillisecondsSinceEpoch((t0 + v * 3_600_000).round())),
+                    style: small,
+                  ),
+                );
+              },
             ),
           ),
         ),
