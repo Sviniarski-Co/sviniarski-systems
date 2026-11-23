@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/auth/auth_repository.dart';
 import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../domain/device.dart';
@@ -71,7 +72,11 @@ final assistantProvider =
 
 class AssistantController extends Notifier<AssistantState> {
   @override
-  AssistantState build() => const AssistantState();
+  AssistantState build() {
+    // Rozmowa należy do użytkownika: przy zmianie konta zaczynamy od zera.
+    ref.watch(authRepositoryProvider.select((a) => a.currentUser?.id));
+    return const AssistantState();
+  }
 
   void toggle() => state = state.copyWith(open: !state.open);
   void close() => state = state.copyWith(open: false);

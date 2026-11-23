@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
 import 'core/settings/app_settings.dart';
+import 'data/preferences_sync.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/gen/app_localizations.dart';
 
@@ -14,6 +15,8 @@ class SviniarskiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final router = ref.watch(routerProvider);
+    // Ustawienia należą do konta – wczytywane i zapisywane w profilu.
+    ref.watch(preferencesSyncProvider);
 
     return MaterialApp.router(
       title: 'Sviniarski Systems',
