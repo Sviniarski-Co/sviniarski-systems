@@ -368,5 +368,63 @@
         "type": "int"
       }
     }
-  }
+  },
+  "gateClosed": "Zamknięta",
+  "gateOpen": "Otwarta",
+  "gatePartial": "Częściowo otwarta",
+  "gateUnknown": "Stan nieznany (brak czujnika)",
+  "actionStep": "Krok",
+  "actionStepHint": "Każde naciśnięcie: otwórz → stop → zamknij → stop",
+  "commandSent": "Wysłano polecenie",
+  "calibrating": "Kalibracja…",
+  "detectedYes": "Wykryto",
+  "detectedNo": "Brak",
+  "colorLabel": "Kolor",
+  "chooseColor": "Wybierz kolor",
+  "energyTotal": "Energia pobrana",
+  "energyReturned": "Energia oddana",
+  "energyReactive": "Energia bierna",
+  "costLabel": "Koszt",
+  "pricePerUnit": "Cena za jednostkę",
+  "readingsTitle": "Odczyty",
+  "phasesTitle": "Fazy",
+  "phaseLabel": "Faza {n}",
+  "@phaseLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voltageLabel": "Napięcie",
+  "currentLabel": "Prąd",
+  "reactivePower": "Moc bierna",
+  "apparentPower": "Moc pozorna",
+  "powerFactor": "Współczynnik mocy (cos φ)",
+  "phaseAngle": "Kąt fazowy",
+  "frequencyLabel": "Częstotliwość",
+  "meterReading": "Stan licznika",
+  "impulses": "Impulsy",
+  "impulsesPerUnit": "Impulsów na jednostkę",
+  "rawState": "Stan urządzenia",
+  "rawStateCount": "Szczegóły: {count} wartości",
+  "@rawStateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "details": "Szczegóły",
+  "deviceOnline": "Online",
+  "historyTitle": "Historia",
+  "range24h": "24 h",
+  "range7d": "7 dni",
+  "range30d": "30 dni",
+  "noHistory": "Brak danych historii. Odczyty zapisują się co 5 minut – wykres pojawi się wkrótce.",
+  "dailyUsage": "Zużycie dzienne",
+  "usedInRange": "Zużycie w okresie",
+  "averageLabel": "Średnio",
+  "minLabel": "Minimum",
+  "maxLabel": "Maksimum"
 }

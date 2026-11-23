@@ -1,12 +1,5 @@
 import type { Config } from '../config.ts';
-import type {
-  Capability,
-  Command,
-  Connector,
-  DeviceType,
-  OAuthTokens,
-  UnifiedDevice,
-} from './types.ts';
+import type { Command, Connector, OAuthTokens, UnifiedDevice } from './types.ts';
 
 /**
  * Supla Cloud — REST API (v2.3.0) + OAuth2.
@@ -27,15 +20,8 @@ export const SUPLA_API_VERSION = '2.3.0';
 export const SUPLA_SCOPES =
   'account_r iodevices_r channels_r channels_ea offline_access';
 
-interface SuplaChannel {
-  id: number;
-  caption?: string | null;
-  hidden?: boolean;
-  connected?: boolean;
-  function?: { name?: string; caption?: string } | null;
-  iodevice?: { name?: string; comment?: string | null } | null;
-  state?: Record<string, unknown> | null;
-}
+import { mapSuplaChannel, suplaActionFor, type SuplaChannel } from './supla-mapping.ts';
+export { mapSuplaChannel, suplaActionFor, suplaColorToHex } from './supla-mapping.ts';
 
 /** Wyciąga adres serwera Supli z tokenu osobistego. */
 export function serverFromPersonalToken(token: string): string {
@@ -48,107 +34,6 @@ export function serverFromPersonalToken(token: string): string {
     throw new Error('invalid_token_server');
   }
   return url;
-}
-
-const map: Record<string, { type: DeviceType; caps: Capability[] }> = {
-  LIGHTSWITCH: { type: 'light', caps: ['on_off'] },
-  STAIRCASETIMER: { type: 'light', caps: ['on_off'] },
-  POWERSWITCH: { type: 'socket', caps: ['on_off'] },
-  DIMMER: { type: 'dimmer', caps: ['on_off', 'brightness'] },
-  RGBLIGHTING: { type: 'dimmer', caps: ['on_off', 'brightness'] },
-  DIMMERANDRGBLIGHTING: { type: 'dimmer', caps: ['on_off', 'brightness'] },
-  CONTROLLINGTHEROLLERSHUTTER: { type: 'roller_shutter', caps: ['position'] },
-  CONTROLLINGTHEROOFWINDOW: { type: 'roller_shutter', caps: ['position'] },
-  CONTROLLINGTHEGATE: { type: 'gate', caps: ['open_close'] },
-  CONTROLLINGTHEGARAGEDOOR: { type: 'gate', caps: ['open_close'] },
-  CONTROLLINGTHEGATEWAYLOCK: { type: 'gate', caps: ['open_close'] },
-  CONTROLLINGTHEDOORLOCK: { type: 'gate', caps: ['open_close'] },
-  THERMOMETER: { type: 'thermometer', caps: ['temperature'] },
-  HUMIDITY: { type: 'humidity', caps: ['humidity'] },
-  HUMIDITYANDTEMPERATURE: { type: 'thermometer', caps: ['temperature', 'humidity'] },
-  ELECTRICITYMETER: { type: 'energy_meter', caps: ['power', 'energy'] },
-  IC_ELECTRICITYMETER: { type: 'energy_meter', caps: ['energy'] },
-};
-
-const sensorFunctions = /^(OPENINGSENSOR_|NOLIQUIDSENSOR|MAILSENSOR|WINDSENSOR|PRESSURESENSOR|RAINSENSOR|WEIGHTSENSOR|DEPTHSENSOR|DISTANCESENSOR)/;
-
-/** Tłumaczy kanał Supli na ujednolicone urządzenie (null = pomijamy). */
-export function mapSuplaChannel(ch: SuplaChannel): UnifiedDevice | null {
-  const fn = ch.function?.name ?? 'NONE';
-  if (fn === 'NONE' || ch.hidden) return null;
-
-  const known = map[fn] ?? (sensorFunctions.test(fn) ? { type: 'sensor' as const, caps: [] } : null);
-  if (!known) return null;
-
-  const s = ch.state ?? {};
-  const state: Record<string, unknown> = {};
-  if (typeof s.on === 'boolean') state.on = s.on;
-  if (typeof s.brightness === 'number') {
-    state.brightness = s.brightness;
-    if (state.on === undefined) state.on = s.brightness > 0;
-  }
-  if (typeof s.color_brightness === 'number' && state.brightness === undefined) {
-    state.brightness = s.color_brightness;
-    if (state.on === undefined) state.on = s.color_brightness > 0;
-  }
-  // Supla: shut = procent zamknięcia. Ujednolicone: position = procent otwarcia.
-  if (typeof s.shut === 'number') state.position = 100 - s.shut;
-  if (typeof s.hi === 'boolean') state.closed = s.hi;
-  if (typeof s.temperature === 'number' && s.temperature > -273) state.temperature = s.temperature;
-  if (typeof s.humidity === 'number' && s.humidity >= 0) state.humidity = s.humidity;
-  if (Array.isArray(s.phases)) {
-    const phases = s.phases as Array<Record<string, number>>;
-    state.power = phases.reduce((a, p) => a + (Number(p.powerActive) || 0), 0);
-    state.energy = phases.reduce((a, p) => a + (Number(p.totalForwardActiveEnergy) || 0), 0);
-  }
-
-  const name =
-    ch.caption?.trim() ||
-    ch.function?.caption?.trim() ||
-    ch.iodevice?.comment?.trim() ||
-    ch.iodevice?.name?.trim() ||
-    `Supla #${ch.id}`;
-
-  return {
-    externalId: String(ch.id),
-    name,
-    type: known.type,
-    capabilities: known.caps,
-    online: Boolean(ch.connected ?? (s as { connected?: boolean }).connected),
-    state,
-  };
-}
-
-/** Tłumaczy ujednoliconą komendę na akcję Supli. */
-export function suplaActionFor(command: Command): Record<string, unknown> {
-  switch (command.kind) {
-    case 'turn_on':
-      return { action: 'TURN_ON' };
-    case 'turn_off':
-      return { action: 'TURN_OFF' };
-    case 'toggle':
-      return { action: 'TOGGLE' };
-    case 'set_brightness':
-      return { action: 'SET_RGBW_PARAMETERS', brightness: clampPct(command.value) };
-    case 'set_position': {
-      const open = clampPct(command.value);
-      if (open >= 100) return { action: 'REVEAL' };
-      if (open <= 0) return { action: 'SHUT' };
-      return { action: 'REVEAL_PARTIALLY', percentage: open };
-    }
-    case 'stop':
-      return { action: 'STOP' };
-    case 'open':
-      return { action: 'OPEN' };
-    case 'close':
-      return { action: 'CLOSE' };
-    case 'open_close':
-      return { action: 'OPEN_CLOSE' };
-  }
-}
-
-function clampPct(v: number) {
-  return Math.max(0, Math.min(100, Math.round(v)));
 }
 
 export class SuplaApiError extends Error {

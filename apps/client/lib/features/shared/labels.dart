@@ -22,7 +22,13 @@ String commandLabel(AppLocalizations l, DeviceCommand c) => switch (c.kind) {
           : c.value == 0
               ? l.cmdClose
               : l.positionOpen(c.value ?? 0),
-      'open_close' => l.actionOpenClose,
+      'open_close' => l.actionStep,
+      'open' => l.actionOpen,
+      'close' => l.actionClose,
+      'step_by_step' => l.actionStep,
+      'up_or_stop' => l.actionOpen,
+      'down_or_stop' => l.actionClose,
+      'set_color' => '${l.colorLabel} ${c.color ?? ''}',
       'stop' => l.actionStop,
       _ => c.kind,
     };

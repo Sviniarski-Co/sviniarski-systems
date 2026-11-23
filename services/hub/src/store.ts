@@ -236,6 +236,26 @@ export class Store {
     return Store.check(res) as SceneRow | null;
   }
 
+  /** Urządzenia, których odczyty zapisujemy do historii. */
+  async sampleTargets(types: string[]) {
+    const res = await this.db
+      .from('devices')
+      .select('id, home_id, provider, type, online, state')
+      .in('type', types);
+    return (Store.check(res) ?? []) as Array<{
+      id: string; home_id: string; provider: Provider; type: string; online: boolean; state: Record<string, unknown>;
+    }>;
+  }
+
+  async insertSamples(rows: Array<{ device_id: string; home_id: string; values: Record<string, number>; ts?: string }>) {
+    // Paczki po 500, żeby nie przekroczyć limitu rozmiaru żądania.
+    for (let i = 0; i < rows.length; i += 500) {
+      Store.check(
+        await this.db.from('device_samples').upsert(rows.slice(i, i + 500), { onConflict: 'device_id,ts', ignoreDuplicates: true }),
+      );
+    }
+  }
+
   /** Dane bieżącego domu dla asystenta AI (bez danych osobowych). */
   async homeSnapshot(homeId: string) {
     const [devices, rooms, scenes] = await Promise.all([

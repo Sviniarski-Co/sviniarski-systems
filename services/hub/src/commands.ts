@@ -14,6 +14,14 @@ export const commandSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('open') }),
   z.object({ kind: z.literal('close') }),
   z.object({ kind: z.literal('open_close') }),
+  z.object({ kind: z.literal('step_by_step') }),
+  z.object({ kind: z.literal('up_or_stop') }),
+  z.object({ kind: z.literal('down_or_stop') }),
+  z.object({
+    kind: z.literal('set_color'),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    value: z.number().min(0).max(100).optional(),
+  }),
 ]);
 
 /** Role, które mogą sterować urządzeniami (gość tylko ogląda). */

@@ -666,4 +666,142 @@ class AppLocalizationsPl extends AppLocalizations {
   String assistantActionsFailed(int count) {
     return 'Nie udało się wykonać poleceń: $count';
   }
+
+  @override
+  String get gateClosed => 'Zamknięta';
+
+  @override
+  String get gateOpen => 'Otwarta';
+
+  @override
+  String get gatePartial => 'Częściowo otwarta';
+
+  @override
+  String get gateUnknown => 'Stan nieznany (brak czujnika)';
+
+  @override
+  String get actionStep => 'Krok';
+
+  @override
+  String get actionStepHint =>
+      'Każde naciśnięcie: otwórz → stop → zamknij → stop';
+
+  @override
+  String get commandSent => 'Wysłano polecenie';
+
+  @override
+  String get calibrating => 'Kalibracja…';
+
+  @override
+  String get detectedYes => 'Wykryto';
+
+  @override
+  String get detectedNo => 'Brak';
+
+  @override
+  String get colorLabel => 'Kolor';
+
+  @override
+  String get chooseColor => 'Wybierz kolor';
+
+  @override
+  String get energyTotal => 'Energia pobrana';
+
+  @override
+  String get energyReturned => 'Energia oddana';
+
+  @override
+  String get energyReactive => 'Energia bierna';
+
+  @override
+  String get costLabel => 'Koszt';
+
+  @override
+  String get pricePerUnit => 'Cena za jednostkę';
+
+  @override
+  String get readingsTitle => 'Odczyty';
+
+  @override
+  String get phasesTitle => 'Fazy';
+
+  @override
+  String phaseLabel(int n) {
+    return 'Faza $n';
+  }
+
+  @override
+  String get voltageLabel => 'Napięcie';
+
+  @override
+  String get currentLabel => 'Prąd';
+
+  @override
+  String get reactivePower => 'Moc bierna';
+
+  @override
+  String get apparentPower => 'Moc pozorna';
+
+  @override
+  String get powerFactor => 'Współczynnik mocy (cos φ)';
+
+  @override
+  String get phaseAngle => 'Kąt fazowy';
+
+  @override
+  String get frequencyLabel => 'Częstotliwość';
+
+  @override
+  String get meterReading => 'Stan licznika';
+
+  @override
+  String get impulses => 'Impulsy';
+
+  @override
+  String get impulsesPerUnit => 'Impulsów na jednostkę';
+
+  @override
+  String get rawState => 'Stan urządzenia';
+
+  @override
+  String rawStateCount(int count) {
+    return 'Szczegóły: $count wartości';
+  }
+
+  @override
+  String get details => 'Szczegóły';
+
+  @override
+  String get deviceOnline => 'Online';
+
+  @override
+  String get historyTitle => 'Historia';
+
+  @override
+  String get range24h => '24 h';
+
+  @override
+  String get range7d => '7 dni';
+
+  @override
+  String get range30d => '30 dni';
+
+  @override
+  String get noHistory =>
+      'Brak danych historii. Odczyty zapisują się co 5 minut – wykres pojawi się wkrótce.';
+
+  @override
+  String get dailyUsage => 'Zużycie dzienne';
+
+  @override
+  String get usedInRange => 'Zużycie w okresie';
+
+  @override
+  String get averageLabel => 'Średnio';
+
+  @override
+  String get minLabel => 'Minimum';
+
+  @override
+  String get maxLabel => 'Maksimum';
 }

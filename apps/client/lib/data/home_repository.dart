@@ -15,6 +15,24 @@ class InviteException implements Exception {
   const InviteException();
 }
 
+/// Punkt historii: wartość klucza (np. 'power') w przedziale czasu.
+class HistoryPoint {
+  const HistoryPoint({
+    required this.time,
+    required this.key,
+    required this.avg,
+    required this.min,
+    required this.max,
+    required this.last,
+  });
+  final DateTime time;
+  final String key;
+  final double avg;
+  final double min;
+  final double max;
+  final double last;
+}
+
 /// Akcja do wykonania w aplikacji (urządzenia i sceny wykonuje Hub).
 sealed class AssistantClientAction {
   const AssistantClientAction();
@@ -84,6 +102,14 @@ abstract class HomeRepository {
   Stream<List<Device>> watchDevices();
   Future<void> send(Device device, DeviceCommand command);
   Future<void> updateDevice(Device device);
+
+  /// Historia odczytów zagregowana w przedziały [bucketMinutes].
+  Future<List<HistoryPoint>> fetchHistory(
+    String deviceId, {
+    required DateTime from,
+    required DateTime to,
+    required int bucketMinutes,
+  });
 
   // Pokoje
   Stream<List<Room>> watchRooms();
@@ -234,6 +260,32 @@ class SupabaseHomeRepository extends HomeRepository {
         'room_id': d.roomId,
         'is_favorite': d.isFavorite,
       }).eq('id', d.id);
+
+  @override
+  Future<List<HistoryPoint>> fetchHistory(
+    String deviceId, {
+    required DateTime from,
+    required DateTime to,
+    required int bucketMinutes,
+  }) async {
+    final rows = await _db.rpc('device_history', params: {
+      'p_device': deviceId,
+      'p_from': from.toUtc().toIso8601String(),
+      'p_to': to.toUtc().toIso8601String(),
+      'p_bucket_minutes': bucketMinutes,
+    }) as List;
+    return [
+      for (final r in rows.cast<Map>())
+        HistoryPoint(
+          time: DateTime.parse(r['bucket'] as String).toLocal(),
+          key: r['key'] as String,
+          avg: (r['avg'] as num).toDouble(),
+          min: (r['min'] as num).toDouble(),
+          max: (r['max'] as num).toDouble(),
+          last: (r['last'] as num).toDouble(),
+        ),
+    ];
+  }
 
   // ───────── Pokoje ─────────
 

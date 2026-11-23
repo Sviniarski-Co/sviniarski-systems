@@ -9,6 +9,8 @@ const schema = z.object({
   HUB_PUBLIC_URL: z.string().url().default('http://localhost:8787'),
   /** Co ile sekund odpytywać dostawców bez powiadomień (Supla). */
   SYNC_INTERVAL_SECONDS: z.coerce.number().min(5).default(15),
+  /** Co ile minut zapisywać odczyty liczników i czujników do historii. */
+  SAMPLE_INTERVAL_MINUTES: z.coerce.number().min(1).default(5),
 
   SUPABASE_URL: z.string().url().optional(),
   /** Klucz secret/service role — TYLKO w Hubie, nigdy w aplikacji klienckiej. */
