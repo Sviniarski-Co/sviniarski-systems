@@ -216,6 +216,7 @@ class _SceneEditorPageState extends ConsumerState<SceneEditorPage> {
         else
           Card(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final d in devices) ...[
                   _ActionRow(
