@@ -1937,6 +1937,198 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Kod z e-maila jest nieprawidłowy albo wygasł'**
   String get wrongEmailCode;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In pl, this message translates to:
+  /// **'Historia'**
+  String get navHistory;
+
+  /// No description provided for @historySubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kto, co i kiedy – ostatnie 7 dni.'**
+  String get historySubtitle;
+
+  /// No description provided for @historyFilterActions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Akcje'**
+  String get historyFilterActions;
+
+  /// No description provided for @historyFilterStates.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stany'**
+  String get historyFilterStates;
+
+  /// No description provided for @historyFilterChanges.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmiany'**
+  String get historyFilterChanges;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak wpisów z ostatnich 7 dni.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dziś'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wczoraj'**
+  String get historyYesterday;
+
+  /// No description provided for @historySystem.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie'**
+  String get historySystem;
+
+  /// No description provided for @historySomeone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ktoś'**
+  String get historySomeone;
+
+  /// No description provided for @historyAssistant.
+  ///
+  /// In pl, this message translates to:
+  /// **'przez asystenta'**
+  String get historyAssistant;
+
+  /// No description provided for @historyOnline.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączenie wróciło'**
+  String get historyOnline;
+
+  /// No description provided for @historyOffline.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utracono połączenie'**
+  String get historyOffline;
+
+  /// No description provided for @historyNoRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'bez pokoju'**
+  String get historyNoRoom;
+
+  /// No description provided for @historySceneRun.
+  ///
+  /// In pl, this message translates to:
+  /// **'Uruchomiono scenę „{name}”'**
+  String historySceneRun(String name);
+
+  /// No description provided for @historyRoomCreated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodano pokój „{name}”'**
+  String historyRoomCreated(String name);
+
+  /// No description provided for @historyRoomRenamed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono nazwę pokoju „{from}” na „{to}”'**
+  String historyRoomRenamed(String from, String to);
+
+  /// No description provided for @historyRoomDeleted.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunięto pokój „{name}”'**
+  String historyRoomDeleted(String name);
+
+  /// No description provided for @historySceneCreated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodano scenę „{name}”'**
+  String historySceneCreated(String name);
+
+  /// No description provided for @historySceneUpdated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono scenę „{name}”'**
+  String historySceneUpdated(String name);
+
+  /// No description provided for @historySceneDeleted.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunięto scenę „{name}”'**
+  String historySceneDeleted(String name);
+
+  /// No description provided for @historyDeviceRenamed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono nazwę „{from}” na „{to}”'**
+  String historyDeviceRenamed(String from, String to);
+
+  /// No description provided for @historyDeviceMoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'{device} → {room}'**
+  String historyDeviceMoved(String device, String room);
+
+  /// No description provided for @historyMemberJoined.
+  ///
+  /// In pl, this message translates to:
+  /// **'{name} dołącza do domu'**
+  String historyMemberJoined(String name);
+
+  /// No description provided for @historyMemberRemoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'{name} nie jest już domownikiem'**
+  String historyMemberRemoved(String name);
+
+  /// No description provided for @historyMemberRole.
+  ///
+  /// In pl, this message translates to:
+  /// **'{name}: nowa rola – {role}'**
+  String historyMemberRole(String name, String role);
+
+  /// No description provided for @historyInviteCreated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utworzono zaproszenie ({role})'**
+  String historyInviteCreated(String role);
+
+  /// No description provided for @historyHomeRenamed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono nazwę domu na „{to}”'**
+  String historyHomeRenamed(String to);
+
+  /// No description provided for @historyIntegrationConnected.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączono {provider}'**
+  String historyIntegrationConnected(String provider);
+
+  /// No description provided for @historyIntegrationDisconnected.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odłączono {provider}'**
+  String historyIntegrationDisconnected(String provider);
+
+  /// No description provided for @historyShowMore.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pokaż starsze'**
+  String get historyShowMore;
+
+  /// No description provided for @historyOpenDevice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pokaż'**
+  String get historyOpenDevice;
 }
 
 class _AppLocalizationsDelegate

@@ -1046,4 +1046,132 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get wrongEmailCode => 'Kod z e-maila jest nieprawidłowy albo wygasł';
+
+  @override
+  String get navHistory => 'Historia';
+
+  @override
+  String get historySubtitle => 'Kto, co i kiedy – ostatnie 7 dni.';
+
+  @override
+  String get historyFilterActions => 'Akcje';
+
+  @override
+  String get historyFilterStates => 'Stany';
+
+  @override
+  String get historyFilterChanges => 'Zmiany';
+
+  @override
+  String get historyEmpty => 'Brak wpisów z ostatnich 7 dni.';
+
+  @override
+  String get historyToday => 'Dziś';
+
+  @override
+  String get historyYesterday => 'Wczoraj';
+
+  @override
+  String get historySystem => 'Urządzenie';
+
+  @override
+  String get historySomeone => 'Ktoś';
+
+  @override
+  String get historyAssistant => 'przez asystenta';
+
+  @override
+  String get historyOnline => 'Połączenie wróciło';
+
+  @override
+  String get historyOffline => 'Utracono połączenie';
+
+  @override
+  String get historyNoRoom => 'bez pokoju';
+
+  @override
+  String historySceneRun(String name) {
+    return 'Uruchomiono scenę „$name”';
+  }
+
+  @override
+  String historyRoomCreated(String name) {
+    return 'Dodano pokój „$name”';
+  }
+
+  @override
+  String historyRoomRenamed(String from, String to) {
+    return 'Zmieniono nazwę pokoju „$from” na „$to”';
+  }
+
+  @override
+  String historyRoomDeleted(String name) {
+    return 'Usunięto pokój „$name”';
+  }
+
+  @override
+  String historySceneCreated(String name) {
+    return 'Dodano scenę „$name”';
+  }
+
+  @override
+  String historySceneUpdated(String name) {
+    return 'Zmieniono scenę „$name”';
+  }
+
+  @override
+  String historySceneDeleted(String name) {
+    return 'Usunięto scenę „$name”';
+  }
+
+  @override
+  String historyDeviceRenamed(String from, String to) {
+    return 'Zmieniono nazwę „$from” na „$to”';
+  }
+
+  @override
+  String historyDeviceMoved(String device, String room) {
+    return '$device → $room';
+  }
+
+  @override
+  String historyMemberJoined(String name) {
+    return '$name dołącza do domu';
+  }
+
+  @override
+  String historyMemberRemoved(String name) {
+    return '$name nie jest już domownikiem';
+  }
+
+  @override
+  String historyMemberRole(String name, String role) {
+    return '$name: nowa rola – $role';
+  }
+
+  @override
+  String historyInviteCreated(String role) {
+    return 'Utworzono zaproszenie ($role)';
+  }
+
+  @override
+  String historyHomeRenamed(String to) {
+    return 'Zmieniono nazwę domu na „$to”';
+  }
+
+  @override
+  String historyIntegrationConnected(String provider) {
+    return 'Połączono $provider';
+  }
+
+  @override
+  String historyIntegrationDisconnected(String provider) {
+    return 'Odłączono $provider';
+  }
+
+  @override
+  String get historyShowMore => 'Pokaż starsze';
+
+  @override
+  String get historyOpenDevice => 'Pokaż';
 }

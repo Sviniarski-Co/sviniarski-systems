@@ -11,6 +11,7 @@ import '../features/rooms/room_page.dart';
 import '../features/rooms/rooms_page.dart';
 import '../features/scenes/scene_editor_page.dart';
 import '../features/scenes/scenes_page.dart';
+import '../features/history/history_page.dart';
 import '../features/integrations/integrations_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/app_shell.dart';
@@ -23,6 +24,7 @@ enum AppDestination {
   rooms('/rooms', Icons.meeting_room_outlined, Icons.meeting_room),
   devices('/devices', Icons.devices_other_outlined, Icons.devices_other),
   automations('/automations', Icons.auto_awesome_outlined, Icons.auto_awesome),
+  history('/history', Icons.history_outlined, Icons.history),
   integrations('/integrations', Icons.hub_outlined, Icons.hub),
   settings('/settings', Icons.tune_outlined, Icons.tune);
 
@@ -36,6 +38,7 @@ enum AppDestination {
         rooms => l.navRooms,
         devices => l.navDevices,
         automations => l.navAutomations,
+        history => l.navHistory,
         integrations => l.navIntegrations,
         settings => l.navSettings,
       };
@@ -105,6 +108,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/automations/scene/:id',
             pageBuilder: (_, s) => page(SceneEditorPage(sceneId: s.pathParameters['id'])),
+          ),
+          GoRoute(
+            path: '/history',
+            pageBuilder: (_, _) => page(const HistoryPage()),
           ),
           GoRoute(
             path: '/integrations',
