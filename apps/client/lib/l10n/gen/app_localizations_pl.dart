@@ -52,7 +52,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get a11yTextReset => 'Domyślny rozmiar tekstu';
 
   @override
-  String get a11yUnderline => 'Podkreślaj linki i przyciski';
+  String get a11yUnderline => 'Podkreślaj cały tekst';
 
   @override
   String get a11yHighContrast => 'Wysoki kontrast (żółty na czarnym)';

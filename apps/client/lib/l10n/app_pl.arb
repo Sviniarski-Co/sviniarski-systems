@@ -14,7 +14,7 @@
   "a11yTextSmaller": "Zmniejsz tekst",
   "a11yTextLarger": "Powiększ tekst",
   "a11yTextReset": "Domyślny rozmiar tekstu",
-  "a11yUnderline": "Podkreślaj linki i przyciski",
+  "a11yUnderline": "Podkreślaj cały tekst",
   "a11yHighContrast": "Wysoki kontrast (żółty na czarnym)",
   "a11yReduceMotion": "Ogranicz animacje",
   "themeLabel": "Motyw",

@@ -8,6 +8,7 @@ import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import 'device_tile.dart';
+import '../integrations/provider_logo.dart';
 
 class DevicesPage extends ConsumerStatefulWidget {
   const DevicesPage({super.key});
@@ -53,6 +54,7 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                       ),
                       for (final p in providers)
                         ChoiceChip(
+                          avatar: ProviderLogo(provider: p, size: 20),
                           label: Text(p.displayName),
                           selected: _filter == p,
                           onSelected: (_) => setState(() => _filter = p),

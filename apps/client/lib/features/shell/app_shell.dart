@@ -150,8 +150,6 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final wide = width >= Breakpoints.wide;
     final compact = width < Breakpoints.compact;
 
     return Container(
@@ -164,42 +162,10 @@ class _TopBar extends ConsumerWidget {
             child: BrandMark(size: compact ? 34 : 42),
           ),
           const Spacer(),
-          if (wide)
-            const AccessibilityToolbar()
-          else ...[
-            IconButton(
-              tooltip: l.a11yTitle,
-              icon: const Icon(Icons.accessibility_new),
-              onPressed: () => _openA11ySheet(context),
-            ),
-            const LanguageMenuButton(),
-          ],
+          const AccessibilityMenuButton(),
           const SizedBox(width: 8),
           const _UserMenu(),
         ],
-      ),
-    );
-  }
-
-  void _openA11ySheet(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.a11yTitle,
-                  style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 16),
-              const AccessibilityPanel(),
-            ],
-          ),
-        ),
       ),
     );
   }

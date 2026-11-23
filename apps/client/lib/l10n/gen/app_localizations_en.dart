@@ -52,7 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11yTextReset => 'Default text size';
 
   @override
-  String get a11yUnderline => 'Underline links and buttons';
+  String get a11yUnderline => 'Underline all text';
 
   @override
   String get a11yHighContrast => 'High contrast (yellow on black)';

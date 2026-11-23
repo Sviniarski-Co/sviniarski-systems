@@ -7,6 +7,8 @@ import '../../core/theme/brand.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/accessibility_controls.dart';
 import '../shell/brand_mark.dart';
+import '../../domain/integration.dart';
+import '../integrations/provider_logo.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -87,9 +89,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             Positioned(
               top: 12,
               right: 12,
-              child: width >= 560
-                  ? const AccessibilityToolbar()
-                  : const LanguageMenuButton(),
+              child: const AccessibilityMenuButton(),
             ),
           ],
         ),
@@ -307,17 +307,35 @@ class _HeroPanel extends StatelessWidget {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  for (final name in ['Supla', 'eWeLink', 'AI'])
+                  for (final (name, provider) in const [
+                    ('Supla', IntegrationProvider.supla),
+                    ('eWeLink', IntegrationProvider.ewelink),
+                    ('AI', null),
+                  ])
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: EdgeInsets.fromLTRB(provider == null ? 14 : 6, 6, 14, 6),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                             color: tokens.onHero.withValues(alpha: 0.35)),
                       ),
-                      child: Text(name,
-                          style: TextStyle(
-                              color: tokens.onHero, fontWeight: FontWeight.w600)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (provider != null) ...[
+                            ProviderLogo(provider: provider, size: 24),
+                            const SizedBox(width: 8),
+                          ] else
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: Icon(Icons.auto_awesome,
+                                  size: 18, color: tokens.onHero),
+                            ),
+                          Text(name,
+                              style: TextStyle(
+                                  color: tokens.onHero, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
                     ),
                 ],
               ),

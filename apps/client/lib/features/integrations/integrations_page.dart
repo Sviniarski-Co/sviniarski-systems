@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import '../shared/labels.dart';
 import 'connect_dialog.dart';
+import 'provider_logo.dart';
 
 class IntegrationsPage extends StatelessWidget {
   const IntegrationsPage({super.key});
@@ -102,15 +103,12 @@ class IntegrationCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
+                DecoratedBox(
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: hc ? 0 : 0.14),
                     borderRadius: BorderRadius.circular(14),
                     border: hc ? Border.all(color: color, width: 2) : null,
                   ),
-                  child: Icon(provider.icon, color: color, size: 28),
+                  child: ProviderLogo(provider: provider, size: 52),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

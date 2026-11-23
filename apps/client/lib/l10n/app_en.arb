@@ -14,7 +14,7 @@
   "a11yTextSmaller": "Smaller text",
   "a11yTextLarger": "Larger text",
   "a11yTextReset": "Default text size",
-  "a11yUnderline": "Underline links and buttons",
+  "a11yUnderline": "Underline all text",
   "a11yHighContrast": "High contrast (yellow on black)",
   "a11yReduceMotion": "Reduce motion",
   "themeLabel": "Theme",

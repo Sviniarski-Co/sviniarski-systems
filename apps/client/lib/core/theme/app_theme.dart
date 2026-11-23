@@ -213,12 +213,15 @@ abstract final class AppTheme {
         .apply(
           bodyColor: scheme.onSurface,
           displayColor: scheme.onSurface,
+          // „Podkreślenie” obejmuje KAŻDY tekst w aplikacji (nagłówki,
+          // opisy, wartości, etykiety) — nie tylko linki i przyciski.
+          decoration: s.underlineLinks ? TextDecoration.underline : null,
         );
 
     final radius = BorderRadius.circular(18);
     final borderSide = BorderSide(color: tokens.cardBorder, width: hc ? 2 : 1);
-    // Podkreślanie obejmuje wszystkie elementy klikalne: linki, przyciski,
-    // etykiety nawigacji i chipy — tak, aby było je widać na każdym ekranie.
+    // Elementy klikalne (linki, przyciski, nawigacja, chipy) są podkreślone
+    // także w trybie wysokiego kontrastu, nawet gdy podkreślanie tekstu jest wyłączone.
     final underline = s.underlineLinks || hc;
     final deco = underline ? TextDecoration.underline : TextDecoration.none;
     final decoThickness = hc ? 2.5 : 1.6;
