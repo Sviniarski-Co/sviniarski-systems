@@ -16,6 +16,7 @@ import { createVault } from './crypto.ts';
 import { signState, verifyState } from './oauth-state.ts';
 import { HttpError, Store } from './store.ts';
 import { SyncService } from './sync.ts';
+import { Sampler, demoBackfill } from './sampler.ts';
 
 const app = Fastify({ logger: { level: 'info' } });
 await app.register(cors, {
@@ -40,6 +41,7 @@ const db = ready
   : null;
 const store = db ? new Store(db) : null;
 const vault = config.ENCRYPTION_KEY ? createVault(config.ENCRYPTION_KEY) : null;
+const sampler = store ? new Sampler(store, app.log, config.SAMPLE_INTERVAL_MINUTES * 60_000) : null;
 const sync =
   store && vault
     ? new SyncService(store, vault, connectors, app.log, config.SYNC_INTERVAL_SECONDS * 1000)
@@ -160,6 +162,12 @@ app.post<{ Body: { homeId?: string } }>('/v1/integrations/demo/connect', async (
   });
   await store.syncDevices({ id: integrationId, home_id: homeId, provider: 'demo', status: 'connected' }, demoDevices);
   await store.setStatus(integrationId, 'connected');
+  // Tydzień przykładowej historii, żeby wykresy było widać od razu.
+  const targets = await store.sampleTargets(['energy_meter', 'thermometer']);
+  const backfill = targets
+    .filter((d) => d.home_id === homeId && d.provider === 'demo')
+    .flatMap((d) => demoBackfill(d.type, d.state).map((r) => ({ device_id: d.id, home_id: homeId, ts: r.ts, values: r.values })));
+  await store.insertSamples(backfill);
   await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'demo' }, actor: userId });
   return { integrationId, devices: demoDevices.length };
 });
@@ -353,6 +361,7 @@ app.post('/v1/assistant', async (req) => {
 // ───────────────────────── Start ─────────────────────────
 
 if (sync) sync.start();
+if (sampler) sampler.start();
 else app.log.warn('Hub w trybie diagnostycznym: brak SUPABASE_URL / SUPABASE_SECRET_KEY / ENCRYPTION_KEY');
 
 await app.listen({ port: config.PORT, host: config.HOST });
