@@ -54,6 +54,19 @@ function extractJson(text: string): unknown {
 export function parseResponse(text: string): ParsedResponse {
   const json = extractJson(text) as { reply?: unknown; actions?: unknown } | null;
   if (!json || typeof json !== 'object') {
+    // Ucięty lub zepsuty JSON: wyciągamy samo pole "reply", a surowego
+    // JSON-a nigdy nie pokazujemy użytkownikowi.
+    const partial = text.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (partial) {
+      let reply = partial[1].replace(/\\$/, '');
+      try {
+        reply = JSON.parse(`"${reply}"`);
+      } catch {
+        reply = reply.replace(/\\n/g, ' ').replace(/\\"/g, '"');
+      }
+      return { reply: reply.trim().slice(0, 1500), actions: [] };
+    }
+    if (text.includes('{')) return { reply: '', actions: [] };
     return { reply: text.trim().slice(0, 1500), actions: [] };
   }
   const reply = typeof json.reply === 'string' ? json.reply.trim().slice(0, 1500) : '';
