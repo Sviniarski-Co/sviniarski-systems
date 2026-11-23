@@ -64,22 +64,40 @@ class DeviceTile extends ConsumerWidget {
             color: active ? scheme.onPrimary : scheme.onSurfaceVariant,
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 12),
+        // Nazwa i pochodzenie obok ikony — kafelek jest niższy i czytelniejszy.
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(d.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.2)),
+              const SizedBox(height: 4),
+              if (!d.online)
+                _Badge(label: l.deviceOffline, color: scheme.error)
+              else
+                Row(
+                  children: [
+                    ProviderLogo(provider: d.provider, size: 14),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(d.provider.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
         if (d.isFavorite)
           Padding(
-            padding: const EdgeInsets.only(right: 4, top: 2),
+            padding: const EdgeInsets.only(left: 4, top: 2),
             child: Icon(Icons.star_rounded, size: 20, color: scheme.primary,
                 semanticLabel: l.favoriteRemove),
-          ),
-        if (!d.online)
-          _Badge(label: l.deviceOffline, color: scheme.error)
-        else
-          Tooltip(
-            message: d.provider.displayName,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: ProviderLogo(provider: d.provider, size: 22),
-            ),
           ),
         if (canManage) _DeviceMenu(device: d),
       ],
@@ -89,12 +107,7 @@ class DeviceTile extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         header,
-        const SizedBox(height: 14),
-        Text(d.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
+        const SizedBox(height: 12),
         IgnorePointer(
           ignoring: !canControl,
           child: DeviceControls(device: d, send: send),
@@ -240,23 +253,65 @@ class _Badge extends StatelessWidget {
   }
 }
 
-/// Responsywna siatka kafelków.
+/// Responsywna siatka kafelków bez pustych miejsc: kafelki układają się
+/// w kolumnach jeden pod drugim (jak na tablicy), a nie w rzędach, gdzie
+/// pod niskim kafelkiem zostawała dziura do wysokości najwyższego.
 class DeviceGrid extends StatelessWidget {
   const DeviceGrid({super.key, required this.devices});
   final List<Device> devices;
 
+  static const gap = 12.0;
+
+  /// Przybliżona wysokość kafelka — wystarczy do wyrównania kolumn.
+  static double estimatedHeight(Device d) => switch (d.type) {
+        DeviceType.gate || DeviceType.garageDoor || DeviceType.rollerShutter => 215,
+        DeviceType.dimmer || DeviceType.rgbLight => 150,
+        DeviceType.energyMeter => 140,
+        DeviceType.thermostat => 165,
+        DeviceType.thermometer || DeviceType.humidity => 120,
+        DeviceType.sensor => 95,
+        _ => 110,
+      };
+
+  /// Rozkład na kolumny: kolejny kafelek trafia do najkrótszej kolumny,
+  /// więc kolumny kończą się na podobnej wysokości.
+  static List<List<Device>> layout(List<Device> devices, int columns) {
+    final cols = List.generate(columns, (_) => <Device>[]);
+    final heights = List.filled(columns, 0.0);
+    for (final d in devices) {
+      var best = 0;
+      for (var i = 1; i < columns; i++) {
+        if (heights[i] < heights[best] - 1) best = i;
+      }
+      cols[best].add(d);
+      heights[best] += estimatedHeight(d) + gap;
+    }
+    return cols;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      const gap = 14.0;
-      final columns = (c.maxWidth / 260).floor().clamp(1, 4);
-      final w = (c.maxWidth - gap * (columns - 1)) / columns;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
+      final columns = (c.maxWidth / 250).floor().clamp(1, 4);
+      final cols = layout(devices, columns);
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final d in devices)
-            SizedBox(width: w, child: DeviceTile(key: ValueKey(d.id), device: d)),
+          for (var i = 0; i < columns; i++) ...[
+            if (i > 0) const SizedBox(width: gap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final d in cols[i])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: gap),
+                      child: DeviceTile(key: ValueKey(d.id), device: d),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       );
     });
