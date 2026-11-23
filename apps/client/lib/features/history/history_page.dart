@@ -68,7 +68,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             child: Center(child: CircularProgressIndicator()),
           ),
           error: (e, _) => Text(l.genericError),
-          data: (all) {
+          data: (activity) {
+            final all = collapseBursts(activity.events);
             final list = _filter == null ? all : all.where((e) => e.category == _filter).toList();
             if (list.isEmpty) {
               return Padding(

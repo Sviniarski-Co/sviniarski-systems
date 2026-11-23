@@ -11,10 +11,13 @@ import '../../l10n/gen/app_localizations.dart';
 import '../shared/labels.dart';
 
 /// Historia bieżącego domu (ostatnie 7 dni), na żywo.
-final activityProvider = StreamProvider<List<ActivityEvent>>((ref) {
-  final home = ref.watch(currentHomeProvider);
-  if (home == null) return Stream.value(const []);
-  return ref.watch(homeRepositoryProvider).watchActivity(home.id);
+final activityProvider = StreamProvider<HomeActivity>((ref) {
+  final homeId = ref.watch(currentHomeProvider.select((h) => h?.id));
+  if (homeId == null) return Stream.value(const HomeActivity(null, []));
+  return ref
+      .watch(homeRepositoryProvider)
+      .watchActivity(homeId)
+      .map((events) => HomeActivity(homeId, events));
 });
 
 /// Nazwa urządzenia: zapamiętana we wpisie (stan z chwili zdarzenia),

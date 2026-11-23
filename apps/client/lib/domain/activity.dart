@@ -48,6 +48,19 @@ class ActivityEvent {
 
   String? str(String key) => payload[key]?.toString();
 
+  /// Ta sama akcja tej samej osoby na tym samym urządzeniu (np. kilka
+  /// ruchów suwakiem) — w historii i powiadomieniach liczy się jako jedna.
+  bool sameBurstAs(ActivityEvent other) =>
+      kind == 'command' &&
+      other.kind == 'command' &&
+      actorId != null &&
+      actorId == other.actorId &&
+      deviceId == other.deviceId &&
+      payload['kind'] == other.payload['kind'] &&
+      createdAt.difference(other.createdAt).abs() <= burstWindow;
+
+  static const burstWindow = Duration(seconds: 60);
+
   factory ActivityEvent.fromJson(Map<String, dynamic> j) => ActivityEvent(
         id: (j['id'] as num).toInt(),
         homeId: j['home_id'] as String,
@@ -57,4 +70,29 @@ class ActivityEvent {
         actorId: j['actor'] as String?,
         createdAt: DateTime.parse(j['created_at'] as String).toLocal(),
       );
+}
+
+/// Historia jednego domu. Id domu pozwala odróżnić „przyszły nowe wpisy”
+/// od „przełączono się na inny dom”.
+@immutable
+class HomeActivity {
+  const HomeActivity(this.homeId, this.events);
+  final String? homeId;
+
+  /// Najnowsze pierwsze.
+  final List<ActivityEvent> events;
+}
+
+/// Seria tych samych akcji (np. 10 ruchów suwakiem w kilka sekund) zostaje
+/// zwinięta do ostatniej — z ostateczną wartością. Lista: najnowsze pierwsze.
+List<ActivityEvent> collapseBursts(List<ActivityEvent> newestFirst) {
+  final out = <ActivityEvent>[];
+  for (final e in newestFirst) {
+    if (out.isNotEmpty && out.last.sameBurstAs(e) &&
+        out.last.createdAt.difference(e.createdAt) <= ActivityEvent.burstWindow) {
+      continue; // starszy element serii — zostaje najnowszy
+    }
+    out.add(e);
+  }
+  return out;
 }
