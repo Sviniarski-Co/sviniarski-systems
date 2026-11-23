@@ -81,7 +81,7 @@ docker compose --profile tunnel up -d
 | 1 | Logowanie, pasek dostępności, motywy, 4 języki, dymek asystenta (lokalny) | ✅ (logowanie demo; Supabase po podpięciu kluczy) |
 | 2 | Supla: OAuth, urządzenia, sterowanie, stan na żywo | ✅ kod gotowy, do przetestowania na koncie Supli |
 | 3 | eWeLink: OAuth, WebSocket, sterowanie | ⏳ |
-| 4 | Pokoje, ulubione, sceny, domownicy i role | ⏳ |
+| 4 | Pokoje, ulubione, sceny, domownicy i role, dom demonstracyjny | ✅ |
 | 5 | Agent AI (Claude) z narzędziami nawigacji i sterowania, głos | ⏳ |
 | 6 | Automatyzacje między markami, harmonogramy, push | ⏳ |
 | 7 | Sklepy, instalatory Windows/macOS, hosting web | ⏳ |
