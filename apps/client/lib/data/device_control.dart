@@ -11,7 +11,7 @@ import 'home_repository.dart';
 
 /// Urządzenia ze wszystkich domów użytkownika, prosto z repozytorium.
 final devicesProvider = StreamProvider<List<Device>>((ref) {
-  ref.watch(authRepositoryProvider.select((a) => a.currentUser?.id));
+  ref.watch(authUserIdProvider);
   return ref.watch(homeRepositoryProvider).watchDevices();
 });
 

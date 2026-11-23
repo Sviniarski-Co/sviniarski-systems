@@ -74,7 +74,7 @@ class AssistantController extends Notifier<AssistantState> {
   @override
   AssistantState build() {
     // Rozmowa należy do użytkownika: przy zmianie konta zaczynamy od zera.
-    ref.watch(authRepositoryProvider.select((a) => a.currentUser?.id));
+    ref.watch(authUserIdProvider);
     return const AssistantState();
   }
 
