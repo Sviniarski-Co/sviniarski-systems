@@ -48,6 +48,15 @@ Testy: `flutter test`, analiza: `flutter analyze`.
 2. Wykonaj `supabase/migrations/20261123000000_init.sql` (SQL Editor albo `supabase db push`).
 3. URL i klucz *publishable* wpisz do `apps/client/env.json`, a klucz *secret* do `services/hub/.env`.
 
+## Łączenie Supli
+
+Najszybciej przez **token osobisty**: Supla Cloud → Moje konto → Integracje → Tokeny dostępu.
+Zaznacz kanały (odczyt i wykonywanie akcji), urządzenia (odczyt) i konto (odczyt), potem wklej token w aplikacji (Integracje → Supla → Połącz).
+Logowanie OAuth („Zaloguj przez Supla”) zadziała po zarejestrowaniu aplikacji w Supla Cloud i wpisaniu `SUPLA_CLIENT_ID` i `SUPLA_CLIENT_SECRET` do `.env` Huba.
+Redirect URI to `{HUB_PUBLIC_URL}/v1/integrations/supla/callback`.
+
+Supla nie wysyła zmian sama, więc Hub odpytuje ją co `SYNC_INTERVAL_SECONDS` (domyślnie 15 s), a po każdym poleceniu dodatkowo po ~1,5 s.
+
 ## Hub
 
 ```powershell
@@ -70,7 +79,7 @@ docker compose --profile tunnel up -d
 |---|---|---|
 | 0 | Monorepo, system kolorów, schemat bazy, szkielet Huba | ✅ |
 | 1 | Logowanie, pasek dostępności, motywy, 4 języki, dymek asystenta (lokalny) | ✅ (logowanie demo; Supabase po podpięciu kluczy) |
-| 2 | Supla: OAuth, urządzenia, sterowanie, stan na żywo | ⏳ |
+| 2 | Supla: OAuth, urządzenia, sterowanie, stan na żywo | ✅ kod gotowy, do przetestowania na koncie Supli |
 | 3 | eWeLink: OAuth, WebSocket, sterowanie | ⏳ |
 | 4 | Pokoje, ulubione, sceny, domownicy i role | ⏳ |
 | 5 | Agent AI (Claude) z narzędziami nawigacji i sterowania, głos | ⏳ |
