@@ -471,7 +471,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantGreeting.
   ///
   /// In pl, this message translates to:
-  /// **'Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu albo połączyć aplikację. Spróbuj: „połącz Supla”, „powiększ tekst”, „wysoki kontrast”.'**
+  /// **'Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu, połączyć aplikację albo sterować domem. Spróbuj: „połącz Supla”, „włącz światło w salonie”, „otwórz bramę”, „wysoki kontrast”.'**
   String get assistantGreeting;
 
   /// No description provided for @assistantHint.
@@ -533,6 +533,240 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wersja {version}'**
   String settingsVersion(String version);
+
+  /// No description provided for @devicesEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak urządzeń'**
+  String get devicesEmptyTitle;
+
+  /// No description provided for @devicesEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz integrację, a urządzenia pojawią się tutaj automatycznie.'**
+  String get devicesEmptyBody;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wszystkie'**
+  String get filterAll;
+
+  /// No description provided for @deviceOffline.
+  ///
+  /// In pl, this message translates to:
+  /// **'Offline'**
+  String get deviceOffline;
+
+  /// No description provided for @deviceOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączone'**
+  String get deviceOn;
+
+  /// No description provided for @deviceOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączone'**
+  String get deviceOff;
+
+  /// No description provided for @brightnessLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jasność'**
+  String get brightnessLabel;
+
+  /// No description provided for @positionOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwarcie {value}%'**
+  String positionOpen(int value);
+
+  /// No description provided for @actionOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz'**
+  String get actionOpen;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zamknij'**
+  String get actionClose;
+
+  /// No description provided for @actionStop.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stop'**
+  String get actionStop;
+
+  /// No description provided for @actionOpenClose.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz / zamknij'**
+  String get actionOpenClose;
+
+  /// No description provided for @stateClosed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zamknięte'**
+  String get stateClosed;
+
+  /// No description provided for @stateOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwarte'**
+  String get stateOpen;
+
+  /// No description provided for @humidityLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wilgotność {value}%'**
+  String humidityLabel(String value);
+
+  /// No description provided for @powerLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Moc chwilowa'**
+  String get powerLabel;
+
+  /// No description provided for @commandFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wysłać polecenia'**
+  String get commandFailed;
+
+  /// No description provided for @statusConnected.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączone'**
+  String get statusConnected;
+
+  /// No description provided for @statusError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Błąd synchronizacji'**
+  String get statusError;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozłącz'**
+  String get disconnect;
+
+  /// No description provided for @disconnectConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozłączyć {provider}? Urządzenia tej marki znikną z aplikacji (w {provider} nic się nie zmieni).'**
+  String disconnectConfirm(String provider);
+
+  /// No description provided for @devicesCount.
+  ///
+  /// In pl, this message translates to:
+  /// **'{count, plural, =0{brak urządzeń} =1{1 urządzenie} few{{count} urządzenia} many{{count} urządzeń} other{{count} urządzeń}}'**
+  String devicesCount(num count);
+
+  /// No description provided for @connectTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz {provider}'**
+  String connectTitle(String provider);
+
+  /// No description provided for @connectOAuth.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj przez {provider}'**
+  String connectOAuth(String provider);
+
+  /// No description provided for @connectOAuthHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Najwygodniej: zaloguj się na swoje konto i zatwierdź dostęp.'**
+  String get connectOAuthHint;
+
+  /// No description provided for @oauthUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie przez {provider} będzie dostępne po zarejestrowaniu aplikacji. Na razie użyj tokenu poniżej.'**
+  String oauthUnavailable(String provider);
+
+  /// No description provided for @orUseToken.
+  ///
+  /// In pl, this message translates to:
+  /// **'albo wklej token osobisty'**
+  String get orUseToken;
+
+  /// No description provided for @tokenLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Token dostępu'**
+  String get tokenLabel;
+
+  /// No description provided for @suplaTokenHelp.
+  ///
+  /// In pl, this message translates to:
+  /// **'Supla Cloud → Moje konto → Integracje → Tokeny dostępu. Zaznacz: kanały (odczyt i wykonywanie akcji), urządzenia (odczyt), konto (odczyt).'**
+  String get suplaTokenHelp;
+
+  /// No description provided for @tokenInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'To nie wygląda na token Supli'**
+  String get tokenInvalid;
+
+  /// No description provided for @cancel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Anuluj'**
+  String get cancel;
+
+  /// No description provided for @connectedSnack.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączono {provider}'**
+  String connectedSnack(String provider);
+
+  /// No description provided for @connectFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się połączyć: {reason}'**
+  String connectFailed(String reason);
+
+  /// No description provided for @errTokenRejected.
+  ///
+  /// In pl, this message translates to:
+  /// **'Supla odrzuciła token – sprawdź uprawnienia'**
+  String get errTokenRejected;
+
+  /// No description provided for @errHubUnreachable.
+  ///
+  /// In pl, this message translates to:
+  /// **'brak połączenia z Hubem'**
+  String get errHubUnreachable;
+
+  /// No description provided for @yourDevices.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twoje urządzenia'**
+  String get yourDevices;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zobacz wszystkie'**
+  String get seeAll;
+
+  /// No description provided for @accountLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto: {label}'**
+  String accountLabel(String label);
+
+  /// No description provided for @assistantDeviceDone.
+  ///
+  /// In pl, this message translates to:
+  /// **'{device}: gotowe'**
+  String assistantDeviceDone(String device);
 }
 
 class _AppLocalizationsDelegate

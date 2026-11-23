@@ -2,7 +2,6 @@
   "@@locale": "pl",
   "appTitle": "Sviniarski Systems",
   "motto": "innovations for all generations",
-
   "navDashboard": "Pulpit",
   "navRooms": "Pokoje",
   "navDevices": "Urządzenia",
@@ -10,7 +9,6 @@
   "navIntegrations": "Integracje",
   "navSettings": "Ustawienia",
   "navMenu": "Menu",
-
   "a11yTitle": "Dostępność",
   "a11yTextSize": "Rozmiar tekstu",
   "a11yTextSmaller": "Zmniejsz tekst",
@@ -26,7 +24,6 @@
   "themeBlack": "Czarny (OLED)",
   "accentLabel": "Kolor akcentu",
   "languageLabel": "Język",
-
   "loginTitle": "Witaj w domu",
   "loginSubtitle": "Jedno konto. Wszystkie Twoje urządzenia. Na każdym ekranie.",
   "email": "E-mail",
@@ -41,9 +38,14 @@
   "emailInvalid": "Podaj poprawny adres e-mail",
   "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków",
   "checkEmailConfirm": "Sprawdź skrzynkę – wysłaliśmy link potwierdzający.",
-
   "dashboardGreeting": "Dzień dobry, {name}",
-  "@dashboardGreeting": { "placeholders": { "name": { "type": "String" } } },
+  "@dashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardSubtitle": "Oto Twój dom w jednym miejscu.",
   "statDevices": "Urządzenia",
   "statRooms": "Pokoje",
@@ -53,7 +55,6 @@
   "dashboardEmptyBody": "Połącz swoje konta Supla i eWeLink. Urządzenia obu systemów pojawią się tutaj razem – w pokojach, scenach i automatyzacjach.",
   "dashboardIdeaTitle": "Czego nie zrobi żadna inna aplikacja",
   "dashboardIdeaBody": "Czujnik z Supli może włączyć przekaźnik Sonoff. Jedna scena „Wychodzę” wyłączy wszystko – niezależnie od marki.",
-
   "integrationsTitle": "Integracje",
   "integrationsSubtitle": "Połącz konto raz – będzie dostępne na wszystkich Twoich urządzeniach.",
   "integrationSuplaDesc": "Polski system automatyki: przekaźniki, rolety, bramy, termometry, liczniki.",
@@ -62,25 +63,150 @@
   "statusComingSoon": "Wkrótce",
   "connect": "Połącz",
   "connectComingSoon": "Łączenie z tą usługą pojawi się w kolejnej wersji.",
-
   "comingSoonTitle": "Ta sekcja jest w budowie",
   "comingSoonBody": "Pojawi się, gdy połączysz pierwsze integracje.",
-
   "assistantTitle": "Asystent",
   "assistantOpen": "Otwórz asystenta",
   "assistantClose": "Zamknij asystenta",
-  "assistantGreeting": "Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu albo połączyć aplikację. Spróbuj: „połącz Supla”, „powiększ tekst”, „wysoki kontrast”.",
+  "assistantGreeting": "Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu, połączyć aplikację albo sterować domem. Spróbuj: „połącz Supla”, „włącz światło w salonie”, „otwórz bramę”, „wysoki kontrast”.",
   "assistantHint": "Napisz, czego szukasz…",
   "assistantSend": "Wyślij",
   "assistantNotUnderstood": "Jeszcze tego nie rozumiem. Pełny asystent AI pojawi się wkrótce – na razie potrafię nawigować i zmieniać ustawienia dostępności.",
   "assistantNavigating": "Przenoszę Cię do: {target}",
-  "@assistantNavigating": { "placeholders": { "target": { "type": "String" } } },
+  "@assistantNavigating": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "assistantDone": "Gotowe!",
   "assistantPreview": "Wersja podglądowa",
-
   "settingsAccount": "Konto",
   "settingsAppearance": "Wygląd i dostępność",
   "settingsAbout": "O aplikacji",
   "settingsVersion": "Wersja {version}",
-  "@settingsVersion": { "placeholders": { "version": { "type": "String" } } }
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesEmptyTitle": "Brak urządzeń",
+  "devicesEmptyBody": "Połącz integrację, a urządzenia pojawią się tutaj automatycznie.",
+  "filterAll": "Wszystkie",
+  "deviceOffline": "Offline",
+  "deviceOn": "Włączone",
+  "deviceOff": "Wyłączone",
+  "brightnessLabel": "Jasność",
+  "positionOpen": "Otwarcie {value}%",
+  "@positionOpen": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "actionOpen": "Otwórz",
+  "actionClose": "Zamknij",
+  "actionStop": "Stop",
+  "actionOpenClose": "Otwórz / zamknij",
+  "stateClosed": "Zamknięte",
+  "stateOpen": "Otwarte",
+  "humidityLabel": "Wilgotność {value}%",
+  "@humidityLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "powerLabel": "Moc chwilowa",
+  "commandFailed": "Nie udało się wysłać polecenia",
+  "statusConnected": "Połączone",
+  "statusError": "Błąd synchronizacji",
+  "disconnect": "Rozłącz",
+  "disconnectConfirm": "Rozłączyć {provider}? Urządzenia tej marki znikną z aplikacji (w {provider} nic się nie zmieni).",
+  "@disconnectConfirm": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesCount": "{count, plural, =0{brak urządzeń} =1{1 urządzenie} few{{count} urządzenia} many{{count} urządzeń} other{{count} urządzeń}}",
+  "@devicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "connectTitle": "Połącz {provider}",
+  "@connectTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "connectOAuth": "Zaloguj przez {provider}",
+  "@connectOAuth": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "connectOAuthHint": "Najwygodniej: zaloguj się na swoje konto i zatwierdź dostęp.",
+  "oauthUnavailable": "Logowanie przez {provider} będzie dostępne po zarejestrowaniu aplikacji. Na razie użyj tokenu poniżej.",
+  "@oauthUnavailable": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "orUseToken": "albo wklej token osobisty",
+  "tokenLabel": "Token dostępu",
+  "suplaTokenHelp": "Supla Cloud → Moje konto → Integracje → Tokeny dostępu. Zaznacz: kanały (odczyt i wykonywanie akcji), urządzenia (odczyt), konto (odczyt).",
+  "tokenInvalid": "To nie wygląda na token Supli",
+  "cancel": "Anuluj",
+  "connectedSnack": "Połączono {provider}",
+  "@connectedSnack": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "connectFailed": "Nie udało się połączyć: {reason}",
+  "@connectFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "errTokenRejected": "Supla odrzuciła token – sprawdź uprawnienia",
+  "errHubUnreachable": "brak połączenia z Hubem",
+  "yourDevices": "Twoje urządzenia",
+  "seeAll": "Zobacz wszystkie",
+  "accountLabel": "Konto: {label}",
+  "@accountLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantDeviceDone": "{device}: gotowe",
+  "@assistantDeviceDone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  }
 }

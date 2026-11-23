@@ -206,7 +206,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu albo połączyć aplikację. Spróbuj: „połącz Supla”, „powiększ tekst”, „wysoki kontrast”.';
+      'Cześć! Pomogę Ci znaleźć ustawienie, przejść do ekranu, połączyć aplikację albo sterować domem. Spróbuj: „połącz Supla”, „włącz światło w salonie”, „otwórz bramę”, „wysoki kontrast”.';
 
   @override
   String get assistantHint => 'Napisz, czego szukasz…';
@@ -241,5 +241,156 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String settingsVersion(String version) {
     return 'Wersja $version';
+  }
+
+  @override
+  String get devicesEmptyTitle => 'Brak urządzeń';
+
+  @override
+  String get devicesEmptyBody =>
+      'Połącz integrację, a urządzenia pojawią się tutaj automatycznie.';
+
+  @override
+  String get filterAll => 'Wszystkie';
+
+  @override
+  String get deviceOffline => 'Offline';
+
+  @override
+  String get deviceOn => 'Włączone';
+
+  @override
+  String get deviceOff => 'Wyłączone';
+
+  @override
+  String get brightnessLabel => 'Jasność';
+
+  @override
+  String positionOpen(int value) {
+    return 'Otwarcie $value%';
+  }
+
+  @override
+  String get actionOpen => 'Otwórz';
+
+  @override
+  String get actionClose => 'Zamknij';
+
+  @override
+  String get actionStop => 'Stop';
+
+  @override
+  String get actionOpenClose => 'Otwórz / zamknij';
+
+  @override
+  String get stateClosed => 'Zamknięte';
+
+  @override
+  String get stateOpen => 'Otwarte';
+
+  @override
+  String humidityLabel(String value) {
+    return 'Wilgotność $value%';
+  }
+
+  @override
+  String get powerLabel => 'Moc chwilowa';
+
+  @override
+  String get commandFailed => 'Nie udało się wysłać polecenia';
+
+  @override
+  String get statusConnected => 'Połączone';
+
+  @override
+  String get statusError => 'Błąd synchronizacji';
+
+  @override
+  String get disconnect => 'Rozłącz';
+
+  @override
+  String disconnectConfirm(String provider) {
+    return 'Rozłączyć $provider? Urządzenia tej marki znikną z aplikacji (w $provider nic się nie zmieni).';
+  }
+
+  @override
+  String devicesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count urządzeń',
+      many: '$count urządzeń',
+      few: '$count urządzenia',
+      one: '1 urządzenie',
+      zero: 'brak urządzeń',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connectTitle(String provider) {
+    return 'Połącz $provider';
+  }
+
+  @override
+  String connectOAuth(String provider) {
+    return 'Zaloguj przez $provider';
+  }
+
+  @override
+  String get connectOAuthHint =>
+      'Najwygodniej: zaloguj się na swoje konto i zatwierdź dostęp.';
+
+  @override
+  String oauthUnavailable(String provider) {
+    return 'Logowanie przez $provider będzie dostępne po zarejestrowaniu aplikacji. Na razie użyj tokenu poniżej.';
+  }
+
+  @override
+  String get orUseToken => 'albo wklej token osobisty';
+
+  @override
+  String get tokenLabel => 'Token dostępu';
+
+  @override
+  String get suplaTokenHelp =>
+      'Supla Cloud → Moje konto → Integracje → Tokeny dostępu. Zaznacz: kanały (odczyt i wykonywanie akcji), urządzenia (odczyt), konto (odczyt).';
+
+  @override
+  String get tokenInvalid => 'To nie wygląda na token Supli';
+
+  @override
+  String get cancel => 'Anuluj';
+
+  @override
+  String connectedSnack(String provider) {
+    return 'Połączono $provider';
+  }
+
+  @override
+  String connectFailed(String reason) {
+    return 'Nie udało się połączyć: $reason';
+  }
+
+  @override
+  String get errTokenRejected => 'Supla odrzuciła token – sprawdź uprawnienia';
+
+  @override
+  String get errHubUnreachable => 'brak połączenia z Hubem';
+
+  @override
+  String get yourDevices => 'Twoje urządzenia';
+
+  @override
+  String get seeAll => 'Zobacz wszystkie';
+
+  @override
+  String accountLabel(String label) {
+    return 'Konto: $label';
+  }
+
+  @override
+  String assistantDeviceDone(String device) {
+    return '$device: gotowe';
   }
 }

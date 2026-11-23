@@ -207,7 +207,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Hallo! Ich helfe Ihnen, eine Einstellung zu finden, einen Bildschirm zu öffnen oder eine App zu verbinden. Versuchen Sie: „Supla verbinden“, „Text vergrößern“, „hoher Kontrast“.';
+      'Hallo! Ich helfe beim Finden von Einstellungen, beim Navigieren, Verbinden von Apps und Steuern des Hauses. Versuchen Sie: „Supla verbinden“, „Licht im Wohnzimmer an“, „Tor öffnen“, „hoher Kontrast“.';
 
   @override
   String get assistantHint => 'Schreiben Sie, was Sie suchen…';
@@ -242,5 +242,155 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String settingsVersion(String version) {
     return 'Version $version';
+  }
+
+  @override
+  String get devicesEmptyTitle => 'Noch keine Geräte';
+
+  @override
+  String get devicesEmptyBody =>
+      'Verbinden Sie eine Integration – Ihre Geräte erscheinen dann automatisch hier.';
+
+  @override
+  String get filterAll => 'Alle';
+
+  @override
+  String get deviceOffline => 'Offline';
+
+  @override
+  String get deviceOn => 'An';
+
+  @override
+  String get deviceOff => 'Aus';
+
+  @override
+  String get brightnessLabel => 'Helligkeit';
+
+  @override
+  String positionOpen(int value) {
+    return 'Geöffnet $value%';
+  }
+
+  @override
+  String get actionOpen => 'Öffnen';
+
+  @override
+  String get actionClose => 'Schließen';
+
+  @override
+  String get actionStop => 'Stopp';
+
+  @override
+  String get actionOpenClose => 'Öffnen / schließen';
+
+  @override
+  String get stateClosed => 'Geschlossen';
+
+  @override
+  String get stateOpen => 'Offen';
+
+  @override
+  String humidityLabel(String value) {
+    return 'Luftfeuchte $value%';
+  }
+
+  @override
+  String get powerLabel => 'Aktuelle Leistung';
+
+  @override
+  String get commandFailed => 'Befehl konnte nicht gesendet werden';
+
+  @override
+  String get statusConnected => 'Verbunden';
+
+  @override
+  String get statusError => 'Synchronisierungsfehler';
+
+  @override
+  String get disconnect => 'Trennen';
+
+  @override
+  String disconnectConfirm(String provider) {
+    return '$provider trennen? Die Geräte verschwinden aus der App (in $provider ändert sich nichts).';
+  }
+
+  @override
+  String devicesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Geräte',
+      one: '1 Gerät',
+      zero: 'keine Geräte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connectTitle(String provider) {
+    return '$provider verbinden';
+  }
+
+  @override
+  String connectOAuth(String provider) {
+    return 'Mit $provider anmelden';
+  }
+
+  @override
+  String get connectOAuthHint =>
+      'Am einfachsten: im Konto anmelden und Zugriff bestätigen.';
+
+  @override
+  String oauthUnavailable(String provider) {
+    return 'Die Anmeldung mit $provider ist nach der App-Registrierung verfügbar. Nutzen Sie vorerst ein Token.';
+  }
+
+  @override
+  String get orUseToken => 'oder ein persönliches Token einfügen';
+
+  @override
+  String get tokenLabel => 'Zugriffstoken';
+
+  @override
+  String get suplaTokenHelp =>
+      'Supla Cloud → Mein Konto → Integrationen → Zugriffstokens. Auswählen: Kanäle (lesen, Aktionen ausführen), Geräte (lesen), Konto (lesen).';
+
+  @override
+  String get tokenInvalid => 'Das sieht nicht wie ein Supla-Token aus';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String connectedSnack(String provider) {
+    return '$provider verbunden';
+  }
+
+  @override
+  String connectFailed(String reason) {
+    return 'Verbindung fehlgeschlagen: $reason';
+  }
+
+  @override
+  String get errTokenRejected =>
+      'Supla hat das Token abgelehnt – Berechtigungen prüfen';
+
+  @override
+  String get errHubUnreachable => 'Hub nicht erreichbar';
+
+  @override
+  String get yourDevices => 'Ihre Geräte';
+
+  @override
+  String get seeAll => 'Alle anzeigen';
+
+  @override
+  String accountLabel(String label) {
+    return 'Konto: $label';
+  }
+
+  @override
+  String assistantDeviceDone(String device) {
+    return '$device: erledigt';
   }
 }
