@@ -217,7 +217,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get assistantNotUnderstood =>
-      'Я ще цього не розумію. Повноцінний ШІ-асистент з’явиться незабаром – поки що я вмію переходити між екранами та змінювати налаштування доступності.';
+      'Я ще цього не розумію. Спробуйте простіше, напр. «увімкни світло на кухні» або «запусти сцену На добраніч».';
 
   @override
   String assistantNavigating(String target) {
@@ -226,9 +226,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get assistantDone => 'Готово!';
-
-  @override
-  String get assistantPreview => 'Попередня версія';
 
   @override
   String get settingsAccount => 'Акаунт';
@@ -645,5 +642,27 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String assistantSceneDone(String name) {
     return 'Запускаю сцену «$name»';
+  }
+
+  @override
+  String get assistantSubtitle => 'ШІ · без ваших персональних даних';
+
+  @override
+  String get assistantThinking => 'Думаю…';
+
+  @override
+  String get assistantRateLimited =>
+      'Забагато запитань одночасно – спробуйте за кілька хвилин.';
+
+  @override
+  String get assistantAiUnavailable =>
+      'ШІ-асистент тимчасово недоступний. Прості команди працюють.';
+
+  @override
+  String get assistantNoPermission => 'У вас немає дозволу керувати цим домом.';
+
+  @override
+  String assistantActionsFailed(int count) {
+    return 'Не вдалося виконати команд: $count';
   }
 }

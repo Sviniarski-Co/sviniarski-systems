@@ -217,7 +217,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assistantNotUnderstood =>
-      'Das verstehe ich noch nicht. Der vollständige KI-Assistent kommt bald – vorerst kann ich navigieren und Barrierefreiheit einstellen.';
+      'Das verstehe ich noch nicht. Versuchen Sie es einfacher, z. B. „Licht in der Küche an“ oder „Szene Gute Nacht starten“.';
 
   @override
   String assistantNavigating(String target) {
@@ -226,9 +226,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assistantDone => 'Erledigt!';
-
-  @override
-  String get assistantPreview => 'Vorschau';
 
   @override
   String get settingsAccount => 'Konto';
@@ -644,5 +641,28 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String assistantSceneDone(String name) {
     return 'Starte Szene „$name“';
+  }
+
+  @override
+  String get assistantSubtitle => 'KI · ohne Ihre persönlichen Daten';
+
+  @override
+  String get assistantThinking => 'Ich denke nach…';
+
+  @override
+  String get assistantRateLimited =>
+      'Viele Fragen auf einmal – bitte in ein paar Minuten erneut versuchen.';
+
+  @override
+  String get assistantAiUnavailable =>
+      'Der KI-Assistent ist vorübergehend nicht verfügbar. Einfache Befehle funktionieren weiterhin.';
+
+  @override
+  String get assistantNoPermission =>
+      'Sie dürfen dieses Zuhause nicht steuern.';
+
+  @override
+  String assistantActionsFailed(int count) {
+    return 'Fehlgeschlagene Befehle: $count';
   }
 }

@@ -236,6 +236,22 @@ export class Store {
     return Store.check(res) as SceneRow | null;
   }
 
+  /** Dane bieżącego domu dla asystenta AI (bez danych osobowych). */
+  async homeSnapshot(homeId: string) {
+    const [devices, rooms, scenes] = await Promise.all([
+      this.db.from('devices').select('id, name, type, online, room_id, state').eq('home_id', homeId).order('name'),
+      this.db.from('rooms').select('id, name').eq('home_id', homeId).order('sort_order'),
+      this.db.from('scenes').select('id, name').eq('home_id', homeId).order('sort_order'),
+    ]);
+    return {
+      devices: (Store.check(devices) ?? []) as Array<{
+        id: string; name: string; type: string; online: boolean; room_id: string | null; state: Record<string, unknown>;
+      }>,
+      rooms: (Store.check(rooms) ?? []) as Array<{ id: string; name: string }>,
+      scenes: (Store.check(scenes) ?? []) as Array<{ id: string; name: string }>,
+    };
+  }
+
   async logEvent(event: {
     homeId: string;
     deviceId?: string;

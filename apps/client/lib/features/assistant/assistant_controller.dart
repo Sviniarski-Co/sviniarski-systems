@@ -50,14 +50,18 @@ class UnknownIntent extends AssistantIntent {
 
 @immutable
 class AssistantState {
-  const AssistantState({this.open = false, this.messages = const []});
+  const AssistantState({this.open = false, this.messages = const [], this.thinking = false});
   final bool open;
   final List<ChatMessage> messages;
 
-  AssistantState copyWith({bool? open, List<ChatMessage>? messages}) =>
+  /// Czeka na odpowiedź modelu AI.
+  final bool thinking;
+
+  AssistantState copyWith({bool? open, List<ChatMessage>? messages, bool? thinking}) =>
       AssistantState(
         open: open ?? this.open,
         messages: messages ?? this.messages,
+        thinking: thinking ?? this.thinking,
       );
 }
 
@@ -74,6 +78,8 @@ class AssistantController extends Notifier<AssistantState> {
 
   void addMessage(ChatMessage m) =>
       state = state.copyWith(messages: [...state.messages, m]);
+
+  void setThinking(bool v) => state = state.copyWith(thinking: v);
 }
 
 /// Lokalny parser poleceń (wersja podglądowa). W fazie 5 zostanie zastąpiony

@@ -71,7 +71,7 @@
   "assistantGreeting": "Cześć! Pomogę Ci sterować domem i znaleźć to, czego szukasz. Spróbuj: „uruchom scenę Dobranoc”, „włącz światło w salonie”, „pokaż kuchnię”, „połącz Supla”, „wysoki kontrast”.",
   "assistantHint": "Napisz, czego szukasz…",
   "assistantSend": "Wyślij",
-  "assistantNotUnderstood": "Jeszcze tego nie rozumiem. Pełny asystent AI pojawi się wkrótce – na razie potrafię nawigować i zmieniać ustawienia dostępności.",
+  "assistantNotUnderstood": "Jeszcze tego nie rozumiem. Spróbuj prościej, np. „włącz światło w kuchni” albo „uruchom scenę Dobranoc”.",
   "assistantNavigating": "Przenoszę Cię do: {target}",
   "@assistantNavigating": {
     "placeholders": {
@@ -81,7 +81,6 @@
     }
   },
   "assistantDone": "Gotowe!",
-  "assistantPreview": "Wersja podglądowa",
   "settingsAccount": "Konto",
   "settingsAppearance": "Wygląd i dostępność",
   "settingsAbout": "O aplikacji",
@@ -354,6 +353,19 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "assistantSubtitle": "AI · bez Twoich danych osobowych",
+  "assistantThinking": "Myślę…",
+  "assistantRateLimited": "Dużo pytań naraz – spróbuj za kilka minut.",
+  "assistantAiUnavailable": "Asystent AI jest chwilowo niedostępny. Proste polecenia nadal działają.",
+  "assistantNoPermission": "Nie masz uprawnień do sterowania w tym domu.",
+  "assistantActionsFailed": "Nie udało się wykonać poleceń: {count}",
+  "@assistantActionsFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

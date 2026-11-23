@@ -64,10 +64,9 @@
   "assistantGreeting": "Hallo! Ich helfe beim Steuern Ihres Zuhauses. Versuchen Sie: „Szene Gute Nacht starten“, „Licht im Wohnzimmer an“, „zeig die Küche“, „Supla verbinden“, „hoher Kontrast“.",
   "assistantHint": "Schreiben Sie, was Sie suchen…",
   "assistantSend": "Senden",
-  "assistantNotUnderstood": "Das verstehe ich noch nicht. Der vollständige KI-Assistent kommt bald – vorerst kann ich navigieren und Barrierefreiheit einstellen.",
+  "assistantNotUnderstood": "Das verstehe ich noch nicht. Versuchen Sie es einfacher, z. B. „Licht in der Küche an“ oder „Szene Gute Nacht starten“.",
   "assistantNavigating": "Ich bringe Sie zu: {target}",
   "assistantDone": "Erledigt!",
-  "assistantPreview": "Vorschau",
   "settingsAccount": "Konto",
   "settingsAppearance": "Aussehen & Barrierefreiheit",
   "settingsAbout": "Über die App",
@@ -182,5 +181,11 @@
   "inviteInvalid": "Der Code ist ungültig, verwendet oder abgelaufen.",
   "leaveHome": "Zuhause verlassen",
   "leaveHomeConfirm": "{name} verlassen? Sie verlieren den Zugriff auf die Geräte.",
-  "assistantSceneDone": "Starte Szene „{name}“"
+  "assistantSceneDone": "Starte Szene „{name}“",
+  "assistantSubtitle": "KI · ohne Ihre persönlichen Daten",
+  "assistantThinking": "Ich denke nach…",
+  "assistantRateLimited": "Viele Fragen auf einmal – bitte in ein paar Minuten erneut versuchen.",
+  "assistantAiUnavailable": "Der KI-Assistent ist vorübergehend nicht verfügbar. Einfache Befehle funktionieren weiterhin.",
+  "assistantNoPermission": "Sie dürfen dieses Zuhause nicht steuern.",
+  "assistantActionsFailed": "Fehlgeschlagene Befehle: {count}"
 }

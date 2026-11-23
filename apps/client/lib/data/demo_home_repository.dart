@@ -139,6 +139,17 @@ class DemoHomeRepository extends HomeRepository {
     return SceneRunResult(total: scene.actions.length, failed: failed);
   }
 
+  // ───────── Asystent ─────────
+
+  /// W trybie offline nie ma Huba, więc i asystenta AI.
+  @override
+  Future<AssistantReply> askAssistant({
+    required String homeId,
+    required String locale,
+    required List<({bool fromUser, String text})> messages,
+  }) async =>
+      throw HubException(503, 'ai_not_configured');
+
   // ───────── Integracje ─────────
 
   @override
