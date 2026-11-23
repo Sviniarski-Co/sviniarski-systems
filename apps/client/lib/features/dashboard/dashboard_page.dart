@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_repository.dart';
+import '../../core/router.dart';
+import '../../data/device_control.dart';
+import '../../data/home_repository.dart';
+import '../devices/device_tile.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand.dart';
 import '../../domain/integration.dart';
@@ -19,28 +24,61 @@ class DashboardPage extends ConsumerWidget {
     final user = ref.watch(authRepositoryProvider).currentUser;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final devices = ref.watch(visibleDevicesProvider).value ?? const [];
+    final integrations = ref.watch(integrationsProvider).value ?? const {};
+    final connected = integrations.values.where((i) => i.isConnected).length;
+
+    // Najpierw ulubione, potem reszta – maksymalnie 8 kafelków na pulpicie.
+    final featured = [
+      ...devices.where((d) => d.isFavorite),
+      ...devices.where((d) => !d.isFavorite),
+    ].take(8).toList();
 
     return PageScaffold(
       children: [
         _Hero(name: user?.greetingName ?? ''),
         const SizedBox(height: 20),
         _Stats(items: [
-          (Icons.devices_other, l.statDevices, '0'),
+          (Icons.devices_other, l.statDevices, '${devices.length}'),
           (Icons.meeting_room, l.statRooms, '0'),
-          (Icons.hub, l.statIntegrations, '0/${IntegrationProvider.values.length}'),
+          (Icons.hub, l.statIntegrations, '$connected/${IntegrationProvider.values.length}'),
           (Icons.auto_mode, l.statAutomations, '0'),
         ]),
         const SizedBox(height: 32),
-        Semantics(
-          header: true,
-          child: Text(l.dashboardEmptyTitle, style: text.headlineSmall),
-        ),
-        const SizedBox(height: 6),
-        Text(l.dashboardEmptyBody,
-            style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
-        const SizedBox(height: 20),
-        const IntegrationGrid(),
-        const SizedBox(height: 24),
+        if (devices.isNotEmpty) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l.yourDevices, style: text.headlineSmall),
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.go(AppDestination.devices.path),
+                child: Text(l.seeAll),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          DeviceGrid(devices: featured),
+          const SizedBox(height: 32),
+        ],
+        if (connected < IntegrationProvider.values.length) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              devices.isEmpty ? l.dashboardEmptyTitle : l.integrationsTitle,
+              style: text.headlineSmall,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(devices.isEmpty ? l.dashboardEmptyBody : l.integrationsSubtitle,
+              style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 20),
+          const IntegrationGrid(),
+          const SizedBox(height: 24),
+        ],
         _IdeaCard(title: l.dashboardIdeaTitle, body: l.dashboardIdeaBody),
       ],
     );
