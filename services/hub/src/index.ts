@@ -11,6 +11,7 @@ import { canControl, commandSchema, runCommand } from './commands.ts';
 import { createChat, LlmError } from './assistant/llm.ts';
 import { runAssistant } from './assistant/assistant.ts';
 import { RateLimiter } from './assistant/rate-limit.ts';
+import { initTracing, traceAgent, tracedChat } from './observability/mlflow.ts';
 import type { Connector, Provider } from './connectors/types.ts';
 import { createVault } from './crypto.ts';
 import { signState, verifyState } from './oauth-state.ts';
@@ -300,7 +301,8 @@ app.post<{ Params: { id: string } }>('/v1/scenes/:id/run', async (req) => {
 
 // ───────────────────────── Asystent AI ─────────────────────────
 
-const chat = createChat(config);
+const rawChat = createChat(config);
+const chat = rawChat ? tracedChat(rawChat, config.AI_MODEL) : null;
 const aiLimiter = new RateLimiter(config.AI_RATE_LIMIT, 10 * 60_000);
 
 const assistantSchema = z.object({
@@ -328,7 +330,13 @@ app.post('/v1/assistant', async (req) => {
 
   const snapshot = await store.homeSnapshot(body.homeId);
   try {
-    const result = await runAssistant(
+    const result = await traceAgent(
+      'assistant.reply',
+      // Bez treści rozmowy (chyba że MLFLOW_TRACE_CONTENT=true): tylko rozmiary.
+      config.MLFLOW_TRACE_CONTENT
+        ? { locale: body.locale, messages: body.messages }
+        : { locale: body.locale, messages: body.messages.length, devices: snapshot.devices.length, scenes: snapshot.scenes.length },
+      () => runAssistant(
       {
         chat,
         snapshot,
@@ -354,6 +362,12 @@ app.post('/v1/assistant', async (req) => {
         },
       },
       { locale: body.locale, messages: body.messages },
+    ),
+      (r) => ({
+        proposed: r.proposed, executed: r.executed, failed: r.failed, denied: r.denied, client: r.clientActions.length,
+        ...(config.MLFLOW_TRACE_CONTENT ? { reply: r.reply } : {}),
+      }),
+      { model: config.AI_MODEL },
     );
     // Tylko liczby — treść rozmowy nie trafia do logów.
     app.log.info(
@@ -371,6 +385,16 @@ app.post('/v1/assistant', async (req) => {
 });
 
 // ───────────────────────── Start ─────────────────────────
+
+// MLflow (opcjonalnie): błąd połączenia nie może zatrzymać Huba.
+await initTracing({
+  trackingUri: config.MLFLOW_TRACKING_URI,
+  experiment: config.MLFLOW_EXPERIMENT,
+  traceContent: config.MLFLOW_TRACE_CONTENT,
+}).then(
+  (on) => on && app.log.info({ experiment: config.MLFLOW_EXPERIMENT }, 'MLflow tracing enabled'),
+  (e) => app.log.warn({ err: e }, 'MLflow tracing disabled (server unreachable)'),
+);
 
 if (sync) sync.start();
 if (sampler) sampler.start();

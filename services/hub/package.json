@@ -2,7 +2,7 @@
   "name": "@sviniarski/hub",
   "version": "0.1.0",
   "private": true,
-  "description": "Sviniarski Hub — integracje (Supla, eWeLink), automatyzacje i agent AI.",
+  "description": "Sviniarski Hub \u2014 integracje (Supla, eWeLink), automatyzacje i agent AI.",
   "type": "module",
   "main": "dist/index.js",
   "engines": {
@@ -13,12 +13,14 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "eval": "node --env-file=.env --import tsx src/eval/run-eval.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@supabase/supabase-js": "^2.119.2",
     "fastify": "^5.12.8",
+    "mlflow-tracing": "^0.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
