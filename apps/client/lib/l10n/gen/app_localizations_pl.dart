@@ -1189,4 +1189,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get noticeNow => 'teraz';
+
+  @override
+  String get noticeMemberJoined => 'dołączył(a) do domu';
+
+  @override
+  String noticeYouJoined(String home) {
+    return 'Dołączyłeś(-aś) do domu „$home”';
+  }
 }

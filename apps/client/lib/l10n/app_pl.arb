@@ -677,5 +677,14 @@
   "resendConfirmation": "Wyślij e-mail ponownie",
   "confirmationResent": "Wysłaliśmy nowy link. Sprawdź też folder Spam.",
   "emailRateLimited": "Wysłano już kilka maili – spróbuj ponownie za kilka minut.",
-  "noticeNow": "teraz"
+  "noticeNow": "teraz",
+  "noticeMemberJoined": "dołączył(a) do domu",
+  "noticeYouJoined": "Dołączyłeś(-aś) do domu „{home}”",
+  "@noticeYouJoined": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      }
+    }
+  }
 }

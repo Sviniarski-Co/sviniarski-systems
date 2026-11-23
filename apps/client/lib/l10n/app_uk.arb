@@ -341,5 +341,7 @@
   "resendConfirmation": "Надіслати лист ще раз",
   "confirmationResent": "Ми надіслали нове посилання. Перевірте також папку «Спам».",
   "emailRateLimited": "Уже надіслано кілька листів – спробуйте ще раз за кілька хвилин.",
-  "noticeNow": "щойно"
+  "noticeNow": "щойно",
+  "noticeMemberJoined": "приєднався(-лася) до дому",
+  "noticeYouJoined": "Ви приєдналися до дому «{home}»"
 }

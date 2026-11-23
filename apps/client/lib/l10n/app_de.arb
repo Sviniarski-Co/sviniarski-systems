@@ -341,5 +341,7 @@
   "resendConfirmation": "E-Mail erneut senden",
   "confirmationResent": "Wir haben einen neuen Link gesendet. Sieh auch im Spam-Ordner nach.",
   "emailRateLimited": "Es wurden bereits mehrere E-Mails gesendet – versuche es in ein paar Minuten erneut.",
-  "noticeNow": "jetzt"
+  "noticeNow": "jetzt",
+  "noticeMemberJoined": "ist dem Zuhause beigetreten",
+  "noticeYouJoined": "Du bist „{home}“ beigetreten"
 }

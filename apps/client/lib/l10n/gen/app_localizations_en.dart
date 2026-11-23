@@ -1184,4 +1184,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeNow => 'now';
+
+  @override
+  String get noticeMemberJoined => 'joined the home';
+
+  @override
+  String noticeYouJoined(String home) {
+    return 'You joined “$home”';
+  }
 }
