@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/login_page.dart';
 import '../features/dashboard/dashboard_page.dart';
+import '../features/devices/device_detail_page.dart';
 import '../features/devices/devices_page.dart';
 import '../features/rooms/room_page.dart';
 import '../features/rooms/rooms_page.dart';
@@ -82,6 +83,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/devices',
             pageBuilder: (_, _) => page(const DevicesPage()),
+          ),
+          GoRoute(
+            path: '/devices/:id',
+            pageBuilder: (_, s) => page(DeviceDetailPage(deviceId: s.pathParameters['id']!)),
           ),
           GoRoute(
             path: '/automations',
