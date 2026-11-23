@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_repository.dart';
 import '../../data/home_context.dart';
@@ -8,8 +7,8 @@ import '../../domain/activity.dart';
 import '../../domain/device.dart';
 import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../account/user_avatar.dart';
 import 'activity_text.dart';
+import 'live_notice_host.dart';
 
 /// Powiadomienie jest „na żywo”: tylko akcja sprzed najwyżej 2 minut
 /// (zapas na opóźnienie sieci i różnicę zegarów). Starsze są tylko w Historii.
@@ -44,7 +43,7 @@ List<ActivityEvent> othersNewActions(
 }
 
 /// Wywoływane w budowaniu powłoki aplikacji: gdy inny domownik czegoś użyje,
-/// pokazuje powiadomienie „Anna — Brama wjazdowa: Otwórz”.
+/// pokazuje małą kartę „Anna · teraz — Brama wjazdowa: Otwórz”.
 void listenForOthersActivity(WidgetRef ref, BuildContext context) {
   // Domownicy i urządzenia muszą być wczytane zawsze, a nie dopiero po
   // wejściu w Ustawienia/Historię — inaczej powiadomienie nie zna nicku
@@ -62,41 +61,18 @@ void listenForOthersActivity(WidgetRef ref, BuildContext context) {
     final l = AppLocalizations.of(context);
     final devices = {for (final d in ref.read(homeDevicesProvider).value ?? const <Device>[]) d.id: d};
     final members = {for (final m in ref.read(membersProvider).value ?? const <Member>[]) m.userId: m};
-    final messenger = ScaffoldMessenger.of(context);
+    final notices = ref.read(liveNoticesProvider.notifier);
 
     for (final e in fresh) {
       final member = members[e.actorId];
-      final who = member?.label ?? l.historySomeone;
-      final what = describeActivity(l, e, devices);
-      final deviceId = e.deviceId;
-      messenger.showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 6),
-          content: Row(
-            children: [
-              UserAvatar(label: who, url: member?.avatarUrl, radius: 16),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(who, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(what),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          action: deviceId != null && devices.containsKey(deviceId)
-              ? SnackBarAction(
-                  label: l.historyOpenDevice,
-                  onPressed: () => GoRouter.of(context).go('/devices/$deviceId'),
-                )
-              : null,
-        ),
-      );
+      notices.show(LiveNotice(
+        id: e.id,
+        who: member?.label ?? l.historySomeone,
+        what: describeActivity(l, e, devices),
+        icon: activityIcon(e, devices),
+        avatarUrl: member?.avatarUrl,
+        deviceId: e.deviceId != null && devices.containsKey(e.deviceId) ? e.deviceId : null,
+      ));
     }
   });
 }

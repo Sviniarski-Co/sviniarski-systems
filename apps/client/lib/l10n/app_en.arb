@@ -337,9 +337,9 @@
   "historyIntegrationConnected": "Connected {provider}",
   "historyIntegrationDisconnected": "Disconnected {provider}",
   "historyShowMore": "Show older",
-  "historyOpenDevice": "Show",
   "emailNotConfirmed": "This account is not confirmed yet. Click the link in the e-mail or send it again.",
   "resendConfirmation": "Send the e-mail again",
   "confirmationResent": "We sent a new link. Check your spam folder too.",
-  "emailRateLimited": "Several e-mails were already sent – try again in a few minutes."
+  "emailRateLimited": "Several e-mails were already sent – try again in a few minutes.",
+  "noticeNow": "now"
 }

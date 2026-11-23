@@ -309,13 +309,9 @@ class DeviceControls extends StatelessWidget {
     Future<void> Function(DeviceCommand) send,
     DeviceCommand c,
   ) async {
-    final l = AppLocalizations.of(context);
+    // Bez komunikatu „Wysłano polecenie”: efekt widać na kafelku, a błąd
+    // i tak pokazuje się osobno.
     await send(c);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.commandSent), duration: const Duration(seconds: 2)),
-      );
-    }
   }
 
   static Future<void> _pickColor(
