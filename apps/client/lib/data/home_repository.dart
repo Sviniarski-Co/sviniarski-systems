@@ -218,28 +218,78 @@ class SupabaseHomeRepository extends HomeRepository {
   }
 
   @override
-  Stream<List<Member>> watchMembers(String homeId) => _db
-          .from('home_members')
-          .stream(primaryKey: ['home_id', 'user_id'])
-          .eq('home_id', homeId)
-          .asyncMap((rows) async {
-        final ids = [for (final r in rows) r['user_id'] as String];
-        final profiles = ids.isEmpty
-            ? const <Map<String, dynamic>>[]
-            : await _db.from('profiles').select('id, email, display_name, avatar_url').inFilter('id', ids);
-        final byId = {for (final p in profiles) p['id'] as String: p};
-        final list = [
-          for (final r in rows)
-            Member(
-              userId: r['user_id'] as String,
-              role: HomeRole.fromDb(r['role'] as String?),
-              email: byId[r['user_id']]?['email'] as String?,
-              displayName: byId[r['user_id']]?['display_name'] as String?,
-              avatarUrl: byId[r['user_id']]?['avatar_url'] as String?,
-            ),
-        ]..sort((a, b) => a.role.index.compareTo(b.role.index));
-        return list;
-      });
+  Stream<List<Member>> watchMembers(String homeId) {
+    // Skład domu i role z home_members, nicki i zdjęcia z profiles — oba
+    // strumienie na żywo: zmiana nicku albo zdjęcia u domownika od razu
+    // pojawia się u wszystkich (lista domowników, historia, powiadomienia).
+    List<Map<String, dynamic>>? memberRows;
+    final profiles = <String, Map<String, dynamic>>{};
+    var profilesLoaded = false;
+    StreamSubscription<List<Map<String, dynamic>>>? subMembers;
+    StreamSubscription<List<Map<String, dynamic>>>? subProfiles;
+    late final StreamController<List<Member>> out;
+
+    void emit() {
+      final rows = memberRows;
+      if (rows == null || !profilesLoaded || out.isClosed) return;
+      out.add([
+        for (final r in rows)
+          Member(
+            userId: r['user_id'] as String,
+            role: HomeRole.fromDb(r['role'] as String?),
+            email: profiles[r['user_id']]?['email'] as String?,
+            displayName: profiles[r['user_id']]?['display_name'] as String?,
+            avatarUrl: profiles[r['user_id']]?['avatar_url'] as String?,
+          ),
+      ]..sort((a, b) => a.role.index.compareTo(b.role.index)));
+    }
+
+    Future<void> onMembers(List<Map<String, dynamic>> rows) async {
+      memberRows = rows;
+      // Nowy domownik: jego profil nie zmienił się, więc strumień profili
+      // go nie przyśle — dociągamy brakujące jednym zapytaniem.
+      final missing = [
+        for (final r in rows)
+          if (!profiles.containsKey(r['user_id'])) r['user_id'] as String,
+      ];
+      if (missing.isNotEmpty) {
+        try {
+          final fetched =
+              await _db.from('profiles').select('id, email, display_name, avatar_url').inFilter('id', missing);
+          for (final p in fetched) {
+            profiles[p['id'] as String] = p;
+          }
+        } catch (_) {}
+      }
+      emit();
+    }
+
+    out = StreamController<List<Member>>(
+      onListen: () {
+        subMembers = _db
+            .from('home_members')
+            .stream(primaryKey: ['home_id', 'user_id'])
+            .eq('home_id', homeId)
+            .listen((rows) => onMembers(rows), onError: out.addError);
+        // RLS: widać tylko własny profil i profile osób ze wspólnych domów.
+        subProfiles = _db.from('profiles').stream(primaryKey: ['id']).listen((rows) {
+          for (final p in rows) {
+            profiles[p['id'] as String] = p;
+          }
+          profilesLoaded = true;
+          emit();
+        }, onError: (Object e) {
+          profilesLoaded = true;
+          emit();
+        });
+      },
+      onCancel: () async {
+        await subMembers?.cancel();
+        await subProfiles?.cancel();
+      },
+    );
+    return out.stream;
+  }
 
   @override
   Future<void> renameHome(String homeId, String name) =>
