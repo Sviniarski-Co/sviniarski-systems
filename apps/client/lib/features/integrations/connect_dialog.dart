@@ -8,6 +8,7 @@ import '../../data/home_repository.dart';
 import '../../data/hub_client.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../shared/labels.dart';
 
 Future<void> showConnectDialog(BuildContext context, IntegrationProvider provider) {
   return showDialog<void>(
@@ -86,11 +87,8 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     try {
       await ref.read(homeRepositoryProvider).connectSuplaToken(_homeId, _token.text);
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
+      showSuccess(context, l.connectedSnack(widget.provider.displayName), icon: Icons.link);
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        SnackBar(content: Text(l.connectedSnack(widget.provider.displayName))),
-      );
     } catch (e) {
       setState(() => _error = l.connectFailed(_reason(l, e)));
     } finally {

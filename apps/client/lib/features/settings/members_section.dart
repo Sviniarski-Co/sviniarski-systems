@@ -175,7 +175,7 @@ class MembersSection extends ConsumerWidget {
     try {
       code = await ref.read(homeRepositoryProvider).createInvite(home.id, role);
     } catch (_) {
-      if (context.mounted) showSnack(context, l.genericError);
+      if (context.mounted) showError(context, l.genericError);
       return;
     }
     if (!context.mounted) return;
@@ -202,7 +202,7 @@ class MembersSection extends ConsumerWidget {
           TextButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
-              showSnack(context, l.copied);
+              showSuccess(context, l.copied, icon: Icons.copy);
             },
             icon: const Icon(Icons.copy),
             label: Text(l.copy),
@@ -223,9 +223,9 @@ class MembersSection extends ConsumerWidget {
       // Taka sama karta jak inne powiadomienia: „Dołączyłeś(-aś) do domu …”.
       await showJoinedHomeNotice(ref, l, homeId);
     } on InviteException {
-      if (context.mounted) showSnack(context, l.inviteInvalid);
+      if (context.mounted) showError(context, l.inviteInvalid);
     } catch (_) {
-      if (context.mounted) showSnack(context, l.genericError);
+      if (context.mounted) showError(context, l.genericError);
     }
   }
 }

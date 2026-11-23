@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import 'device_charts.dart';
 import 'device_controls.dart';
+import '../shared/labels.dart';
 
 /// Pełny widok urządzenia: sterowanie, wszystkie odczyty i historia.
 class DeviceDetailPage extends ConsumerWidget {
@@ -42,7 +43,7 @@ class DeviceDetailPage extends ConsumerWidget {
         await ref.read(deviceControlProvider).send(d, c);
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.commandFailed)));
+          showError(context, l.commandFailed);
         }
       }
     }

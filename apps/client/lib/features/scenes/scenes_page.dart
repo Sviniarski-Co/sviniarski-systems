@@ -19,14 +19,13 @@ Future<void> runSceneWithFeedback(BuildContext context, WidgetRef ref, Scene sce
   try {
     final r = await ref.read(deviceControlProvider).runScene(scene, devices);
     if (!context.mounted) return;
-    showSnack(
-      context,
-      r.failed == 0
-          ? l.sceneRan(scene.name)
-          : l.sceneRanPartial(scene.name, r.failed, r.total),
-    );
+    if (r.failed == 0) {
+      showSuccess(context, l.sceneRan(scene.name), icon: Icons.auto_awesome);
+    } else {
+      showError(context, l.sceneRanPartial(scene.name, r.failed, r.total));
+    }
   } catch (_) {
-    if (context.mounted) showSnack(context, l.genericError);
+    if (context.mounted) showError(context, l.genericError);
   }
 }
 

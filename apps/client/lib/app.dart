@@ -7,6 +7,7 @@ import 'core/settings/app_settings.dart';
 import 'data/preferences_sync.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'features/history/live_notice_host.dart';
 
 class SviniarskiApp extends ConsumerWidget {
   const SviniarskiApp({super.key});
@@ -49,11 +50,20 @@ class SviniarskiApp extends ConsumerWidget {
           child: settings.underlineLinks
               ? DefaultTextStyle.merge(
                   style: const TextStyle(decoration: TextDecoration.underline),
-                  child: child!,
+                  child: _withNotices(child!),
                 )
-              : child!,
+              : _withNotices(child!),
         );
       },
     );
   }
 }
+
+/// Komunikaty (karty w rogu) leżą nad całą aplikacją — także nad oknami
+/// dialogowymi i ekranem logowania.
+Widget _withNotices(Widget child) => Stack(
+      children: [
+        Positioned.fill(child: child),
+        const LiveNoticeHost(),
+      ],
+    );

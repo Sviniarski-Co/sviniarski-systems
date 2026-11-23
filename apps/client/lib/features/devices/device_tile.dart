@@ -32,8 +32,7 @@ class DeviceTile extends ConsumerWidget {
         await ref.read(deviceControlProvider).send(d, c);
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l.commandFailed)));
+          showError(context, l.commandFailed);
         }
       }
     }

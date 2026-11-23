@@ -10,7 +10,6 @@ import '../../l10n/gen/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
 import '../history/live_activity_notice.dart';
-import '../history/live_notice_host.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
 import '../account/user_panel.dart';
@@ -125,8 +124,6 @@ class AppShell extends ConsumerWidget {
               ),
             ),
             const Positioned(right: 16, bottom: 16, child: AssistantBubble()),
-            // Powiadomienia o akcjach innych domowników.
-            LiveNoticeHost(compact: compact),
           ],
         ),
       ),
