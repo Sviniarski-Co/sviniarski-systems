@@ -1,0 +1,296 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/auth/auth_repository.dart';
+import '../../data/account_repository.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../shared/labels.dart';
+import 'user_avatar.dart';
+
+/// Ustawienia konta: zdjęcie, nick, e-mail, hasło, wylogowanie.
+class AccountSection extends ConsumerStatefulWidget {
+  const AccountSection({super.key});
+
+  @override
+  ConsumerState<AccountSection> createState() => _AccountSectionState();
+}
+
+class _AccountSectionState extends ConsumerState<AccountSection> {
+  final _nick = TextEditingController();
+  final _nickForm = GlobalKey<FormState>();
+  String? _loadedNickFor;
+  bool _busyPhoto = false;
+  bool _busyNick = false;
+
+  @override
+  void dispose() {
+    _nick.dispose();
+    super.dispose();
+  }
+
+  AccountRepository get _repo => ref.read(accountRepositoryProvider);
+
+  Future<void> _pickPhoto() async {
+    final l = AppLocalizations.of(context);
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (files.isEmpty) return;
+    final f = files.first;
+    setState(() => _busyPhoto = true);
+    try {
+      final bytes = await f.xFile.readAsBytes();
+      await _repo.uploadAvatar(bytes, f.extension ?? 'jpg');
+      if (mounted) showSnack(context, l.photoUpdated);
+    } on PhotoTooLargeException {
+      if (mounted) showSnack(context, l.photoTooLarge);
+    } catch (_) {
+      if (mounted) showSnack(context, l.genericError);
+    } finally {
+      if (mounted) setState(() => _busyPhoto = false);
+    }
+  }
+
+  Future<void> _saveNick() async {
+    final l = AppLocalizations.of(context);
+    if (!_nickForm.currentState!.validate()) return;
+    setState(() => _busyNick = true);
+    await guarded(context, () async {
+      await _repo.updateNickname(_nick.text);
+      if (mounted) showSnack(context, l.saved);
+    });
+    if (mounted) setState(() => _busyNick = false);
+  }
+
+  Future<void> _changeEmail(String current) async {
+    final l = AppLocalizations.of(context);
+    final email = await textDialog(context, title: l.changeEmail, label: l.newEmail, initial: current);
+    if (email == null || email == current || !mounted) return;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      showSnack(context, l.emailInvalid);
+      return;
+    }
+    try {
+      await _repo.changeEmail(email);
+      if (mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(l.changeEmail),
+            content: Text(l.emailChangeSent(email)),
+            actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, l.genericError);
+    }
+  }
+
+  Future<void> _changePassword() async {
+    await showDialog<void>(context: context, builder: (_) => _PasswordDialog(repo: _repo));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final auth = ref.watch(authRepositoryProvider);
+    final profile = ref.watch(profileProvider).value;
+    if (profile == null) return const LinearProgressIndicator();
+
+    if (_loadedNickFor != profile.id) {
+      _loadedNickFor = profile.id;
+      _nick.text = profile.displayName ?? '';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Zdjęcie
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 20,
+          runSpacing: 12,
+          children: [
+            UserAvatar(label: profile.label, url: profile.avatarUrl, radius: 40),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(profile.label, style: text.titleLarge),
+                Text(profile.email, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  FilledButton.tonalIcon(
+                    onPressed: _busyPhoto ? null : _pickPhoto,
+                    icon: _busyPhoto
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.photo_camera_outlined),
+                    label: Text(l.changePhoto),
+                  ),
+                  if (profile.avatarUrl != null)
+                    TextButton.icon(
+                      onPressed: _busyPhoto ? null : () => guarded(context, _repo.removeAvatar),
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l.removePhoto),
+                    ),
+                ]),
+                const SizedBox(height: 4),
+                Text(l.photoHint, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              ],
+            ),
+          ],
+        ),
+        const Divider(height: 36),
+        // Nick
+        Form(
+          key: _nickForm,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _nick,
+                  maxLength: 40,
+                  decoration: InputDecoration(labelText: l.nickname, helperText: l.nicknameHint),
+                  validator: (v) {
+                    final t = v?.trim() ?? '';
+                    return t.length < 2 || t.length > 40 ? l.nicknameInvalid : null;
+                  },
+                  onFieldSubmitted: (_) => _saveNick(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: FilledButton(onPressed: _busyNick ? null : _saveNick, child: Text(l.save)),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 36),
+        // E-mail i hasło
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.alternate_email),
+          title: Text(l.email),
+          subtitle: Text(profile.email),
+          trailing: OutlinedButton(
+            onPressed: auth.isDemo ? null : () => _changeEmail(profile.email),
+            child: Text(l.changeEmail),
+          ),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.lock_outline),
+          title: Text(l.password),
+          subtitle: const Text('••••••••'),
+          trailing: OutlinedButton(
+            onPressed: auth.isDemo ? null : _changePassword,
+            child: Text(l.changePassword),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(l.syncedSettingsNote, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: auth.signOut,
+            icon: const Icon(Icons.logout),
+            label: Text(l.signOut),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog({required this.repo});
+  final AccountRepository repo;
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _form = GlobalKey<FormState>();
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l = AppLocalizations.of(context);
+    if (!_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repo.changePassword(_current.text, _next.text);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      messenger.showSnackBar(SnackBar(content: Text(l.passwordChanged)));
+    } on WrongPasswordException {
+      setState(() => _error = l.wrongPassword);
+    } catch (_) {
+      setState(() => _error = l.genericError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    Widget field(TextEditingController c, String label, String? Function(String?) validator, List<String> hints) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: TextFormField(
+            controller: c,
+            obscureText: true,
+            autofillHints: hints,
+            decoration: InputDecoration(labelText: label),
+            validator: validator,
+          ),
+        );
+    return AlertDialog(
+      title: Text(l.changePassword),
+      content: SizedBox(
+        width: 380,
+        child: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              field(_current, l.currentPassword, (v) => (v ?? '').isEmpty ? l.authErrorGeneric : null,
+                  const [AutofillHints.password]),
+              field(_next, l.newPassword, (v) => (v ?? '').length < 8 ? l.passwordTooShort : null,
+                  const [AutofillHints.newPassword]),
+              field(_repeat, l.repeatPassword, (v) => v != _next.text ? l.passwordsDontMatch : null,
+                  const [AutofillHints.newPassword]),
+              if (_error != null)
+                Semantics(liveRegion: true, child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(onPressed: _busy ? null : _submit, child: Text(l.save)),
+      ],
+    );
+  }
+}

@@ -455,5 +455,33 @@
   "profileTitle": "Typowy dzień (średnia moc w każdej godzinie)",
   "weekdays": "Dni robocze",
   "weekend": "Weekend",
-  "analyticsUnavailable": "Analityka jest chwilowo niedostępna."
+  "analyticsUnavailable": "Analityka jest chwilowo niedostępna.",
+  "openSettings": "Ustawienia konta",
+  "changePhoto": "Zmień zdjęcie",
+  "removePhoto": "Usuń zdjęcie",
+  "photoHint": "PNG, JPG lub WebP, maks. 2 MB. Widzą je domownicy.",
+  "photoTooLarge": "Zdjęcie jest za duże (maks. 2 MB).",
+  "photoUpdated": "Zapisano zdjęcie",
+  "nickname": "Nick",
+  "nicknameHint": "Tak będą Cię widzieć domownicy",
+  "nicknameInvalid": "Nick musi mieć od 2 do 40 znaków",
+  "saved": "Zapisano",
+  "changeEmail": "Zmień e-mail",
+  "newEmail": "Nowy adres e-mail",
+  "emailChangeSent": "Wysłaliśmy link potwierdzający na {email}. Adres zmieni się po kliknięciu w link (Supabase może też poprosić o potwierdzenie na obecnym adresie).",
+  "@emailChangeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "changePassword": "Zmień hasło",
+  "currentPassword": "Obecne hasło",
+  "newPassword": "Nowe hasło",
+  "repeatPassword": "Powtórz nowe hasło",
+  "passwordsDontMatch": "Hasła się nie zgadzają",
+  "wrongPassword": "Obecne hasło jest nieprawidłowe",
+  "passwordChanged": "Hasło zostało zmienione",
+  "syncedSettingsNote": "Wygląd, dostępność, język i wybrany dom zapisują się na Twoim koncie – na każdym urządzeniu są takie same."
 }

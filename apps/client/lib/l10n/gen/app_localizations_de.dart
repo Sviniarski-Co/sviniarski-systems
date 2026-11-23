@@ -866,4 +866,71 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get analyticsUnavailable =>
       'Die Analyse ist vorübergehend nicht verfügbar.';
+
+  @override
+  String get openSettings => 'Kontoeinstellungen';
+
+  @override
+  String get changePhoto => 'Foto ändern';
+
+  @override
+  String get removePhoto => 'Foto entfernen';
+
+  @override
+  String get photoHint =>
+      'PNG, JPG oder WebP, max. 2 MB. Für Mitglieder sichtbar.';
+
+  @override
+  String get photoTooLarge => 'Das Foto ist zu groß (max. 2 MB).';
+
+  @override
+  String get photoUpdated => 'Foto gespeichert';
+
+  @override
+  String get nickname => 'Spitzname';
+
+  @override
+  String get nicknameHint => 'So sehen Sie die Mitglieder';
+
+  @override
+  String get nicknameInvalid => 'Der Spitzname muss 2–40 Zeichen haben';
+
+  @override
+  String get saved => 'Gespeichert';
+
+  @override
+  String get changeEmail => 'E-Mail ändern';
+
+  @override
+  String get newEmail => 'Neue E-Mail-Adresse';
+
+  @override
+  String emailChangeSent(String email) {
+    return 'Wir haben einen Bestätigungslink an $email gesendet. Die Adresse ändert sich nach dem Klick (ggf. auch Bestätigung über die aktuelle Adresse).';
+  }
+
+  @override
+  String get changePassword => 'Passwort ändern';
+
+  @override
+  String get currentPassword => 'Aktuelles Passwort';
+
+  @override
+  String get newPassword => 'Neues Passwort';
+
+  @override
+  String get repeatPassword => 'Neues Passwort wiederholen';
+
+  @override
+  String get passwordsDontMatch => 'Passwörter stimmen nicht überein';
+
+  @override
+  String get wrongPassword => 'Das aktuelle Passwort ist falsch';
+
+  @override
+  String get passwordChanged => 'Passwort geändert';
+
+  @override
+  String get syncedSettingsNote =>
+      'Aussehen, Barrierefreiheit, Sprache und das gewählte Zuhause werden im Konto gespeichert – auf jedem Gerät gleich.';
 }

@@ -156,12 +156,14 @@ class Member {
     required this.role,
     this.email,
     this.displayName,
+    this.avatarUrl,
   });
 
   final String userId;
   final HomeRole role;
   final String? email;
   final String? displayName;
+  final String? avatarUrl;
 
   String get label => (displayName?.isNotEmpty ?? false) ? displayName! : (email ?? '—');
 }

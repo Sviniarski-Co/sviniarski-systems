@@ -34,6 +34,31 @@ class AppSettings {
   static const maxScale = 1.6;
   static const scaleStep = 0.15;
 
+  /// Zapis do profilu (ustawienia należą do konta, nie do urządzenia).
+  Map<String, Object?> toJson() => {
+        'theme': themeMode.name,
+        'accent': accent.name,
+        'textScale': textScale,
+        'underline': underlineLinks,
+        'highContrast': highContrast,
+        'reduceMotion': reduceMotion,
+        'locale': locale?.languageCode,
+      };
+
+  static AppSettings fromJson(Map<String, Object?> j, AppSettings fallback) => AppSettings(
+        themeMode: AppThemeMode.values.asNameMap()[j['theme']] ?? fallback.themeMode,
+        accent: AccentColor.values.asNameMap()[j['accent']] ?? fallback.accent,
+        textScale: ((j['textScale'] as num?)?.toDouble() ?? fallback.textScale)
+            .clamp(minScale, maxScale)
+            .toDouble(),
+        underlineLinks: j['underline'] as bool? ?? fallback.underlineLinks,
+        highContrast: j['highContrast'] as bool? ?? fallback.highContrast,
+        reduceMotion: j['reduceMotion'] as bool? ?? fallback.reduceMotion,
+        locale: j.containsKey('locale')
+            ? (j['locale'] == null ? null : Locale(j['locale'] as String))
+            : fallback.locale,
+      );
+
   AppSettings copyWith({
     AppThemeMode? themeMode,
     AccentColor? accent,
@@ -90,6 +115,23 @@ class SettingsController extends Notifier<AppSettings> {
       reduceMotion: p.getBool(_kMotion) ?? false,
       locale: localeCode == null ? null : Locale(localeCode),
     );
+  }
+
+  /// Ustawienia z konta (po zalogowaniu na dowolnym urządzeniu).
+  void applyJson(Map<String, Object?> json) {
+    final next = AppSettings.fromJson(json, state);
+    state = next;
+    _prefs.setString(_kTheme, next.themeMode.name);
+    _prefs.setString(_kAccent, next.accent.name);
+    _prefs.setDouble(_kScale, next.textScale);
+    _prefs.setBool(_kUnderline, next.underlineLinks);
+    _prefs.setBool(_kContrast, next.highContrast);
+    _prefs.setBool(_kMotion, next.reduceMotion);
+    if (next.locale == null) {
+      _prefs.remove(_kLocale);
+    } else {
+      _prefs.setString(_kLocale, next.locale!.languageCode);
+    }
   }
 
   void setThemeMode(AppThemeMode mode) {

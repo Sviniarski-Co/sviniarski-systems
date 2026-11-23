@@ -7,6 +7,7 @@ import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../account/user_avatar.dart';
 import '../shared/labels.dart';
 
 /// Dom i domownicy: nazwa domu, lista członków z rolami, zaproszenia,
@@ -80,7 +81,7 @@ class MembersSection extends ConsumerWidget {
         for (final m in members)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(child: Text(m.label.characters.first.toUpperCase())),
+            leading: UserAvatar(label: m.label, url: m.avatarUrl),
             title: Text(m.userId == me ? '${m.label} ${l.you}' : m.label),
             subtitle: Text(m.email ?? ''),
             trailing: canManage && m.role != HomeRole.owner && m.userId != me

@@ -863,4 +863,70 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get analyticsUnavailable => 'Аналітика тимчасово недоступна.';
+
+  @override
+  String get openSettings => 'Налаштування акаунта';
+
+  @override
+  String get changePhoto => 'Змінити фото';
+
+  @override
+  String get removePhoto => 'Видалити фото';
+
+  @override
+  String get photoHint => 'PNG, JPG або WebP, макс. 2 МБ. Бачать мешканці.';
+
+  @override
+  String get photoTooLarge => 'Фото завелике (макс. 2 МБ).';
+
+  @override
+  String get photoUpdated => 'Фото збережено';
+
+  @override
+  String get nickname => 'Нікнейм';
+
+  @override
+  String get nicknameHint => 'Так вас бачитимуть мешканці';
+
+  @override
+  String get nicknameInvalid => 'Нікнейм має містити 2–40 символів';
+
+  @override
+  String get saved => 'Збережено';
+
+  @override
+  String get changeEmail => 'Змінити e-mail';
+
+  @override
+  String get newEmail => 'Нова адреса e-mail';
+
+  @override
+  String emailChangeSent(String email) {
+    return 'Ми надіслали посилання на $email. Адреса зміниться після переходу за ним (може знадобитися підтвердження і на поточній адресі).';
+  }
+
+  @override
+  String get changePassword => 'Змінити пароль';
+
+  @override
+  String get currentPassword => 'Поточний пароль';
+
+  @override
+  String get newPassword => 'Новий пароль';
+
+  @override
+  String get repeatPassword => 'Повторіть новий пароль';
+
+  @override
+  String get passwordsDontMatch => 'Паролі не збігаються';
+
+  @override
+  String get wrongPassword => 'Поточний пароль неправильний';
+
+  @override
+  String get passwordChanged => 'Пароль змінено';
+
+  @override
+  String get syncedSettingsNote =>
+      'Вигляд, доступність, мова та вибраний дім зберігаються в акаунті – однакові на кожному пристрої.';
 }

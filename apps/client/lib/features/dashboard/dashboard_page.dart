@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_repository.dart';
 import '../../core/router.dart';
+import '../../data/account_repository.dart';
 import '../../data/home_context.dart';
 import '../../domain/device.dart';
 import '../devices/device_tile.dart';
@@ -49,7 +50,7 @@ class DashboardPage extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(l.dashboardGreeting(user?.greetingName ?? ''), style: text.headlineMedium),
+          child: Text(l.dashboardGreeting(ref.watch(profileProvider).value?.label ?? user?.greetingName ?? ''), style: text.headlineMedium),
         ),
         const SizedBox(height: 6),
         Text(l.dashboardSubtitle, style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),

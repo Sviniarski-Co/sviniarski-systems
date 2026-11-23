@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +12,9 @@ import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
-import 'brand_square.dart';
+import '../account/user_panel.dart';
+import '../account/user_avatar.dart';
+import '../../data/account_repository.dart';
 
 /// Breakpointy układu.
 abstract final class Breakpoints {
@@ -65,8 +69,8 @@ class AppShell extends ConsumerWidget {
                   ],
                     ),
                     ),
-                    // Kwadrat marki na dole menu (zamiast banera na pulpicie).
-                    BrandSquare(extended: width >= Breakpoints.wide),
+                    // Panel użytkownika: zdjęcie, nick → ustawienia konta.
+                    UserPanel(extended: width >= Breakpoints.wide),
                   ],
                 ),
                 VerticalDivider(width: 1, color: scheme.outlineVariant),
@@ -78,7 +82,8 @@ class AppShell extends ConsumerWidget {
       ],
     );
 
-    final panelWidth = compact ? width - 24 : 400.0;
+    // Przy starcie okno może mieć szerokość 0 – rozmiar nigdy nie może być ujemny.
+    final panelWidth = compact ? math.max(0.0, width - 24) : 400.0;
     final panelHeight = compact
         ? MediaQuery.sizeOf(context).height * 0.72
         : (MediaQuery.sizeOf(context).height - 180).clamp(320.0, 600.0);
@@ -209,7 +214,9 @@ class _UserMenu extends ConsumerWidget {
     final auth = ref.watch(authRepositoryProvider);
     final user = auth.currentUser;
     final scheme = Theme.of(context).colorScheme;
+    final profile = ref.watch(profileProvider).value;
     if (user == null) return const SizedBox.shrink();
+    final label = profile?.label ?? user.greetingName;
 
     return PopupMenuButton<String>(
       tooltip: user.email,
@@ -220,8 +227,12 @@ class _UserMenu extends ConsumerWidget {
       itemBuilder: (_) => [
         PopupMenuItem(
           enabled: false,
-          child: Text(user.email,
-              style: TextStyle(color: scheme.onSurfaceVariant)),
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: UserAvatar(label: label, url: profile?.avatarUrl, radius: 18),
+            title: Text(label, style: TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w700)),
+            subtitle: Text(user.email, style: TextStyle(color: scheme.onSurfaceVariant)),
+          ),
         ),
         const PopupMenuDivider(),
         PopupMenuItem(
@@ -241,15 +252,7 @@ class _UserMenu extends ConsumerWidget {
           ),
         ),
       ],
-      child: CircleAvatar(
-        radius: 20,
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        child: Text(
-          user.greetingName.characters.first.toUpperCase(),
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+      child: UserAvatar(label: label, url: profile?.avatarUrl),
     );
   }
 }

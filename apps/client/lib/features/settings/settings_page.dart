@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/auth/auth_repository.dart';
+import '../account/account_section.dart';
 import '../../core/config.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/accessibility_controls.dart';
@@ -15,8 +15,6 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final auth = ref.watch(authRepositoryProvider);
-    final user = auth.currentUser;
     final text = Theme.of(context).textTheme;
 
     Widget section(String title, Widget child) => Padding(
@@ -41,32 +39,7 @@ class SettingsPage extends ConsumerWidget {
     return PageScaffold(
       title: l.navSettings,
       children: [
-        section(
-          l.settingsAccount,
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                child: Text(user?.greetingName.characters.first.toUpperCase() ?? '?'),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(user?.greetingName ?? '', style: text.titleMedium),
-                    Text(user?.email ?? '', style: text.bodyMedium),
-                  ],
-                ),
-              ),
-              OutlinedButton.icon(
-                onPressed: auth.signOut,
-                icon: const Icon(Icons.logout),
-                label: Text(l.signOut),
-              ),
-            ],
-          ),
-        ),
+        section(l.settingsAccount, const AccountSection()),
         section(l.settingsHome, const MembersSection()),
         section(l.settingsAppearance, const AccessibilityPanel()),
         section(
