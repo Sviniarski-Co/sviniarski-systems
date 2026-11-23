@@ -7,6 +7,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../shell/accessibility_controls.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_scaffold.dart';
+import 'members_section.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -66,6 +67,7 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
         ),
+        section(l.settingsHome, const MembersSection()),
         section(l.settingsAppearance, const AccessibilityPanel()),
         section(
           l.settingsAbout,
