@@ -97,7 +97,7 @@ final accountRepositoryProvider = Provider<AccountRepository>((ref) {
 
 /// Profil bieżącego użytkownika (na żywo).
 final profileProvider = StreamProvider<UserProfile?>((ref) {
-  ref.watch(authRepositoryProvider.select((a) => a.currentUser?.id));
+  ref.watch(authUserIdProvider);
   return ref.watch(accountRepositoryProvider).watchProfile();
 });
 

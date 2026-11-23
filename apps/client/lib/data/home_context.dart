@@ -10,7 +10,7 @@ import 'home_repository.dart';
 
 /// Wszystkie strumienie odświeżają się przy zmianie zalogowanego użytkownika.
 String? _user(Ref ref) =>
-    ref.watch(authRepositoryProvider.select((a) => a.currentUser?.id));
+    ref.watch(authUserIdProvider);
 
 final homesProvider = StreamProvider<List<Home>>((ref) {
   _user(ref);

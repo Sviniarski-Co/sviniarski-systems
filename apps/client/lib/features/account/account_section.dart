@@ -96,12 +96,18 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final auth = ref.watch(authRepositoryProvider);
-    final profile = ref.watch(profileProvider).value;
-    if (profile == null) return const LinearProgressIndicator();
+    // Zanim profil dotrze z bazy, pokazujemy dane z logowania — bez paska
+    // ładowania. Nick, zdjęcie i ustawienia uzupełnią się same.
+    final user = auth.currentUser;
+    final loaded = ref.watch(profileProvider).value;
+    final profile = loaded ??
+        (user == null ? null : UserProfile(id: user.id, email: user.email, displayName: user.displayName));
+    if (profile == null) return const SizedBox.shrink();
 
-    if (_loadedNickFor != profile.id) {
-      _loadedNickFor = profile.id;
-      _nick.text = profile.displayName ?? '';
+    // Pole nicku wypełniamy dopiero prawdziwym profilem z bazy.
+    if (loaded != null && _loadedNickFor != loaded.id) {
+      _loadedNickFor = loaded.id;
+      _nick.text = loaded.displayName ?? '';
     }
 
     return Column(

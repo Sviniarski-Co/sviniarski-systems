@@ -118,6 +118,21 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return repo;
 });
 
+/// Id zalogowanego użytkownika — odświeża się przy KAŻDYM zalogowaniu,
+/// wylogowaniu i potwierdzeniu kodem 2FA. Providery z danymi konta
+/// (profil, domy, asystent…) zależą od niego, więc po zmianie konta
+/// wczytują się od nowa, bez przeładowania strony.
+///
+/// (Samo `authRepositoryProvider.select(...)` tego nie robi: repozytorium
+/// jest ChangeNotifierem, a zwykły Provider nie słucha jego zmian.)
+final authUserIdProvider = Provider<String?>((ref) {
+  final auth = ref.watch(authRepositoryProvider);
+  void changed() => ref.invalidateSelf();
+  auth.addListener(changed);
+  ref.onDispose(() => auth.removeListener(changed));
+  return auth.currentUser?.id;
+});
+
 /// Produkcja: Supabase Auth. Każde urządzenie ma własną sesję
 /// (refresh token), więc można być zalogowanym na wielu naraz.
 class SupabaseAuthRepository extends AuthRepository {

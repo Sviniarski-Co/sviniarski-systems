@@ -55,7 +55,7 @@ final preferencesSyncProvider = Provider<void>((ref) {
 
   ref.listen(settingsProvider, (_, _) => save());
   ref.listen(selectedHomeIdProvider, (_, _) => save());
-  ref.listen(authRepositoryProvider.select((a) => a.currentUser?.id), (_, id) {
+  ref.listen(authUserIdProvider, (_, id) {
     if (id == null) loadedFor = null; // wylogowanie: następne konto wczyta swoje
   });
 });
