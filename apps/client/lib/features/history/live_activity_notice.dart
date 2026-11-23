@@ -46,6 +46,12 @@ List<ActivityEvent> othersNewActions(
 /// Wywoływane w budowaniu powłoki aplikacji: gdy inny domownik czegoś użyje,
 /// pokazuje powiadomienie „Anna — Brama wjazdowa: Otwórz”.
 void listenForOthersActivity(WidgetRef ref, BuildContext context) {
+  // Domownicy i urządzenia muszą być wczytane zawsze, a nie dopiero po
+  // wejściu w Ustawienia/Historię — inaczej powiadomienie nie zna nicku
+  // („Ktoś”) ani nazwy urządzenia. Nasłuch bez przebudowy ekranu.
+  ref.listen(membersProvider, (_, _) {});
+  ref.listen(homeDevicesProvider, (_, _) {});
+
   ref.listen<AsyncValue<HomeActivity>>(activityProvider, (prev, next) {
     final after = next.value;
     if (after == null) return;
