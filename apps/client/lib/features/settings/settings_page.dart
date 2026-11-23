@@ -46,7 +46,7 @@ class SettingsPage extends ConsumerWidget {
           l.settingsAbout,
           Row(
             children: [
-              const BrandMark(size: 44, showMotto: true),
+              const BrandMark(size: 44),
               const Spacer(),
               Text(l.settingsVersion(AppConfig.version)),
             ],

@@ -111,7 +111,7 @@ abstract class AppLocalizations {
   /// No description provided for @motto.
   ///
   /// In pl, this message translates to:
-  /// **'innovations for all generations'**
+  /// **'SYSTEMS'**
   String get motto;
 
   /// No description provided for @navDashboard.

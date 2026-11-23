@@ -11,13 +11,11 @@ class BrandMark extends StatelessWidget {
     super.key,
     this.size = 40,
     this.showText = true,
-    this.showMotto = false,
     this.onDarkBackground = false,
   });
 
   final double size;
   final bool showText;
-  final bool showMotto;
 
   /// Wymusza jasną podkładkę pod emblematem (np. na granatowym nagłówku).
   final bool onDarkBackground;
@@ -65,10 +63,10 @@ class BrandMark extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              showMotto ? 'innovations for all generations' : 'SYSTEMS',
+              'SYSTEMS',
               style: TextStyle(
                 fontSize: size * 0.22,
-                letterSpacing: showMotto ? 0.6 : size * 0.09,
+                letterSpacing: size * 0.09,
                 fontWeight: FontWeight.w500,
                 color: tokens.isHighContrast
                     ? Brand.hcYellow

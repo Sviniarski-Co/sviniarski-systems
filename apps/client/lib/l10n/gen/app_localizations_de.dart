@@ -13,7 +13,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'Sviniarski Systems';
 
   @override
-  String get motto => 'innovations for all generations';
+  String get motto => 'SYSTEMS';
 
   @override
   String get navDashboard => 'Übersicht';
