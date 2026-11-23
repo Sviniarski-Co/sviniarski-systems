@@ -119,26 +119,30 @@ abstract final class IntentParser {
     final device = _deviceCommand(t, devices);
     if (device != null) return device;
 
-    // Dostępność
+    // Dostępność. Motyw i rozmiar tekstu tylko z wyraźnym słowem kluczowym,
+    // inaczej „przyciemnij światło” zmieniłoby motyw aplikacji.
+    final words = t.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    final aboutTheme = _any(t, _themeWords);
+    final aboutText = _any(t, _textWords);
     if (_any(t, ['kontrast', 'contrast', 'контраст'])) {
       return SettingIntent((c) => c.setHighContrast(!off));
     }
     if (_any(t, ['podkresl', 'underline', 'unterstreich', 'підкресл'])) {
       return SettingIntent((c) => c.setUnderlineLinks(!off));
     }
-    if (_any(t, ['wieksz', 'larger', 'bigger', 'grosser', 'vergross', 'збільш'])) {
+    if (aboutText && _any(t, ['wieksz', 'powieksz', 'larger', 'bigger', 'grosser', 'vergross', 'збільш'])) {
       return SettingIntent((c) => c.changeTextScale(1));
     }
-    if (_any(t, ['mniejsz', 'smaller', 'kleiner', 'verklein', 'зменш'])) {
+    if (aboutText && _any(t, ['mniejsz', 'smaller', 'kleiner', 'verklein', 'зменш'])) {
       return SettingIntent((c) => c.changeTextScale(-1));
     }
-    if (_any(t, ['czarn', 'black', 'schwarz', 'oled', 'чорн'])) {
+    if (aboutTheme && _any(t, ['czarn', 'black', 'schwarz', 'oled', 'чорн'])) {
       return SettingIntent((c) => c.setThemeMode(AppThemeMode.black));
     }
-    if (_any(t, ['ciemn', 'dark', 'dunkel', 'темн'])) {
+    if (aboutTheme && _any(t, ['ciemn', 'dark', 'dunkel', 'темн'])) {
       return SettingIntent((c) => c.setThemeMode(AppThemeMode.dark));
     }
-    if (_any(t, ['jasn', 'light', 'hell', 'світл'])) {
+    if (aboutTheme && _any(t, ['jasn', 'light', 'hell', 'світл'])) {
       return SettingIntent((c) => c.setThemeMode(AppThemeMode.light));
     }
     if (_any(t, ['animac', 'animation', 'анімац'])) {
@@ -151,35 +155,38 @@ abstract final class IntentParser {
       return RoomIntent(room);
     }
 
-    // Nawigacja
+    // Integracje: „połącz Supla” to samo w sobie polecenie.
     if (_any(t, ['supla', 'ewelink', 'sonoff', 'integra', 'polacz', 'connect',
         'verbind', 'підключ', 'інтегр'])) {
       return const NavigateIntent(AppDestination.integrations);
     }
-    if (_any(t, ['automaty', 'automation', 'regul', 'scen', 'автомат'])) {
+
+    // Pozostała nawigacja tylko przy słowie „pokaż/przejdź…” albo samej nazwie
+    // sekcji (1–2 słowa). Resztę zdań rozumie asystent AI.
+    if (!_any(t, _showWords) && words > 2) return const UnknownIntent();
+    if (_any(t, ['automaty', 'automation', 'regul', 'scen', 'szene', 'сцен', 'автомат'])) {
       return const NavigateIntent(AppDestination.automations);
     }
-    if (_any(t, ['urzadz', 'device', 'gerat', 'пристр', 'gniazd', 'przekazn',
-        'swiatl', 'lamp'])) {
+    if (_any(t, ['urzadz', 'device', 'gerat', 'пристр'])) {
       return const NavigateIntent(AppDestination.devices);
     }
-    if (_any(t, ['pokoj', 'room', 'raum', 'raeum', 'кімнат', 'salon', 'kuchni',
-        'sypialn'])) {
+    if (_any(t, ['pokoj', 'room', 'raum', 'raeum', 'кімнат'])) {
       return const NavigateIntent(AppDestination.rooms);
     }
     if (_any(t, ['ustawien', 'setting', 'einstell', 'налашт', 'jezyk',
-        'language', 'sprache', 'мов', 'dostepn', 'accessib'])) {
+        'language', 'sprache', 'dostepn', 'accessib'])) {
       return const NavigateIntent(AppDestination.settings);
     }
-    if (_any(t, ['pulpit', 'dashboard', 'start', 'home', 'головн', 'ubersicht',
-        'glown'])) {
+    if (_any(t, ['pulpit', 'dashboard', 'ubersicht', 'головн', 'glown'])) {
       return const NavigateIntent(AppDestination.dashboard);
     }
     return const UnknownIntent();
   }
 
+  static const _themeWords = ['tryb', 'motyw', 'theme', 'mode', 'modus', 'design', 'тема', 'режим'];
+  static const _textWords = ['tekst', 'czcionk', 'liter', 'napis', 'text', 'font', 'schrift', 'текст', 'шрифт', 'букв'];
   static const _sceneWords = ['scen', 'uruchom', 'run ', 'start', 'aktywuj', 'activate', 'szene', 'сцен', 'запуст'];
-  static const _showWords = ['pokaz', 'przejdz', 'idz do', 'otworz pokoj', 'show', 'go to', 'open room', 'zeig', 'geh zu', 'покаж', 'перейд'];
+  static const _showWords = ['pokaz', 'przejdz', 'idz do', 'otworz', 'zabierz', 'show', 'go to', 'open', 'take me', 'zeig', 'geh zu', 'offne', 'oeffne', 'покаж', 'перейд', 'відкр'];
 
   /// Element, którego nazwa najlepiej pasuje do tekstu (po rdzeniach słów).
   static T? _bestByName<T>(String t, List<T> items, String Function(T) name) {
