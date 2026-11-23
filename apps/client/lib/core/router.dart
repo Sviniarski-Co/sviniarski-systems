@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/login_page.dart';
 import '../features/dashboard/dashboard_page.dart';
+import '../features/devices/devices_page.dart';
 import '../features/integrations/integrations_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/app_shell.dart';
@@ -74,8 +75,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/devices',
-            pageBuilder: (_, _) =>
-                page(const ComingSoonPage(destination: AppDestination.devices)),
+            pageBuilder: (_, _) => page(const DevicesPage()),
           ),
           GoRoute(
             path: '/automations',
