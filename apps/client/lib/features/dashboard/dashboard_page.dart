@@ -9,12 +9,9 @@ import '../../domain/device.dart';
 import '../devices/device_tile.dart';
 import '../rooms/rooms_page.dart';
 import '../scenes/scenes_page.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/theme/brand.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../integrations/integrations_page.dart';
-import '../shell/brand_mark.dart';
 import '../shell/page_scaffold.dart';
 
 class DashboardPage extends ConsumerWidget {
@@ -50,7 +47,12 @@ class DashboardPage extends ConsumerWidget {
 
     return PageScaffold(
       children: [
-        _Hero(name: user?.greetingName ?? ''),
+        Semantics(
+          header: true,
+          child: Text(l.dashboardGreeting(user?.greetingName ?? ''), style: text.headlineMedium),
+        ),
+        const SizedBox(height: 6),
+        Text(l.dashboardSubtitle, style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: 20),
         _Stats(items: [
           (Icons.devices_other, l.statDevices, '${devices.length}', AppDestination.devices.path),
@@ -91,103 +93,6 @@ class DashboardPage extends ConsumerWidget {
         ],
         _IdeaCard(title: l.dashboardIdeaTitle, body: l.dashboardIdeaBody),
       ],
-    );
-  }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<BrandTokens>()!;
-    final text = Theme.of(context).textTheme;
-    final narrow = MediaQuery.sizeOf(context).width < 600;
-
-    return Container(
-      padding: EdgeInsets.all(narrow ? 24 : 36),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: tokens.heroGradient,
-        ),
-        border: tokens.isHighContrast
-            ? Border.all(color: Brand.hcYellow, width: 2)
-            : null,
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          if (!tokens.isHighContrast && !narrow)
-            Positioned(
-              right: -20,
-              top: -40,
-              child: Icon(Icons.settings,
-                  size: 220, color: Colors.white.withValues(alpha: 0.05)),
-            ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Marka: emblemat + pełna nazwa aplikacji + motto.
-              Row(
-                children: [
-                  BrandMark(
-                    size: narrow ? 44 : 56,
-                    showText: false,
-                    onDarkBackground: true,
-                  ),
-                  SizedBox(width: narrow ? 14 : 18),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            l.appTitle,
-                            style: (narrow ? text.headlineMedium : text.displaySmall)
-                                ?.copyWith(color: tokens.onHero, height: 1.05),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l.motto.toUpperCase(),
-                          style: TextStyle(
-                            color: tokens.isHighContrast
-                                ? Brand.hcYellow
-                                : Brand.copper,
-                            letterSpacing: 2,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: narrow ? 22 : 28),
-              Text(
-                l.dashboardGreeting(name),
-                style: (narrow ? text.titleLarge : text.headlineSmall)
-                    ?.copyWith(color: tokens.onHero),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l.dashboardSubtitle,
-                style: text.titleMedium?.copyWith(
-                  color: tokens.onHero.withValues(alpha: 0.8),
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
