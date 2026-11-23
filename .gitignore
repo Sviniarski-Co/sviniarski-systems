@@ -29,3 +29,9 @@ tools/mlflow/.venv/
 tools/mlflow/mlflow.db
 tools/mlflow/artifacts/
 mlruns/
+
+# Serwis analityki (Python)
+services/analytics/.venv/
+__pycache__/
+.pytest_cache/
+mlartifacts/

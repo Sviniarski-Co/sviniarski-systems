@@ -1493,6 +1493,120 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Maksimum'**
   String get maxLabel;
+
+  /// No description provided for @forecastTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Prognoza zużycia'**
+  String get forecastTitle;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dziś'**
+  String get todayLabel;
+
+  /// No description provided for @monthLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten miesiąc'**
+  String get monthLabel;
+
+  /// No description provided for @forecastLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'prognoza'**
+  String get forecastLabel;
+
+  /// No description provided for @soFarLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dotychczas'**
+  String get soFarLabel;
+
+  /// No description provided for @confidenceLow.
+  ///
+  /// In pl, this message translates to:
+  /// **'Prognoza orientacyjna – mniej niż tydzień historii.'**
+  String get confidenceLow;
+
+  /// No description provided for @confidenceMedium.
+  ///
+  /// In pl, this message translates to:
+  /// **'Prognoza poprawi się po 3 tygodniach historii.'**
+  String get confidenceMedium;
+
+  /// No description provided for @partialHistoryNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'Historia obejmuje tylko część miesiąca, więc „dotychczas” może być zaniżone.'**
+  String get partialHistoryNote;
+
+  /// No description provided for @anomaliesTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nietypowe zużycie'**
+  String get anomaliesTitle;
+
+  /// No description provided for @noAnomalies.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak nietypowego zużycia w tym okresie.'**
+  String get noAnomalies;
+
+  /// No description provided for @anomalyDetail.
+  ///
+  /// In pl, this message translates to:
+  /// **'Szczyt {peak}, zwykle o tej porze {expected}'**
+  String anomalyDetail(String peak, String expected);
+
+  /// No description provided for @phasesChart.
+  ///
+  /// In pl, this message translates to:
+  /// **'Fazy w czasie'**
+  String get phasesChart;
+
+  /// No description provided for @dailyCounter.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zużycie dzienne'**
+  String get dailyCounter;
+
+  /// No description provided for @dailyTemperature.
+  ///
+  /// In pl, this message translates to:
+  /// **'Temperatura dzienna (min–max)'**
+  String get dailyTemperature;
+
+  /// No description provided for @humidityChart.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wilgotność'**
+  String get humidityChart;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Typowy dzień (średnia moc w każdej godzinie)'**
+  String get profileTitle;
+
+  /// No description provided for @weekdays.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dni robocze'**
+  String get weekdays;
+
+  /// No description provided for @weekend.
+  ///
+  /// In pl, this message translates to:
+  /// **'Weekend'**
+  String get weekend;
+
+  /// No description provided for @analyticsUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Analityka jest chwilowo niedostępna.'**
+  String get analyticsUnavailable;
 }
 
 class _AppLocalizationsDelegate

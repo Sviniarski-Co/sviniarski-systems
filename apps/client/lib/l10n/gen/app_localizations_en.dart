@@ -799,4 +799,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maxLabel => 'Maximum';
+
+  @override
+  String get forecastTitle => 'Usage forecast';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get monthLabel => 'This month';
+
+  @override
+  String get forecastLabel => 'forecast';
+
+  @override
+  String get soFarLabel => 'So far';
+
+  @override
+  String get confidenceLow => 'Rough forecast – less than a week of history.';
+
+  @override
+  String get confidenceMedium =>
+      'The forecast improves after 3 weeks of history.';
+
+  @override
+  String get partialHistoryNote =>
+      'History covers only part of the month, so \"so far\" may be understated.';
+
+  @override
+  String get anomaliesTitle => 'Unusual consumption';
+
+  @override
+  String get noAnomalies => 'No unusual consumption in this period.';
+
+  @override
+  String anomalyDetail(String peak, String expected) {
+    return 'Peak $peak, usually $expected at this time';
+  }
+
+  @override
+  String get phasesChart => 'Phases over time';
+
+  @override
+  String get dailyCounter => 'Daily usage';
+
+  @override
+  String get dailyTemperature => 'Daily temperature (min–max)';
+
+  @override
+  String get humidityChart => 'Humidity';
+
+  @override
+  String get profileTitle => 'Typical day (average power per hour)';
+
+  @override
+  String get weekdays => 'Weekdays';
+
+  @override
+  String get weekend => 'Weekend';
+
+  @override
+  String get analyticsUnavailable => 'Analytics is temporarily unavailable.';
 }

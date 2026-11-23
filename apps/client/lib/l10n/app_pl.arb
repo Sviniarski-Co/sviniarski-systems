@@ -426,5 +426,34 @@
   "usedInRange": "Zużycie w okresie",
   "averageLabel": "Średnio",
   "minLabel": "Minimum",
-  "maxLabel": "Maksimum"
+  "maxLabel": "Maksimum",
+  "forecastTitle": "Prognoza zużycia",
+  "todayLabel": "Dziś",
+  "monthLabel": "Ten miesiąc",
+  "forecastLabel": "prognoza",
+  "soFarLabel": "Dotychczas",
+  "confidenceLow": "Prognoza orientacyjna – mniej niż tydzień historii.",
+  "confidenceMedium": "Prognoza poprawi się po 3 tygodniach historii.",
+  "partialHistoryNote": "Historia obejmuje tylko część miesiąca, więc „dotychczas” może być zaniżone.",
+  "anomaliesTitle": "Nietypowe zużycie",
+  "noAnomalies": "Brak nietypowego zużycia w tym okresie.",
+  "anomalyDetail": "Szczyt {peak}, zwykle o tej porze {expected}",
+  "@anomalyDetail": {
+    "placeholders": {
+      "peak": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "phasesChart": "Fazy w czasie",
+  "dailyCounter": "Zużycie dzienne",
+  "dailyTemperature": "Temperatura dzienna (min–max)",
+  "humidityChart": "Wilgotność",
+  "profileTitle": "Typowy dzień (średnia moc w każdej godzinie)",
+  "weekdays": "Dni robocze",
+  "weekend": "Weekend",
+  "analyticsUnavailable": "Analityka jest chwilowo niedostępna."
 }

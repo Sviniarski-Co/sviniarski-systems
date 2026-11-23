@@ -1,0 +1,9 @@
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+httpx==0.28.*
+pandas==2.2.*
+numpy==2.*
+pydantic-settings==2.*
+mlflow-skinny==3.18.0
+pytest==8.*
+tzdata==2025.*

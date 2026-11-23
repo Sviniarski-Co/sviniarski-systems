@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../domain/charts.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
 import '../domain/integration.dart';
+import 'demo_charts.dart';
 import 'home_repository.dart';
 import 'hub_client.dart';
 
@@ -93,37 +95,11 @@ class DemoHomeRepository extends HomeRepository {
   }
 
   @override
-  Future<List<HistoryPoint>> fetchHistory(
-    String deviceId, {
-    required DateTime from,
-    required DateTime to,
-    required int bucketMinutes,
-  }) async {
+  Future<ChartsData> fetchCharts(String deviceId, String range) async {
     final d = _devices[deviceId];
-    if (d == null) return const [];
-    final out = <HistoryPoint>[];
-    var energy = 5000.0;
-    for (var t = from; t.isBefore(to); t = t.add(Duration(minutes: bucketMinutes))) {
-      final h = t.hour + t.minute / 60;
-      if (d.type == DeviceType.energyMeter) {
-        final p = 350 + 1500 * _gauss(h, 19.5, 2.4) + 800 * _gauss(h, 7.5, 1.4) + _rnd.nextInt(200);
-        energy += p / 1000 * bucketMinutes / 60;
-        out
-          ..add(HistoryPoint(time: t, key: 'power', avg: p, min: p * 0.7, max: p * 1.3, last: p))
-          ..add(HistoryPoint(time: t, key: 'energy', avg: energy, min: energy, max: energy, last: energy));
-      } else if (d.type == DeviceType.thermometer) {
-        final temp = 4 + 5 * _sin((h - 9) / 24) + _rnd.nextDouble();
-        final hum = 80 - 10 * _sin((h - 9) / 24);
-        out
-          ..add(HistoryPoint(time: t, key: 'temperature', avg: temp, min: temp - 0.3, max: temp + 0.3, last: temp))
-          ..add(HistoryPoint(time: t, key: 'humidity', avg: hum, min: hum, max: hum, last: hum));
-      }
-    }
-    return out;
+    if (d == null) return ChartsData(range: range);
+    return demoCharts(d, range, DateTime.now());
   }
-
-  static double _gauss(double x, double mu, double sigma) => exp(-((x - mu) * (x - mu)) / (2 * sigma * sigma));
-  static double _sin(double turns) => sin(turns * 2 * pi);
 
   @override
   Future<void> updateDevice(Device device) async {

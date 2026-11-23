@@ -118,6 +118,7 @@ app.get('/health', async () => ({
     Object.values(connectors).map((c) => [c.provider, c.isConfigured()]),
   ),
   ai: Boolean(chat),
+  analytics: Boolean(config.ANALYTICS_URL && config.ANALYTICS_TOKEN),
 }));
 
 app.get('/v1/me', async (req) => ({ userId: await requireUser(req) }));
@@ -298,6 +299,43 @@ app.post<{ Params: { id: string } }>('/v1/scenes/:id/run', async (req) => {
   });
   return { ok: failed === 0, total: results.length, failed };
 });
+
+// ───────────────────────── Analityka (FastAPI) ─────────────────────────
+
+/**
+ * Dane do wykresów liczy serwis analityki (FastAPI, wewnętrzny). Hub sprawdza,
+ * czy użytkownik należy do domu urządzenia, i dopiero wtedy przekazuje żądanie
+ * z tajnym tokenem — serwis analityki nie jest dostępny z zewnątrz.
+ */
+async function analytics(req: FastifyRequest, deviceId: string, path: string, query = '') {
+  const { store } = services();
+  if (!config.ANALYTICS_URL || !config.ANALYTICS_TOKEN) throw new HttpError(503, 'analytics_not_configured');
+  const userId = await requireUser(req);
+  const device = await store.device(deviceId);
+  if (!device) throw new HttpError(404, 'device_not_found');
+  if (!(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
+
+  let res: Response;
+  try {
+    res = await fetch(`${config.ANALYTICS_URL.replace(/\/+$/, '')}/v1/devices/${encodeURIComponent(deviceId)}/${path}${query}`, {
+      headers: { 'x-internal-token': config.ANALYTICS_TOKEN },
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new HttpError(503, 'analytics_unavailable');
+  }
+  if (!res.ok) throw new HttpError(res.status === 404 ? 404 : 502, res.status === 404 ? 'device_not_found' : 'analytics_failed');
+  return res.json();
+}
+
+app.get<{ Params: { id: string }; Querystring: { range?: string } }>('/v1/devices/:id/charts', async (req) => {
+  const range = z.enum(['24h', '7d', '30d']).default('24h').parse(req.query.range);
+  return analytics(req, req.params.id, 'charts', `?range=${range}`);
+});
+
+app.get<{ Params: { id: string } }>('/v1/devices/:id/forecast', async (req) =>
+  analytics(req, req.params.id, 'forecast'),
+);
 
 // ───────────────────────── Asystent AI ─────────────────────────
 

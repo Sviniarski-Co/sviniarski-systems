@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/auth/auth_repository.dart';
 import '../core/config.dart';
+import '../domain/charts.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
 import '../domain/integration.dart';
@@ -13,24 +14,6 @@ import 'hub_client.dart';
 
 class InviteException implements Exception {
   const InviteException();
-}
-
-/// Punkt historii: wartość klucza (np. 'power') w przedziale czasu.
-class HistoryPoint {
-  const HistoryPoint({
-    required this.time,
-    required this.key,
-    required this.avg,
-    required this.min,
-    required this.max,
-    required this.last,
-  });
-  final DateTime time;
-  final String key;
-  final double avg;
-  final double min;
-  final double max;
-  final double last;
 }
 
 /// Akcja do wykonania w aplikacji (urządzenia i sceny wykonuje Hub).
@@ -103,13 +86,9 @@ abstract class HomeRepository {
   Future<void> send(Device device, DeviceCommand command);
   Future<void> updateDevice(Device device);
 
-  /// Historia odczytów zagregowana w przedziały [bucketMinutes].
-  Future<List<HistoryPoint>> fetchHistory(
-    String deviceId, {
-    required DateTime from,
-    required DateTime to,
-    required int bucketMinutes,
-  });
+  /// Wszystkie dane do wykresów urządzenia (serwis analityki przez Hub).
+  /// [range]: '24h', '7d' albo '30d'.
+  Future<ChartsData> fetchCharts(String deviceId, String range);
 
   // Pokoje
   Stream<List<Room>> watchRooms();
@@ -262,30 +241,8 @@ class SupabaseHomeRepository extends HomeRepository {
       }).eq('id', d.id);
 
   @override
-  Future<List<HistoryPoint>> fetchHistory(
-    String deviceId, {
-    required DateTime from,
-    required DateTime to,
-    required int bucketMinutes,
-  }) async {
-    final rows = await _db.rpc('device_history', params: {
-      'p_device': deviceId,
-      'p_from': from.toUtc().toIso8601String(),
-      'p_to': to.toUtc().toIso8601String(),
-      'p_bucket_minutes': bucketMinutes,
-    }) as List;
-    return [
-      for (final r in rows.cast<Map>())
-        HistoryPoint(
-          time: DateTime.parse(r['bucket'] as String).toLocal(),
-          key: r['key'] as String,
-          avg: (r['avg'] as num).toDouble(),
-          min: (r['min'] as num).toDouble(),
-          max: (r['max'] as num).toDouble(),
-          last: (r['last'] as num).toDouble(),
-        ),
-    ];
-  }
+  Future<ChartsData> fetchCharts(String deviceId, String range) async =>
+      ChartsData.fromJson(await _hub.get('/v1/devices/$deviceId/charts', {'range': range}));
 
   // ───────── Pokoje ─────────
 

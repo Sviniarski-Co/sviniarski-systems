@@ -803,4 +803,64 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get maxLabel => 'Максимум';
+
+  @override
+  String get forecastTitle => 'Прогноз споживання';
+
+  @override
+  String get todayLabel => 'Сьогодні';
+
+  @override
+  String get monthLabel => 'Цей місяць';
+
+  @override
+  String get forecastLabel => 'прогноз';
+
+  @override
+  String get soFarLabel => 'Досі';
+
+  @override
+  String get confidenceLow => 'Орієнтовний прогноз – менше тижня історії.';
+
+  @override
+  String get confidenceMedium => 'Прогноз покращиться після 3 тижнів історії.';
+
+  @override
+  String get partialHistoryNote =>
+      'Історія охоплює лише частину місяця, тож «досі» може бути заниженим.';
+
+  @override
+  String get anomaliesTitle => 'Незвичне споживання';
+
+  @override
+  String get noAnomalies => 'Незвичного споживання за цей період немає.';
+
+  @override
+  String anomalyDetail(String peak, String expected) {
+    return 'Пік $peak, зазвичай у цей час $expected';
+  }
+
+  @override
+  String get phasesChart => 'Фази в часі';
+
+  @override
+  String get dailyCounter => 'Щоденне споживання';
+
+  @override
+  String get dailyTemperature => 'Денна температура (мін–макс)';
+
+  @override
+  String get humidityChart => 'Вологість';
+
+  @override
+  String get profileTitle => 'Типовий день (середня потужність щогодини)';
+
+  @override
+  String get weekdays => 'Будні';
+
+  @override
+  String get weekend => 'Вихідні';
+
+  @override
+  String get analyticsUnavailable => 'Аналітика тимчасово недоступна.';
 }

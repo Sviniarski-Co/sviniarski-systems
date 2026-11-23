@@ -95,6 +95,14 @@ export function demoBackfill(type: string, state: Record<string, unknown>, now =
       rows.push({ ts: d.toISOString(), values: { temperature, humidity } });
     }
   }
+  // Historia demo kończy się dokładnie na bieżącym stanie licznika — bez skoku
+  // między wygenerowaną historią a odczytami na żywo.
+  const current = n(state.energy);
+  const last = rows.at(-1)?.values.energy;
+  if (type === 'energy_meter' && current !== undefined && last !== undefined) {
+    const shift = current - last;
+    for (const r of rows) r.values.energy = Math.round((r.values.energy + shift) * 1000) / 1000;
+  }
   return rows;
 }
 

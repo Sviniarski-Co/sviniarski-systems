@@ -803,4 +803,67 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get maxLabel => 'Maximum';
+
+  @override
+  String get forecastTitle => 'Verbrauchsprognose';
+
+  @override
+  String get todayLabel => 'Heute';
+
+  @override
+  String get monthLabel => 'Dieser Monat';
+
+  @override
+  String get forecastLabel => 'Prognose';
+
+  @override
+  String get soFarLabel => 'Bisher';
+
+  @override
+  String get confidenceLow =>
+      'Grobe Prognose – weniger als eine Woche Verlauf.';
+
+  @override
+  String get confidenceMedium =>
+      'Die Prognose wird nach 3 Wochen Verlauf genauer.';
+
+  @override
+  String get partialHistoryNote =>
+      'Der Verlauf deckt nur einen Teil des Monats ab, „bisher“ kann zu niedrig sein.';
+
+  @override
+  String get anomaliesTitle => 'Ungewöhnlicher Verbrauch';
+
+  @override
+  String get noAnomalies => 'Kein ungewöhnlicher Verbrauch in diesem Zeitraum.';
+
+  @override
+  String anomalyDetail(String peak, String expected) {
+    return 'Spitze $peak, üblich zu dieser Zeit $expected';
+  }
+
+  @override
+  String get phasesChart => 'Phasen im Zeitverlauf';
+
+  @override
+  String get dailyCounter => 'Täglicher Verbrauch';
+
+  @override
+  String get dailyTemperature => 'Tagestemperatur (min–max)';
+
+  @override
+  String get humidityChart => 'Luftfeuchtigkeit';
+
+  @override
+  String get profileTitle => 'Typischer Tag (mittlere Leistung pro Stunde)';
+
+  @override
+  String get weekdays => 'Werktage';
+
+  @override
+  String get weekend => 'Wochenende';
+
+  @override
+  String get analyticsUnavailable =>
+      'Die Analyse ist vorübergehend nicht verfügbar.';
 }
