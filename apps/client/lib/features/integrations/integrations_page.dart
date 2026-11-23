@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/device_control.dart';
+import '../../data/home_repository.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import 'connect_dialog.dart';
 
 class IntegrationsPage extends StatelessWidget {
   const IntegrationsPage({super.key});
@@ -19,11 +23,14 @@ class IntegrationsPage extends StatelessWidget {
   }
 }
 
-class IntegrationGrid extends StatelessWidget {
+class IntegrationGrid extends ConsumerWidget {
   const IntegrationGrid({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final infos = ref.watch(integrationsProvider).value ?? const {};
+    final devices = ref.watch(visibleDevicesProvider).value ?? const [];
+
     return LayoutBuilder(
       builder: (context, c) {
         final columns = c.maxWidth >= 720 ? 2 : 1;
@@ -37,8 +44,8 @@ class IntegrationGrid extends StatelessWidget {
               SizedBox(
                 width: w,
                 child: IntegrationCard(
-                  provider: p,
-                  status: IntegrationStatus.notConnected,
+                  info: infos[p] ?? IntegrationInfo(provider: p),
+                  deviceCount: devices.where((d) => d.provider == p).length,
                 ),
               ),
           ],
@@ -48,19 +55,40 @@ class IntegrationGrid extends StatelessWidget {
   }
 }
 
-class IntegrationCard extends StatelessWidget {
-  const IntegrationCard({super.key, required this.provider, required this.status});
+class IntegrationCard extends ConsumerWidget {
+  const IntegrationCard({super.key, required this.info, required this.deviceCount});
 
-  final IntegrationProvider provider;
-  final IntegrationStatus status;
+  final IntegrationInfo info;
+  final int deviceCount;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
+    final provider = info.provider;
     final color = hc ? scheme.primary : provider.color;
+
+    final (statusLabel, statusColor) = switch (info.status) {
+      IntegrationStatus.connected => (l.statusConnected, hc ? scheme.primary : const Color(0xFF1F9A55)),
+      IntegrationStatus.error => (l.statusError, scheme.error),
+      _ => (provider.available ? l.statusNotConnected : l.statusComingSoon, scheme.onSurfaceVariant),
+    };
+
+    Future<void> disconnect() async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text(l.disconnectConfirm(provider.displayName)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.disconnect)),
+          ],
+        ),
+      );
+      if (ok == true) await ref.read(homeRepositoryProvider).disconnect(provider);
+    }
 
     return Card(
       child: Padding(
@@ -89,12 +117,16 @@ class IntegrationCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          Icon(Icons.circle,
-                              size: 10, color: scheme.onSurfaceVariant),
+                          Icon(Icons.circle, size: 10, color: statusColor),
                           const SizedBox(width: 6),
-                          Text(l.statusNotConnected,
-                              style: text.bodySmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant)),
+                          Flexible(
+                            child: Text(
+                              info.isConnected
+                                  ? '$statusLabel · ${l.devicesCount(deviceCount)}'
+                                  : statusLabel,
+                              style: text.bodySmall?.copyWith(color: statusColor),
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -105,16 +137,32 @@ class IntegrationCard extends StatelessWidget {
             const SizedBox(height: 14),
             Text(provider.description(l),
                 style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            if (info.accountLabel != null) ...[
+              const SizedBox(height: 6),
+              Text(l.accountLabel(info.accountLabel!), style: text.bodySmall),
+            ],
+            if (info.status == IntegrationStatus.error && info.lastError != null) ...[
+              const SizedBox(height: 6),
+              Text(info.lastError!, style: text.bodySmall?.copyWith(color: scheme.error)),
+            ],
             const SizedBox(height: 18),
             Align(
               alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l.connectComingSoon)),
-                ),
-                icon: const Icon(Icons.link),
-                label: Text(l.connect),
-              ),
+              child: info.isConnected
+                  ? OutlinedButton.icon(
+                      onPressed: disconnect,
+                      icon: const Icon(Icons.link_off),
+                      label: Text(l.disconnect),
+                    )
+                  : FilledButton.icon(
+                      onPressed: provider.available
+                          ? () => showConnectDialog(context, provider)
+                          : () => ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(l.connectComingSoon)),
+                              ),
+                      icon: const Icon(Icons.link),
+                      label: Text(l.connect),
+                    ),
             ),
           ],
         ),
