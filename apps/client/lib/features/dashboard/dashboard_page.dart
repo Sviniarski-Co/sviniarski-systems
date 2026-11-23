@@ -7,6 +7,7 @@ import '../../core/theme/brand.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../integrations/integrations_page.dart';
+import '../shell/brand_mark.dart';
 import '../shell/page_scaffold.dart';
 
 class DashboardPage extends ConsumerWidget {
@@ -83,23 +84,49 @@ class _Hero extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l.motto.toUpperCase(),
-                style: TextStyle(
-                  color: tokens.isHighContrast ? Brand.hcYellow : Brand.copper,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
+              // Marka: emblemat + pełna nazwa aplikacji + motto.
+              Row(
+                children: [
+                  BrandMark(
+                    size: narrow ? 44 : 56,
+                    showText: false,
+                    onDarkBackground: true,
+                  ),
+                  SizedBox(width: narrow ? 14 : 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l.appTitle,
+                            style: (narrow ? text.headlineMedium : text.displaySmall)
+                                ?.copyWith(color: tokens.onHero, height: 1.05),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.motto.toUpperCase(),
+                          style: TextStyle(
+                            color: tokens.isHighContrast
+                                ? Brand.hcYellow
+                                : Brand.copper,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              Semantics(
-                header: true,
-                child: Text(
-                  l.dashboardGreeting(name),
-                  style: (narrow ? text.headlineMedium : text.displaySmall)
-                      ?.copyWith(color: tokens.onHero),
-                ),
+              SizedBox(height: narrow ? 22 : 28),
+              Text(
+                l.dashboardGreeting(name),
+                style: (narrow ? text.titleLarge : text.headlineSmall)
+                    ?.copyWith(color: tokens.onHero),
               ),
               const SizedBox(height: 8),
               Text(
