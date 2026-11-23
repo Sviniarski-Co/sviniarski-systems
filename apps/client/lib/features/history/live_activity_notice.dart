@@ -18,24 +18,42 @@ import 'live_notice_host.dart';
 /// (zapas na opóźnienie sieci i różnicę zegarów). Starsze są tylko w Historii.
 const noticeWindow = Duration(minutes: 2);
 
-/// Rodzaje zdarzeń, o których domownicy dostają powiadomienie na żywo.
-/// Nowy rodzaj powiadomienia = dopisać go tutaj i opisać w [noticeFor].
-const noticeKinds = {
-  'command',
-  'scene_run',
+/// Akcje na urządzeniach: powiadomienie dostają wszyscy domownicy OPRÓCZ
+/// osoby, która je wykonała (ona widzi efekt od razu na kafelku).
+const deviceNoticeKinds = {'command', 'scene_run'};
+
+/// Zmiany dotyczące domu i domowników: powiadomienie dostaje KAŻDA strona,
+/// także autor zmiany (z tekstem „zmieniłeś(-aś)…”).
+const householdNoticeKinds = {
   'member_joined',
   'member_removed',
   'member_role_changed',
+  'home_renamed',
 };
 
-/// Nowe zdarzenia innych domowników, których jeszcze nie pokazaliśmy.
+/// Wszystkie rodzaje zdarzeń z powiadomieniem na żywo.
+/// Nowy rodzaj = dopisać go do jednej z list powyżej i opisać w [noticeFor].
+const noticeKinds = {...deviceNoticeKinds, ...householdNoticeKinds};
+
+/// Czy [me] ma dostać powiadomienie o zdarzeniu [e].
+bool noticeIsFor(ActivityEvent e, String? me) {
+  if (!noticeKinds.contains(e.kind) || e.actorId == null) return false;
+  if (e.actorId != me) return true;
+  // Własne zdarzenie: akcje na urządzeniach — nie. Dołączenie i opuszczenie
+  // domu autor widzi od razu w aplikacji (osobna karta), więc też nie.
+  if (deviceNoticeKinds.contains(e.kind)) return false;
+  if (e.kind == 'member_joined' || e.isSelfLeave) return false;
+  return true;
+}
+
+/// Nowe zdarzenia, których jeszcze nie pokazaliśmy (zasady: [noticeIsFor]).
 ///
 /// [before] i [after] to historia przed i po zmianie (najnowsze pierwsze).
 /// Niczego nie pokazujemy przy pierwszym wczytaniu ani po przełączeniu
 /// domu (dołączenie do domu nie może zalać starymi wpisami) — tylko to,
-/// co dzieje się, gdy aplikacja jest otwarta. Własne zdarzenia i odczyty
-/// czujników pomijamy, a serię (np. ruchy suwakiem) pokazujemy raz.
-List<ActivityEvent> othersNewEvents(
+/// co dzieje się, gdy aplikacja jest otwarta. Odczyty czujników pomijamy,
+/// a serię (np. ruchy suwakiem) pokazujemy raz.
+List<ActivityEvent> newNoticeEvents(
   HomeActivity? before,
   HomeActivity after,
   String? me, {
@@ -48,16 +66,14 @@ List<ActivityEvent> othersNewEvents(
     for (final e in after.events)
       if (e.id > known &&
           e.createdAt.isAfter(since) &&
-          noticeKinds.contains(e.kind) &&
-          e.actorId != null &&
-          e.actorId != me)
+          noticeIsFor(e, me))
         e,
   ];
   return collapseBursts(fresh).reversed.toList();
 }
 
-/// Treść karty dla zdarzenia innego domownika. Jedyne miejsce, które
-/// decyduje, jak wygląda dane powiadomienie.
+/// Treść karty dla zdarzenia. Jedyne miejsce, które decyduje, jak wygląda
+/// dane powiadomienie — autor zmiany dostaje tekst w drugiej osobie.
 LiveNotice noticeFor(
   AppLocalizations l,
   ActivityEvent e,
@@ -68,6 +84,7 @@ LiveNotice noticeFor(
   final member = members[e.actorId];
   final who = member?.label ?? l.historySomeone;
   final name = e.str('name') ?? l.historySomeone;
+  final mine = e.actorId != null && e.actorId == me;
   switch (e.kind) {
     case 'member_joined':
       return LiveNotice(
@@ -82,7 +99,11 @@ LiveNotice noticeFor(
       return LiveNotice(
         id: e.id,
         who: e.isSelfLeave ? name : who,
-        what: e.isSelfLeave ? l.noticeMemberLeft : l.noticeMemberRemoved(name),
+        what: e.isSelfLeave
+            ? l.noticeMemberLeft
+            : mine
+                ? l.noticeYouRemoved(name)
+                : l.noticeMemberRemoved(name),
         icon: e.isSelfLeave ? Icons.logout : Icons.person_remove,
         avatarUrl: member?.avatarUrl,
       );
@@ -93,8 +114,21 @@ LiveNotice noticeFor(
         id: e.id,
         who: who,
         // Osoba, której rolę zmieniono, dostaje to po swojemu.
-        what: e.str('user') == me ? l.noticeYourRole(roleText) : l.noticeRoleChanged(name, roleText),
+        what: e.str('user') == me
+            ? l.noticeYourRole(roleText)
+            : mine
+                ? l.noticeYouChangedRole(name, roleText)
+                : l.noticeRoleChanged(name, roleText),
         icon: Icons.admin_panel_settings,
+        avatarUrl: member?.avatarUrl,
+      );
+    case 'home_renamed':
+      final to = e.str('to') ?? '';
+      return LiveNotice(
+        id: e.id,
+        who: who,
+        what: mine ? l.noticeYouRenamedHome(to) : l.noticeHomeRenamed(to),
+        icon: Icons.home_outlined,
         avatarUrl: member?.avatarUrl,
       );
     default:
@@ -109,8 +143,8 @@ LiveNotice noticeFor(
   }
 }
 
-/// Wywoływane w budowaniu powłoki aplikacji: gdy inny domownik czegoś użyje
-/// albo dołączy do domu, pokazuje małą kartę w rogu ekranu.
+/// Wywoływane w budowaniu powłoki aplikacji: nowe zdarzenia w domu
+/// (zasady: [noticeIsFor]) pokazuje jako małe karty w rogu ekranu.
 void listenForOthersActivity(WidgetRef ref, BuildContext context) {
   // Domownicy i urządzenia muszą być wczytane zawsze, a nie dopiero po
   // wejściu w Ustawienia/Historię — inaczej powiadomienie nie zna nicku
@@ -122,7 +156,7 @@ void listenForOthersActivity(WidgetRef ref, BuildContext context) {
     final after = next.value;
     if (after == null) return;
     final me = ref.read(authRepositoryProvider).currentUser?.id;
-    final fresh = othersNewEvents(prev?.value, after, me);
+    final fresh = newNoticeEvents(prev?.value, after, me);
     if (fresh.isEmpty) return;
 
     final l = AppLocalizations.of(context);

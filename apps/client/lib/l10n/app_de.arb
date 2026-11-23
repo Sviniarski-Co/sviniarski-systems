@@ -351,5 +351,9 @@
   "noticeRoleChanged": "hat die Rolle geändert: {name} – {role}",
   "noticeYourRole": "hat deine Rolle geändert: {role}",
   "noticeYouLeft": "Du hast „{home}“ verlassen",
-  "noticeYouWereRemoved": "Du wurdest aus „{home}“ entfernt"
+  "noticeYouWereRemoved": "Du wurdest aus „{home}“ entfernt",
+  "noticeYouRemoved": "du hast {name} aus dem Zuhause entfernt",
+  "noticeYouChangedRole": "du hast die Rolle geändert: {name} – {role}",
+  "noticeHomeRenamed": "hat das Zuhause in „{home}“ umbenannt",
+  "noticeYouRenamedHome": "du hast das Zuhause in „{home}“ umbenannt"
 }

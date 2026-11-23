@@ -351,5 +351,9 @@
   "noticeRoleChanged": "змінив(-ла) роль: {name} – {role}",
   "noticeYourRole": "змінив(-ла) вашу роль на: {role}",
   "noticeYouLeft": "Ви залишили дім «{home}»",
-  "noticeYouWereRemoved": "Вас видалено з дому «{home}»"
+  "noticeYouWereRemoved": "Вас видалено з дому «{home}»",
+  "noticeYouRemoved": "ви видалили з дому: {name}",
+  "noticeYouChangedRole": "ви змінили роль: {name} – {role}",
+  "noticeHomeRenamed": "перейменував(-ла) дім на «{home}»",
+  "noticeYouRenamedHome": "ви перейменували дім на «{home}»"
 }
