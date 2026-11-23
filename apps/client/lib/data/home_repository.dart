@@ -149,21 +149,72 @@ class SupabaseHomeRepository extends HomeRepository {
 
   @override
   Stream<List<Home>> watchHomes() {
-    // Rola pochodzi z home_members, nazwa z homes – łączymy oba strumienie.
-    final members = _db
-        .from('home_members')
-        .stream(primaryKey: ['home_id', 'user_id'])
-        .eq('user_id', _uid ?? '');
-    return members.asyncMap((rows) async {
-      if (rows.isEmpty) return <Home>[];
-      final ids = [for (final r in rows) r['home_id'] as String];
-      final homes = await _db.from('homes').select('id, name, created_at').inFilter('id', ids).order('created_at');
+    // Rola pochodzi z home_members, nazwa z homes — oba strumienie na żywo,
+    // więc zmiana nazwy domu od razu pojawia się na każdym urządzeniu.
+    final uid = _uid ?? '';
+    List<Map<String, dynamic>>? memberRows;
+    final homesById = <String, Map<String, dynamic>>{};
+    var homesLoaded = false;
+    StreamSubscription<List<Map<String, dynamic>>>? subMembers;
+    StreamSubscription<List<Map<String, dynamic>>>? subHomes;
+    late final StreamController<List<Home>> out;
+
+    void emit() {
+      final rows = memberRows;
+      if (rows == null || !homesLoaded || out.isClosed) return;
       final roles = {for (final r in rows) r['home_id'] as String: HomeRole.fromDb(r['role'] as String?)};
-      return [
-        for (final h in homes)
-          Home(id: h['id'] as String, name: h['name'] as String, role: roles[h['id']] ?? HomeRole.guest),
+      final list = [
+        for (final id in roles.keys)
+          if (homesById[id] != null)
+            (homesById[id]!, Home(id: id, name: homesById[id]!['name'] as String, role: roles[id]!)),
+      ]..sort((a, b) => (a.$1['created_at'] as String? ?? '').compareTo(b.$1['created_at'] as String? ?? ''));
+      out.add([for (final h in list) h.$2]);
+    }
+
+    Future<void> onMembers(List<Map<String, dynamic>> rows) async {
+      memberRows = rows;
+      // Nowo dołączony dom: jego wiersz nie zmienił się, więc strumień domów
+      // go nie przyśle — dociągamy brakujące jednym zapytaniem.
+      final missing = [
+        for (final r in rows)
+          if (!homesById.containsKey(r['home_id'])) r['home_id'] as String,
       ];
-    });
+      if (missing.isNotEmpty) {
+        try {
+          final fetched = await _db.from('homes').select('id, name, created_at').inFilter('id', missing);
+          for (final h in fetched) {
+            homesById[h['id'] as String] = h;
+          }
+        } catch (_) {}
+      }
+      emit();
+    }
+
+    out = StreamController<List<Home>>(
+      onListen: () {
+        subMembers = _db
+            .from('home_members')
+            .stream(primaryKey: ['home_id', 'user_id'])
+            .eq('user_id', uid)
+            .listen((rows) => onMembers(rows), onError: out.addError);
+        subHomes = _db.from('homes').stream(primaryKey: ['id']).listen((rows) {
+          for (final h in rows) {
+            homesById[h['id'] as String] = h;
+          }
+          homesLoaded = true;
+          emit();
+        }, onError: (Object e) {
+          // Bez Realtime na tabeli domów lista nadal działa (bez nazw na żywo).
+          homesLoaded = true;
+          emit();
+        });
+      },
+      onCancel: () async {
+        await subMembers?.cancel();
+        await subHomes?.cancel();
+      },
+    );
+    return out.stream;
   }
 
   @override
