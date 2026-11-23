@@ -43,7 +43,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final auth = ref.read(authRepositoryProvider);
     try {
       if (_signUp) {
-        final r = await auth.signUp(_email.text.trim(), _password.text);
+        final r = await auth.signUp(
+          _email.text.trim(),
+          _password.text,
+          locale: Localizations.localeOf(context).languageCode,
+        );
         if (r == SignUpResult.confirmEmail && mounted) {
           setState(() => _info = l.checkEmailConfirm);
         }
