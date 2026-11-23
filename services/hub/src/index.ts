@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { config, corsOrigins } from './config.ts';
 import { SuplaConnector } from './connectors/supla.ts';
 import { EwelinkConnector } from './connectors/ewelink.ts';
+import { DemoConnector, demoDevices } from './connectors/demo.ts';
+import { canControl, commandSchema, runCommand } from './commands.ts';
 import type { Connector, Provider } from './connectors/types.ts';
 import { createVault } from './crypto.ts';
 import { signState, verifyState } from './oauth-state.ts';
@@ -22,6 +24,7 @@ const supla = new SuplaConnector(config);
 const connectors: Record<Provider, Connector> = {
   supla,
   ewelink: new EwelinkConnector(config),
+  demo: new DemoConnector(),
 };
 
 // Pełne działanie wymaga Supabase i klucza szyfrowania. Bez nich Hub
@@ -62,7 +65,9 @@ async function requireUser(req: FastifyRequest): Promise<string> {
 }
 
 function providerParam(value: string): Provider {
-  if (value !== 'supla' && value !== 'ewelink') throw new HttpError(404, 'unknown_provider');
+  if (value !== 'supla' && value !== 'ewelink' && value !== 'demo') {
+    throw new HttpError(404, 'unknown_provider');
+  }
   return value;
 }
 
@@ -133,6 +138,24 @@ app.post('/v1/integrations/supla/token', async (req) => {
   await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'supla' }, actor: userId });
   sync.syncSoon(integrationId, 0);
   return { integrationId, devices: devices.length };
+});
+
+/** Dom demonstracyjny: przykładowe urządzenia do wypróbowania aplikacji. */
+app.post<{ Body: { homeId?: string } }>('/v1/integrations/demo/connect', async (req) => {
+  const { store, vault } = services();
+  const userId = await requireUser(req);
+  const homeId = await store.adminHome(userId, req.body?.homeId);
+  const integrationId = await store.saveIntegration({
+    homeId,
+    provider: 'demo',
+    userId,
+    accountLabel: 'Sviniarski Demo',
+    ciphertext: vault.encrypt({ accessToken: 'demo' }),
+  });
+  await store.syncDevices({ id: integrationId, home_id: homeId, provider: 'demo', status: 'connected' }, demoDevices);
+  await store.setStatus(integrationId, 'connected');
+  await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'demo' }, actor: userId });
+  return { integrationId, devices: demoDevices.length };
 });
 
 /** OAuth krok 1: adres strony zgody dostawcy. */
@@ -209,39 +232,44 @@ app.delete<{ Params: { provider: string }; Querystring: { homeId?: string } }>(
 
 // ───────────────────────── Sterowanie ─────────────────────────
 
-const commandSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('turn_on') }),
-  z.object({ kind: z.literal('turn_off') }),
-  z.object({ kind: z.literal('toggle') }),
-  z.object({ kind: z.literal('set_brightness'), value: z.number().min(0).max(100) }),
-  z.object({ kind: z.literal('set_position'), value: z.number().min(0).max(100) }),
-  z.object({ kind: z.literal('stop') }),
-  z.object({ kind: z.literal('open') }),
-  z.object({ kind: z.literal('close') }),
-  z.object({ kind: z.literal('open_close') }),
-]);
-
 app.post<{ Params: { id: string } }>('/v1/devices/:id/command', async (req) => {
   const { store, sync } = services();
   const userId = await requireUser(req);
   const command = commandSchema.parse(req.body);
   const device = await store.device(req.params.id);
   if (!device) throw new HttpError(404, 'device_not_found');
-  const role = await store.role(userId, device.home_id);
-  if (!role || role === 'guest') throw new HttpError(403, 'forbidden');
+  if (!canControl(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
 
-  const integration = await store.integration(device.integration_id);
-  if (!integration) throw new HttpError(409, 'integration_not_connected');
-  const tokens = await sync.tokensFor(integration, integration.ciphertext);
-  try {
-    await connectors[device.provider].execute(tokens, device.external_id, command);
-  } catch (e) {
-    app.log.warn({ err: e, device: device.id }, 'command failed');
-    throw new HttpError(502, 'provider_command_failed');
-  }
+  await runCommand({ store, sync, connectors }, device, command);
   await store.logEvent({ homeId: device.home_id, deviceId: device.id, kind: 'command', payload: command, actor: userId });
-  sync.syncSoon(integration.id);
   return { ok: true };
+});
+
+/** Uruchamia scenę: wszystkie polecenia naraz, niezależnie od marki urządzeń. */
+app.post<{ Params: { id: string } }>('/v1/scenes/:id/run', async (req) => {
+  const { store, sync } = services();
+  const userId = await requireUser(req);
+  const scene = await store.scene(req.params.id);
+  if (!scene) throw new HttpError(404, 'scene_not_found');
+  if (!canControl(await store.role(userId, scene.home_id))) throw new HttpError(403, 'forbidden');
+
+  const results = await Promise.allSettled(
+    (scene.actions ?? []).map(async (action) => {
+      const command = commandSchema.parse(action.command);
+      const device = await store.device(action.device_id);
+      // Urządzenie musi należeć do tego samego domu co scena.
+      if (!device || device.home_id !== scene.home_id) throw new HttpError(404, 'device_not_found');
+      await runCommand({ store, sync, connectors }, device, command);
+    }),
+  );
+  const failed = results.filter((r) => r.status === 'rejected').length;
+  await store.logEvent({
+    homeId: scene.home_id,
+    kind: 'scene_run',
+    payload: { scene: scene.id, name: scene.name, failed },
+    actor: userId,
+  });
+  return { ok: failed === 0, total: results.length, failed };
 });
 
 // ───────────────────────── Start ─────────────────────────
