@@ -6,7 +6,10 @@ import '../../data/device_control.dart';
 import '../../data/home_context.dart';
 import '../../domain/device.dart';
 import '../../l10n/gen/app_localizations.dart';
+import 'package:go_router/go_router.dart';
+
 import '../shared/labels.dart';
+import 'device_controls.dart';
 
 /// Kafelek urządzenia. Kontrolki zależą od typu, nie od marki –
 /// przekaźnik Supli i Sonoff wyglądają i działają tak samo.
@@ -88,7 +91,7 @@ class DeviceTile extends ConsumerWidget {
         const SizedBox(height: 4),
         IgnorePointer(
           ignoring: !canControl,
-          child: _Controls(device: d, send: send),
+          child: DeviceControls(device: d, send: send),
         ),
       ],
     );
@@ -102,7 +105,11 @@ class DeviceTile extends ConsumerWidget {
         color: tileColor,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: switchable ? () => send(const DeviceCommand.toggle()) : null,
+          // Przełączalne: dotknięcie przełącza. Pozostałe: otwiera szczegóły.
+          onTap: switchable
+              ? () => send(const DeviceCommand.toggle())
+              : () => context.go('/devices/${d.id}'),
+          onLongPress: () => context.go('/devices/${d.id}'),
           child: Padding(padding: const EdgeInsets.all(16), child: body),
         ),
       ),
@@ -113,10 +120,13 @@ class DeviceTile extends ConsumerWidget {
         DeviceType.light ||
         DeviceType.socket ||
         DeviceType.switchRelay ||
-        DeviceType.dimmer =>
+        DeviceType.dimmer ||
+        DeviceType.rgbLight ||
+        DeviceType.thermostat =>
           d.isOn,
         DeviceType.rollerShutter => (d.position ?? 0) > 0,
-        DeviceType.gate => d.closed == false,
+        DeviceType.gate || DeviceType.garageDoor || DeviceType.lock => d.closed == false,
+        DeviceType.sensor => d.closed == false || d.detected == true,
         _ => d.online,
       };
 }
@@ -141,6 +151,8 @@ class _DeviceMenu extends ConsumerWidget {
         icon: const Icon(Icons.more_vert, size: 20),
         onSelected: (v) async {
           switch (v) {
+            case 'details':
+              context.go('/devices/${device.id}');
             case 'fav':
               await guarded(context, () => control.setFavorite(device, !device.isFavorite));
             case 'rename':
@@ -158,6 +170,14 @@ class _DeviceMenu extends ConsumerWidget {
           }
         },
         itemBuilder: (_) => [
+          PopupMenuItem(
+            value: 'details',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.insights_outlined),
+              title: Text(l.details),
+            ),
+          ),
           PopupMenuItem(
             value: 'fav',
             child: ListTile(
@@ -190,215 +210,6 @@ class _DeviceMenu extends ConsumerWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _Controls extends StatelessWidget {
-  const _Controls({required this.device, required this.send});
-  final Device device;
-  final Future<void> Function(DeviceCommand) send;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
-    final d = device;
-    final enabled = d.online;
-
-    switch (d.type) {
-      case DeviceType.light:
-      case DeviceType.socket:
-      case DeviceType.switchRelay:
-        return Row(
-          children: [
-            Expanded(child: Text(d.isOn ? l.deviceOn : l.deviceOff, style: muted)),
-            Switch(
-              value: d.isOn,
-              onChanged: enabled
-                  ? (v) => send(v ? const DeviceCommand.turnOn() : const DeviceCommand.turnOff())
-                  : null,
-            ),
-          ],
-        );
-
-      case DeviceType.dimmer:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    d.isOn ? '${l.brightnessLabel} ${d.brightness ?? 100}%' : l.deviceOff,
-                    style: muted,
-                  ),
-                ),
-                Switch(
-                  value: d.isOn,
-                  onChanged: enabled
-                      ? (v) => send(v ? const DeviceCommand.turnOn() : const DeviceCommand.turnOff())
-                      : null,
-                ),
-              ],
-            ),
-            _PercentSlider(
-              label: l.brightnessLabel,
-              value: d.isOn ? (d.brightness ?? 100) : 0,
-              enabled: enabled,
-              onCommit: (v) => send(DeviceCommand.setBrightness(v)),
-            ),
-          ],
-        );
-
-      case DeviceType.rollerShutter:
-        final pos = d.position ?? 0;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.positionOpen(pos), style: muted),
-            _PercentSlider(
-              label: l.positionOpen(pos),
-              value: pos,
-              enabled: enabled,
-              onCommit: (v) => send(DeviceCommand.setPosition(v)),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton.outlined(
-                  tooltip: l.actionClose,
-                  onPressed: enabled ? () => send(const DeviceCommand.setPosition(0)) : null,
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                ),
-                IconButton.outlined(
-                  tooltip: l.actionStop,
-                  onPressed: enabled ? () => send(const DeviceCommand.stop()) : null,
-                  icon: const Icon(Icons.stop),
-                ),
-                IconButton.outlined(
-                  tooltip: l.actionOpen,
-                  onPressed: enabled ? () => send(const DeviceCommand.setPosition(100)) : null,
-                  icon: const Icon(Icons.keyboard_arrow_up),
-                ),
-              ],
-            ),
-          ],
-        );
-
-      case DeviceType.gate:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              switch (d.closed) {
-                true => l.stateClosed,
-                false => l.stateOpen,
-                null => '—',
-              },
-              style: muted,
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: enabled ? () => send(const DeviceCommand.openClose()) : null,
-              icon: const Icon(Icons.swap_vert),
-              label: Text(l.actionOpenClose),
-            ),
-          ],
-        );
-
-      case DeviceType.thermometer:
-      case DeviceType.humidity:
-        final t = d.temperature;
-        final h = d.humidity;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (t != null)
-              Text('${t.toStringAsFixed(1)} °C',
-                  style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-            if (h != null)
-              Text(l.humidityLabel(h.toStringAsFixed(0)),
-                  style: t == null
-                      ? text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)
-                      : muted),
-          ],
-        );
-
-      case DeviceType.energyMeter:
-        final p = d.power;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              p == null
-                  ? '—'
-                  : p >= 1000
-                      ? '${(p / 1000).toStringAsFixed(2)} kW'
-                      : '${p.toStringAsFixed(0)} W',
-              style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            Text(l.powerLabel, style: muted),
-          ],
-        );
-
-      case DeviceType.sensor:
-        return Text(
-          switch (d.closed) {
-            true => l.stateClosed,
-            false => l.stateOpen,
-            null => '—',
-          },
-          style: muted,
-        );
-
-      case DeviceType.other:
-        return const SizedBox.shrink();
-    }
-  }
-}
-
-/// Suwak, który wysyła polecenie dopiero po puszczeniu (nie zalewa API).
-class _PercentSlider extends StatefulWidget {
-  const _PercentSlider({
-    required this.label,
-    required this.value,
-    required this.enabled,
-    required this.onCommit,
-  });
-
-  final String label;
-  final int value;
-  final bool enabled;
-  final ValueChanged<int> onCommit;
-
-  @override
-  State<_PercentSlider> createState() => _PercentSliderState();
-}
-
-class _PercentSliderState extends State<_PercentSlider> {
-  double? _dragging;
-
-  @override
-  Widget build(BuildContext context) {
-    final v = (_dragging ?? widget.value.toDouble()).clamp(0, 100).toDouble();
-    return Semantics(
-      label: widget.label,
-      child: Slider(
-        value: v,
-        max: 100,
-        divisions: 20,
-        label: '${v.round()}%',
-        onChanged: widget.enabled ? (x) => setState(() => _dragging = x) : null,
-        onChangeEnd: widget.enabled
-            ? (x) {
-                setState(() => _dragging = null);
-                widget.onCommit(x.round());
-              }
-            : null,
       ),
     );
   }
