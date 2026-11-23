@@ -114,7 +114,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!split) ...[
-                  const Center(child: BrandMark(size: 56, showMotto: true)),
+                  const Center(child: BrandMark(size: 56)),
                   const SizedBox(height: 40),
                 ],
                 Semantics(
@@ -281,7 +281,7 @@ class _HeroPanel extends StatelessWidget {
               const BrandMark(size: 48, showText: false, onDarkBackground: true),
               const Spacer(),
               Text(
-                'Sviniarski\nSystems',
+                'Sviniarski',
                 style: text.displayMedium?.copyWith(color: tokens.onHero, height: 1.05),
               ),
               const SizedBox(height: 16),
@@ -298,8 +298,8 @@ class _HeroPanel extends StatelessWidget {
                 l.motto,
                 style: text.titleLarge?.copyWith(
                   color: tokens.onHero.withValues(alpha: 0.85),
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.3,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 8,
                 ),
               ),
               const SizedBox(height: 32),

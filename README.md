@@ -2,9 +2,9 @@
 
 <img src="docs/assets/logo.webp" alt="Sviniarski Systems Logo" width="200"/>
 
-# Sviniarski Systems
+# Sviniarski
 
-### innovations for all generations
+### S Y S T E M S
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev/)
