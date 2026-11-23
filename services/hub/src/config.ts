@@ -5,6 +5,10 @@ const schema = z.object({
   HOST: z.string().default('0.0.0.0'),
   /** Dozwolone originy klienta (oddzielone przecinkami). */
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  /** Publiczny adres Huba (np. przez Cloudflare Tunnel) — do redirect_uri OAuth. */
+  HUB_PUBLIC_URL: z.string().url().default('http://localhost:8787'),
+  /** Co ile sekund odpytywać dostawców bez powiadomień (Supla). */
+  SYNC_INTERVAL_SECONDS: z.coerce.number().min(5).default(15),
 
   SUPABASE_URL: z.string().url().optional(),
   /** Klucz secret/service role — TYLKO w Hubie, nigdy w aplikacji klienckiej. */
