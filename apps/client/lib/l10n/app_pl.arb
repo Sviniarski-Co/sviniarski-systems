@@ -509,5 +509,13 @@
   "twoFactorEnabledMsg": "Logowanie dwuetapowe jest włączone",
   "twoFactorDisabledMsg": "Logowanie dwuetapowe zostało wyłączone",
   "twoFactorDisableConfirm": "Wyłączyć logowanie dwuetapowe? Do zalogowania wystarczy wtedy samo hasło.",
-  "twoFactorDemo": "Dostępne po podłączeniu serwera kont (Supabase)."
+  "twoFactorDemo": "Dostępne po podłączeniu serwera kont (Supabase).",
+  "twoFactorDisableNeedsCode": "Aby potwierdzić, że to Ty, wpisz aktualny kod z aplikacji uwierzytelniającej.",
+  "setPassword": "Ustaw hasło",
+  "noPasswordYet": "Brak – logujesz się przez Google",
+  "setPasswordIntro": "Ustaw hasło, aby logować się także e-mailem. Dla bezpieczeństwa wyślemy kod na adres e-mail Twojego konta.",
+  "sendEmailCode": "Wyślij kod",
+  "emailCodeSent": "Wysłaliśmy kod na adres e-mail Twojego konta. Wpisz go poniżej razem z nowym hasłem.",
+  "emailCode": "Kod z e-maila",
+  "wrongEmailCode": "Kod z e-maila jest nieprawidłowy albo wygasł"
 }

@@ -18,7 +18,6 @@ class SecuritySection extends ConsumerStatefulWidget {
 }
 
 class _SecuritySectionState extends ConsumerState<SecuritySection> {
-  bool _busy = false;
 
   Future<void> _enable() async {
     final l = AppLocalizations.of(context);
@@ -32,27 +31,11 @@ class _SecuritySectionState extends ConsumerState<SecuritySection> {
 
   Future<void> _disable() async {
     final l = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final done = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.twoFactorTitle),
-        content: Text(l.twoFactorDisableConfirm),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l.twoFactorDisable)),
-        ],
-      ),
+      builder: (_) => const _DisableDialog(),
     );
-    if (confirmed != true || !mounted) return;
-    setState(() => _busy = true);
-    await guarded(context, () async {
-      await ref.read(authRepositoryProvider).disableTwoFactor();
-      if (mounted) showSnack(context, l.twoFactorDisabledMsg);
-    });
-    if (mounted) setState(() => _busy = false);
+    if (done == true && mounted) showSnack(context, l.twoFactorDisabledMsg);
   }
 
   @override
@@ -89,14 +72,109 @@ class _SecuritySectionState extends ConsumerState<SecuritySection> {
             if (!auth.isDemo)
               on
                   ? OutlinedButton(
-                      onPressed: _busy ? null : _disable,
+                      onPressed: _disable,
                       child: Text(l.twoFactorDisable))
                   : FilledButton(
-                      onPressed: _busy ? null : _enable,
+                      onPressed: _enable,
                       child: Text(l.twoFactorEnable)),
           ],
         );
       },
+    );
+  }
+}
+
+/// Wyłączenie 2FA wymaga aktualnego kodu z aplikacji — samo bycie
+/// zalogowanym (np. cudzy dostęp do odblokowanego telefonu) nie wystarczy.
+class _DisableDialog extends ConsumerStatefulWidget {
+  const _DisableDialog();
+
+  @override
+  ConsumerState<_DisableDialog> createState() => _DisableDialogState();
+}
+
+class _DisableDialogState extends ConsumerState<_DisableDialog> {
+  final _code = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l = AppLocalizations.of(context);
+    final code = _code.text.trim();
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      setState(() => _error = l.twoFactorCodeFormat);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).disableTwoFactor(code);
+      if (mounted) Navigator.pop(context, true);
+    } on InvalidCodeException {
+      _code.clear();
+      if (mounted) setState(() => _error = l.twoFactorInvalid);
+    } catch (_) {
+      if (mounted) setState(() => _error = l.genericError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.twoFactorTitle),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.twoFactorDisableConfirm),
+            const SizedBox(height: 8),
+            Text(l.twoFactorDisableNeedsCode),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _code,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 6,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(letterSpacing: 8),
+              decoration: InputDecoration(
+                labelText: l.twoFactorCode,
+                counterText: '',
+                errorText: _error,
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context, false),
+            child: Text(l.cancel)),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
+          ),
+          child: Text(l.twoFactorDisable),
+        ),
+      ],
     );
   }
 }

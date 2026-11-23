@@ -1019,4 +1019,31 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get twoFactorDemo =>
       'Dostępne po podłączeniu serwera kont (Supabase).';
+
+  @override
+  String get twoFactorDisableNeedsCode =>
+      'Aby potwierdzić, że to Ty, wpisz aktualny kod z aplikacji uwierzytelniającej.';
+
+  @override
+  String get setPassword => 'Ustaw hasło';
+
+  @override
+  String get noPasswordYet => 'Brak – logujesz się przez Google';
+
+  @override
+  String get setPasswordIntro =>
+      'Ustaw hasło, aby logować się także e-mailem. Dla bezpieczeństwa wyślemy kod na adres e-mail Twojego konta.';
+
+  @override
+  String get sendEmailCode => 'Wyślij kod';
+
+  @override
+  String get emailCodeSent =>
+      'Wysłaliśmy kod na adres e-mail Twojego konta. Wpisz go poniżej razem z nowym hasłem.';
+
+  @override
+  String get emailCode => 'Kod z e-maila';
+
+  @override
+  String get wrongEmailCode => 'Kod z e-maila jest nieprawidłowy albo wygasł';
 }

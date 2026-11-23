@@ -184,10 +184,10 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.lock_outline),
           title: Text(l.password),
-          subtitle: const Text('••••••••'),
+          subtitle: Text(_repo.hasPassword ? '••••••••' : l.noPasswordYet),
           trailing: OutlinedButton(
             onPressed: auth.isDemo ? null : _changePassword,
-            child: Text(l.changePassword),
+            child: Text(_repo.hasPassword ? l.changePassword : l.setPassword),
           ),
         ),
         const SizedBox(height: 12),
@@ -220,7 +220,27 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   final _next = TextEditingController();
   final _repeat = TextEditingController();
   bool _busy = false;
+  bool _codeSent = false;
   String? _error;
+
+  /// Konto bez hasła (np. założone przez Google) potwierdza się kodem z e-maila.
+  bool get _hasPassword => widget.repo.hasPassword;
+
+  Future<void> _sendCode() async {
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repo.sendPasswordCode();
+      if (mounted) setState(() => _codeSent = true);
+    } catch (_) {
+      if (mounted) setState(() => _error = l.genericError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -238,13 +258,19 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       _error = null;
     });
     try {
-      await widget.repo.changePassword(_current.text, _next.text);
+      if (_hasPassword) {
+        await widget.repo.changePassword(_current.text, _next.text);
+      } else {
+        await widget.repo.setPassword(_next.text, _current.text);
+      }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);
       messenger.showSnackBar(SnackBar(content: Text(l.passwordChanged)));
     } on WrongPasswordException {
       setState(() => _error = l.wrongPassword);
+    } on WrongCodeException {
+      setState(() => _error = l.wrongEmailCode);
     } catch (_) {
       setState(() => _error = l.genericError);
     } finally {
@@ -267,7 +293,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
           ),
         );
     return AlertDialog(
-      title: Text(l.changePassword),
+      title: Text(_hasPassword ? l.changePassword : l.setPassword),
       content: SizedBox(
         width: 380,
         child: Form(
@@ -275,8 +301,34 @@ class _PasswordDialogState extends State<_PasswordDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              field(_current, l.currentPassword, (v) => (v ?? '').isEmpty ? l.authErrorGeneric : null,
-                  const [AutofillHints.password]),
+              if (_hasPassword)
+                field(_current, l.currentPassword, (v) => (v ?? '').isEmpty ? l.authErrorGeneric : null,
+                    const [AutofillHints.password])
+              else ...[
+                Text(_codeSent ? l.emailCodeSent : l.setPasswordIntro),
+                const SizedBox(height: 12),
+                if (!_codeSent)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: _busy ? null : _sendCode,
+                      icon: const Icon(Icons.mark_email_unread_outlined),
+                      label: Text(l.sendEmailCode),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TextFormField(
+                      controller: _current,
+                      keyboardType: TextInputType.number,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      decoration: InputDecoration(labelText: l.emailCode),
+                      validator: (v) => (v ?? '').trim().isEmpty ? l.wrongEmailCode : null,
+                    ),
+                  ),
+                const SizedBox(height: 12),
+              ],
               field(_next, l.newPassword, (v) => (v ?? '').length < 8 ? l.passwordTooShort : null,
                   const [AutofillHints.newPassword]),
               field(_repeat, l.repeatPassword, (v) => v != _next.text ? l.passwordsDontMatch : null,
@@ -289,7 +341,10 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       ),
       actions: [
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.cancel)),
-        FilledButton(onPressed: _busy ? null : _submit, child: Text(l.save)),
+        FilledButton(
+          onPressed: _busy || (!_hasPassword && !_codeSent) ? null : _submit,
+          child: Text(l.save),
+        ),
       ],
     );
   }

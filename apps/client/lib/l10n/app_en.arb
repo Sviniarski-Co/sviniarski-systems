@@ -297,5 +297,13 @@
   "twoFactorEnabledMsg": "Two-step sign-in is on",
   "twoFactorDisabledMsg": "Two-step sign-in has been turned off",
   "twoFactorDisableConfirm": "Turn off two-step sign-in? Your password alone will then be enough to sign in.",
-  "twoFactorDemo": "Available once the account server (Supabase) is connected."
+  "twoFactorDemo": "Available once the account server (Supabase) is connected.",
+  "twoFactorDisableNeedsCode": "To confirm it is you, enter the current code from your authenticator app.",
+  "setPassword": "Set password",
+  "noPasswordYet": "None – you sign in with Google",
+  "setPasswordIntro": "Set a password to also sign in with your e-mail. For security, we will send a code to your account e-mail.",
+  "sendEmailCode": "Send code",
+  "emailCodeSent": "We sent a code to your account e-mail. Enter it below with your new password.",
+  "emailCode": "Code from the e-mail",
+  "wrongEmailCode": "The e-mail code is wrong or has expired"
 }

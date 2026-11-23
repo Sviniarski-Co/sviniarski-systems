@@ -1021,4 +1021,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get twoFactorDemo =>
       'Verfügbar, sobald der Kontoserver (Supabase) verbunden ist.';
+
+  @override
+  String get twoFactorDisableNeedsCode =>
+      'Gib zur Bestätigung den aktuellen Code aus deiner Authenticator-App ein.';
+
+  @override
+  String get setPassword => 'Passwort festlegen';
+
+  @override
+  String get noPasswordYet => 'Keins – du meldest dich mit Google an';
+
+  @override
+  String get setPasswordIntro =>
+      'Lege ein Passwort fest, um dich auch per E-Mail anzumelden. Zur Sicherheit senden wir einen Code an die E-Mail-Adresse deines Kontos.';
+
+  @override
+  String get sendEmailCode => 'Code senden';
+
+  @override
+  String get emailCodeSent =>
+      'Wir haben einen Code an die E-Mail-Adresse deines Kontos gesendet. Gib ihn unten mit deinem neuen Passwort ein.';
+
+  @override
+  String get emailCode => 'Code aus der E-Mail';
+
+  @override
+  String get wrongEmailCode =>
+      'Der Code aus der E-Mail ist falsch oder abgelaufen';
 }

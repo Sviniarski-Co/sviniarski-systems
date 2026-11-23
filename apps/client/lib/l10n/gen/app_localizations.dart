@@ -1889,6 +1889,54 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Dostępne po podłączeniu serwera kont (Supabase).'**
   String get twoFactorDemo;
+
+  /// No description provided for @twoFactorDisableNeedsCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aby potwierdzić, że to Ty, wpisz aktualny kod z aplikacji uwierzytelniającej.'**
+  String get twoFactorDisableNeedsCode;
+
+  /// No description provided for @setPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustaw hasło'**
+  String get setPassword;
+
+  /// No description provided for @noPasswordYet.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak – logujesz się przez Google'**
+  String get noPasswordYet;
+
+  /// No description provided for @setPasswordIntro.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustaw hasło, aby logować się także e-mailem. Dla bezpieczeństwa wyślemy kod na adres e-mail Twojego konta.'**
+  String get setPasswordIntro;
+
+  /// No description provided for @sendEmailCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyślij kod'**
+  String get sendEmailCode;
+
+  /// No description provided for @emailCodeSent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysłaliśmy kod na adres e-mail Twojego konta. Wpisz go poniżej razem z nowym hasłem.'**
+  String get emailCodeSent;
+
+  /// No description provided for @emailCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod z e-maila'**
+  String get emailCode;
+
+  /// No description provided for @wrongEmailCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod z e-maila jest nieprawidłowy albo wygasł'**
+  String get wrongEmailCode;
 }
 
 class _AppLocalizationsDelegate

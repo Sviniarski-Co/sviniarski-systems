@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/auth/auth_repository.dart';
+import '../core/config.dart';
 
 /// Profil zalogowanego użytkownika — wspólny dla wszystkich jego urządzeń.
 @immutable
@@ -51,6 +52,11 @@ class WrongPasswordException implements Exception {
   const WrongPasswordException();
 }
 
+/// Kod z e-maila jest błędny albo wygasł.
+class WrongCodeException implements Exception {
+  const WrongCodeException();
+}
+
 class PhotoTooLargeException implements Exception {
   const PhotoTooLargeException();
 }
@@ -65,6 +71,16 @@ abstract class AccountRepository {
 
   /// Sprawdza obecne hasło, potem ustawia nowe. Rzuca [WrongPasswordException].
   Future<void> changePassword(String current, String next);
+
+  /// Czy konto ma hasło. Konto założone przez Google go nie ma — może je
+  /// ustawić, potwierdzając to kodem z e-maila ([sendPasswordCode]).
+  bool get hasPassword;
+
+  /// Wysyła 6-cyfrowy kod na adres e-mail konta.
+  Future<void> sendPasswordCode();
+
+  /// Ustawia hasło kontu, które go nie ma. Rzuca [WrongCodeException].
+  Future<void> setPassword(String next, String emailCode);
 
   /// Wysyła link potwierdzający na nowy adres; zmiana następuje po kliknięciu.
   Future<void> changeEmail(String email);
@@ -162,12 +178,50 @@ class SupabaseAccountRepository extends AccountRepository {
   Future<void> changePassword(String current, String next) async {
     // Zabezpieczenie: bez znajomości obecnego hasła nie da się go zmienić
     // (np. gdy ktoś przejmie odblokowany telefon).
+    //
+    // Hasło sprawdzamy osobnym, jednorazowym klientem: logowanie w głównym
+    // kliencie podmieniłoby bieżącą sesję na nową — na koncie z 2FA bez
+    // potwierdzenia kodem, czyli użytkownik zostałby wyrzucony do ekranu kodu.
+    final probe = sb.GoTrueClient(
+      url: '${AppConfig.supabaseUrl}/auth/v1',
+      headers: {
+        'apikey': AppConfig.supabaseKey,
+        'Authorization': 'Bearer ${AppConfig.supabaseKey}',
+      },
+      autoRefreshToken: false,
+    );
     try {
-      await _db.auth.signInWithPassword(email: _user.email!, password: current);
+      await probe.signInWithPassword(email: _user.email!, password: current);
     } on sb.AuthException {
       throw const WrongPasswordException();
+    } finally {
+      // Sesja próbna od razu unieważniona na serwerze.
+      try {
+        await probe.signOut(scope: sb.SignOutScope.local);
+      } catch (_) {}
+      probe.dispose();
     }
     await _db.auth.updateUser(sb.UserAttributes(password: next));
+  }
+
+  @override
+  bool get hasPassword =>
+      _db.auth.currentUser?.identities?.any((i) => i.provider == 'email') ?? true;
+
+  @override
+  Future<void> sendPasswordCode() => _db.auth.reauthenticate();
+
+  @override
+  Future<void> setPassword(String next, String emailCode) async {
+    try {
+      await _db.auth.updateUser(sb.UserAttributes(password: next, nonce: emailCode.trim()));
+    } on sb.AuthException catch (e) {
+      final code = e.code ?? '';
+      if (code.contains('reauthentication') || code.contains('nonce') || code.contains('otp')) {
+        throw const WrongCodeException();
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -230,6 +284,15 @@ class DemoAccountRepository extends AccountRepository {
 
   @override
   Future<void> changePassword(String current, String next) async {}
+
+  @override
+  bool get hasPassword => true;
+
+  @override
+  Future<void> sendPasswordCode() async {}
+
+  @override
+  Future<void> setPassword(String next, String emailCode) async {}
 
   @override
   Future<void> changeEmail(String email) async {}

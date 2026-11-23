@@ -1014,4 +1014,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get twoFactorDemo =>
       'Available once the account server (Supabase) is connected.';
+
+  @override
+  String get twoFactorDisableNeedsCode =>
+      'To confirm it is you, enter the current code from your authenticator app.';
+
+  @override
+  String get setPassword => 'Set password';
+
+  @override
+  String get noPasswordYet => 'None – you sign in with Google';
+
+  @override
+  String get setPasswordIntro =>
+      'Set a password to also sign in with your e-mail. For security, we will send a code to your account e-mail.';
+
+  @override
+  String get sendEmailCode => 'Send code';
+
+  @override
+  String get emailCodeSent =>
+      'We sent a code to your account e-mail. Enter it below with your new password.';
+
+  @override
+  String get emailCode => 'Code from the e-mail';
+
+  @override
+  String get wrongEmailCode => 'The e-mail code is wrong or has expired';
 }

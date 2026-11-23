@@ -1016,4 +1016,31 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get twoFactorDemo =>
       'Доступно після підключення сервера облікових записів (Supabase).';
+
+  @override
+  String get twoFactorDisableNeedsCode =>
+      'Щоб підтвердити, що це ви, введіть поточний код із застосунку автентифікації.';
+
+  @override
+  String get setPassword => 'Встановити пароль';
+
+  @override
+  String get noPasswordYet => 'Немає – ви входите через Google';
+
+  @override
+  String get setPasswordIntro =>
+      'Встановіть пароль, щоб входити також через e-mail. Для безпеки ми надішлемо код на e-mail вашого облікового запису.';
+
+  @override
+  String get sendEmailCode => 'Надіслати код';
+
+  @override
+  String get emailCodeSent =>
+      'Ми надіслали код на e-mail вашого облікового запису. Введіть його нижче разом із новим паролем.';
+
+  @override
+  String get emailCode => 'Код з e-mail';
+
+  @override
+  String get wrongEmailCode => 'Код з e-mail неправильний або застарів';
 }
