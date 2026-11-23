@@ -2,8 +2,6 @@
 -- Model: użytkownik → gospodarstwa (homes) z rolami → pokoje, urządzenia, sceny, automatyzacje.
 -- Tokeny integracji (Supla/eWeLink) są w osobnej tabeli dostępnej WYŁĄCZNIE dla Huba (service role).
 
-create extension if not exists pgcrypto;
-
 -- ───────────────────────── Typy ─────────────────────────
 create type public.home_role as enum ('owner', 'admin', 'member', 'guest', 'child');
 create type public.integration_provider as enum ('supla', 'ewelink');
@@ -184,9 +182,34 @@ create policy "admins organize" on public.devices
 create policy "members read" on public.events
   for select using (public.is_home_member(home_id));
 
--- Nie pozwalamy klientowi zmieniać pól technicznych urządzenia.
-revoke update on public.devices from authenticated;
+-- ───────────────────────── Uprawnienia (GRANT) ─────────────────────────
+-- Jawne uprawnienia zamiast automatycznych: projekt ma wyłączone
+-- „Grant API access to new tables automatically”. Najpierw czyścimy
+-- ewentualne domyślne uprawnienia, potem dajemy tylko to, czego potrzeba.
+-- RLS i tak filtruje wiersze; GRANT decyduje, jakie operacje w ogóle wolno.
+revoke all on all tables in schema public from anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
+
+-- Niezalogowani (anon) nie mają dostępu do żadnej tabeli.
+
+-- Zalogowani: odczyt danych swoich domów (wiersze filtruje RLS).
+grant select on public.profiles, public.homes, public.home_members, public.rooms,
+  public.integrations, public.devices, public.scenes, public.automations, public.events
+  to authenticated;
+grant insert, update on public.profiles to authenticated;
+grant update on public.homes to authenticated;
+grant insert, update, delete on public.home_members, public.rooms, public.scenes,
+  public.automations to authenticated;
+-- Urządzenia: klient może zmienić tylko nazwę, pokój i ulubione.
 grant update (name, room_id, is_favorite) on public.devices to authenticated;
+-- integration_credentials: celowo BRAK uprawnień dla klienta (tylko Hub).
+
+-- Hub (service role) zarządza wszystkim.
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+grant execute on function public.is_home_member(uuid), public.is_home_admin(uuid)
+  to authenticated;
 
 -- ───────────────────────── Nowy użytkownik ─────────────────────────
 -- Tworzy profil i domyślny dom „Mój dom”, w którym użytkownik jest właścicielem.
