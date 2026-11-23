@@ -304,38 +304,37 @@ class _HeroPanel extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: 28,
+                runSpacing: 20,
                 children: [
                   for (final (name, provider) in const [
                     ('Supla', IntegrationProvider.supla),
                     ('eWeLink', IntegrationProvider.ewelink),
                     ('AI', null),
                   ])
-                    Container(
-                      padding: EdgeInsets.fromLTRB(provider == null ? 14 : 6, 6, 14, 6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                            color: tokens.onHero.withValues(alpha: 0.35)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (provider != null) ...[
-                            ProviderLogo(provider: provider, size: 24),
-                            const SizedBox(width: 8),
-                          ] else
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Icon(Icons.auto_awesome,
-                                  size: 18, color: tokens.onHero),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (provider != null)
+                          ProviderLogo(provider: provider, size: 72)
+                        else
+                          Container(
+                            width: 72,
+                            height: 72,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(17),
+                              border: Border.all(
+                                  color: tokens.onHero.withValues(alpha: 0.45),
+                                  width: 1.5),
                             ),
-                          Text(name,
-                              style: TextStyle(
-                                  color: tokens.onHero, fontWeight: FontWeight.w600)),
-                        ],
-                      ),
+                            child: Icon(Icons.auto_awesome,
+                                size: 36, color: tokens.onHero),
+                          ),
+                        const SizedBox(height: 10),
+                        Text(name,
+                            style: text.titleMedium?.copyWith(
+                                color: tokens.onHero, fontWeight: FontWeight.w600)),
+                      ],
                     ),
                 ],
               ),

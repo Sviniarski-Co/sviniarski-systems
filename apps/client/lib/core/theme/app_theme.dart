@@ -320,7 +320,21 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: scheme.primary, width: 2),
         ),
       ),
-      chipTheme: ChipThemeData(labelStyle: ul(const TextStyle())),
+      // Kolor etykiety chipu zawsze z motywu — inaczej w ciemnym motywie
+      // niewybrane chipy miały czarny tekst na czarnym tle.
+      chipTheme: ChipThemeData(
+        labelStyle: ul(TextStyle(
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return scheme.onSurface.withValues(alpha: 0.38);
+            }
+            if (states.contains(WidgetState.selected)) {
+              return scheme.onSecondaryContainer;
+            }
+            return scheme.onSurfaceVariant;
+          }),
+        )),
+      ),
       popupMenuTheme: PopupMenuThemeData(labelTextStyle: WidgetStatePropertyAll(ul(TextStyle(color: scheme.onSurface)))),
       tooltipTheme: TooltipThemeData(
         waitDuration: const Duration(milliseconds: 400),

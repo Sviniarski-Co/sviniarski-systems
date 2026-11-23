@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/auth/auth_repository.dart';
 import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -13,13 +12,11 @@ import '../assistant/assistant_panel.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
 import '../account/user_panel.dart';
-import '../account/user_avatar.dart';
-import '../../data/account_repository.dart';
 
 /// Breakpointy układu.
 abstract final class Breakpoints {
   static const compact = 720.0; // poniżej: dolna nawigacja
-  static const wide = 1180.0; // powyżej: pełny pasek dostępności w navbarze
+  static const wide = 1180.0; // powyżej: rozwinięte boczne menu
 }
 
 class AppShell extends ConsumerWidget {
@@ -69,8 +66,11 @@ class AppShell extends ConsumerWidget {
                   ],
                     ),
                     ),
-                    // Panel użytkownika: zdjęcie, nick → ustawienia konta.
-                    UserPanel(extended: width >= Breakpoints.wide),
+                    // Panel użytkownika (pionowo): zdjęcie, nick, zębatka.
+                    SizedBox(
+                      width: width >= Breakpoints.wide ? 210 : 80,
+                      child: UserPanel(large: width >= Breakpoints.wide),
+                    ),
                   ],
                 ),
                 VerticalDivider(width: 1, color: scheme.outlineVariant),
@@ -163,62 +163,13 @@ class _TopBar extends ConsumerWidget {
           ),
           const Spacer(),
           const AccessibilityMenuButton(),
-          const SizedBox(width: 8),
-          const _UserMenu(),
+          // Bez bocznego menu panel użytkownika trafia tutaj, poziomo.
+          if (compact) ...[
+            const SizedBox(width: 4),
+            const UserPanel(axis: Axis.horizontal),
+          ],
         ],
       ),
-    );
-  }
-}
-
-class _UserMenu extends ConsumerWidget {
-  const _UserMenu();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final auth = ref.watch(authRepositoryProvider);
-    final user = auth.currentUser;
-    final scheme = Theme.of(context).colorScheme;
-    final profile = ref.watch(profileProvider).value;
-    if (user == null) return const SizedBox.shrink();
-    final label = profile?.label ?? user.greetingName;
-
-    return PopupMenuButton<String>(
-      tooltip: user.email,
-      onSelected: (v) {
-        if (v == 'settings') context.go(AppDestination.settings.path);
-        if (v == 'logout') auth.signOut();
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          enabled: false,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: UserAvatar(label: label, url: profile?.avatarUrl, radius: 18),
-            title: Text(label, style: TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w700)),
-            subtitle: Text(user.email, style: TextStyle(color: scheme.onSurfaceVariant)),
-          ),
-        ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'settings',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.tune),
-            title: Text(l.navSettings),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'logout',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.logout),
-            title: Text(l.signOut),
-          ),
-        ),
-      ],
-      child: UserAvatar(label: label, url: profile?.avatarUrl),
     );
   }
 }
