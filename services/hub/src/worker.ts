@@ -71,8 +71,18 @@ const app = createApp({
   },
 });
 
+// Raz na izolat: pierwsze zapytanie też upewnia się, że harmonogram działa
+// (nie czekamy na cron, np. tuż po wdrożeniu).
+let ensured = false;
+
 export default {
-  fetch: app.fetch,
+  fetch(request, env, ctx) {
+    if (!ensured) {
+      ensured = true;
+      ctx.waitUntil(schedulerOf(env).ensure().catch((e) => log.error('scheduler ensure failed', { err: e })));
+    }
+    return app.fetch(request, env, ctx);
+  },
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(schedulerOf(env).ensure());
   },
