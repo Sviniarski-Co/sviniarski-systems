@@ -71,6 +71,11 @@ class SettingsPage extends ConsumerWidget {
                     label: Text(l.termsTitle),
                   ),
                   TextButton.icon(
+                    onPressed: openPrivacyPolicy,
+                    icon: const Icon(Icons.privacy_tip_outlined),
+                    label: Text(l.privacyTitle),
+                  ),
+                  TextButton.icon(
                     onPressed: () => showLicensePage(
                       context: context,
                       applicationName: l.appTitle,

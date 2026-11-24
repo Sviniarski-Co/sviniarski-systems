@@ -35,3 +35,6 @@ services/analytics/.venv/
 __pycache__/
 .pytest_cache/
 mlartifacts/
+
+# Lokalny cache Cloudflare Wrangler
+.wrangler/

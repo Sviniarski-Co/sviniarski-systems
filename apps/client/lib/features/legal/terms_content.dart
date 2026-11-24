@@ -7,6 +7,9 @@ library;
 
 const legalContactEmail = 'kontakt@sviniarskico.com';
 
+/// Polityka prywatności – wspólna dla Sviniarski & Co., na stronie firmy.
+const privacyPolicyUrl = 'https://sviniarskico.com/privacy';
+
 /// Data wejścia w życie obecnej wersji (RRRR-MM-DD).
 const termsVersionDate = '2026-11-24';
 
@@ -139,7 +142,7 @@ const termsPl = LegalDocument(
     LegalSection('§10. Dane osobowe', [
       'Administratorem danych osobowych Użytkowników jest Usługodawca. Dane przetwarzane są '
           'w celu świadczenia usług, zapewnienia bezpieczeństwa i kontaktu z Użytkownikiem, '
-          'zgodnie z RODO. Szczegóły określa Polityka prywatności.',
+          'zgodnie z RODO. Szczegóły określa Polityka prywatności: $privacyPolicyUrl.',
       'Dane są przechowywane u zaufanych dostawców infrastruktury (m.in. Supabase, Cloudflare, '
           'Resend), z którymi Usługodawca ma umowy powierzenia przetwarzania danych.',
     ]),
@@ -269,7 +272,7 @@ const termsEn = LegalDocument(
     LegalSection('10. Personal data', [
       'The Provider is the controller of Users\' personal data. Data is processed to provide the '
           'services, keep them secure and communicate with the User, in accordance with the GDPR. '
-          'Details are set out in the Privacy Policy.',
+          'Details are set out in the Privacy Policy: $privacyPolicyUrl.',
       'Data is stored with trusted infrastructure providers (including Supabase, Cloudflare and '
           'Resend) under data processing agreements.',
     ]),

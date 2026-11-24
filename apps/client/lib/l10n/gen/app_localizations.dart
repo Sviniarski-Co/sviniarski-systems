@@ -2267,6 +2267,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Licencje open source'**
   String get openSourceLicenses;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Polityka prywatności'**
+  String get privacyTitle;
 }
 
 class _AppLocalizationsDelegate

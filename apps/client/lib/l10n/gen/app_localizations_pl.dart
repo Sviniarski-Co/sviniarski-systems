@@ -1269,4 +1269,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Licencje open source';
+
+  @override
+  String get privacyTitle => 'Polityka prywatności';
 }
