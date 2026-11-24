@@ -7,8 +7,9 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Node%2024-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Fastify](https://img.shields.io/badge/Fastify-5-000000?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20Durable%20Objects-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
+[![Hono](https://img.shields.io/badge/Hono-4-E36002?style=flat-square&logo=hono&logoColor=white)](https://hono.dev/)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![pandas](https://img.shields.io/badge/pandas-2.2-150458?style=flat-square&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
@@ -16,7 +17,6 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%C2%B7%20Auth%20%C2%B7%20Realtime%20%C2%B7%20Storage-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
 [![MLflow](https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white)](https://mlflow.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
 [![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
 
@@ -32,14 +32,14 @@
 |---|---|
 | **Languages** | Dart, TypeScript, Python, SQL |
 | **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, flutter_svg (official Supla and eWeLink logos), file_picker (profile photos), Google Fonts, gen-l10n (Polish, English, German, Ukrainian) |
-| **Backend ("Hub")** | Node.js 24, Fastify 5, Zod, supabase-js; Supla and eWeLink connectors, state sync, history sampler, AI assistant |
-| **Analytics service** | Python 3.13, FastAPI, Uvicorn, Pydantic Settings, httpx, pandas, NumPy: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection; internal only, reached through the Hub |
+| **Backend ("Hub")** | Cloudflare Workers, Hono, Zod, supabase-js, a Durable Object scheduler; Supla and eWeLink connectors, state sync every 15 s, history sampler, AI assistant |
+| **Analytics** | Postgres SQL functions: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection, computed next to the data; a reference implementation in Python 3.13 (pandas, NumPy, FastAPI) checks them result for result and trains and backtests the forecast |
 | **Data & accounts** | Supabase: Postgres, Auth (many devices at once, Google OAuth, TOTP multi-factor), Realtime, Storage (profile photos, per-user folders), Row Level Security, column-level GRANTs, SQL functions and triggers |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
-| **Observability & evaluation** | MLflow 3.18: tracing of every assistant request and model call (`mlflow-tracing`), an evaluation suite of 25 conversations logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
-| **Security** | Two-step sign-in (TOTP) enforced by the database and the Hub, not just the app; AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit, internal token between the Hub and the analytics service (constant-time comparison) |
-| **Deployment** | Docker Compose (x86 and ARM64) with the Hub, the analytics service, MLflow and Cloudflare Tunnel as separate containers; everything can run at home on a Raspberry Pi or mini PC |
-| **Testing** | `node:test` (48 Hub tests), `pytest` (16 analytics tests), `flutter_test` (21 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+| **Observability & evaluation** | Cloudflare Workers Logs (structured JSON, never the conversation); MLflow 3.18: an evaluation suite of 25 conversations with every model call traced (`mlflow-tracing`) and logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
+| **Security** | Two-step sign-in (TOTP) enforced by the database and the Hub, not just the app; AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit shared by every Hub instance (Durable Object), analytics functions callable only with the Hub's key |
+| **Deployment** | Everything on Cloudflare, no server to maintain: the app on Pages, the company site on Workers static assets, the Hub on Workers with a Durable Object that wakes every 15 seconds, contact e-mail routed to a Worker; the database on Supabase |
+| **Testing** | `node:test` (52 Hub tests), `pytest` (16 analytics tests), `flutter_test` (21 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
 
 ## The Problem
 
@@ -95,10 +95,10 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 [Supabase: accounts, homes, rooms, scenes, devices, history (RLS)]
         ▲
         │ service-role key (Hub only)
-[Sviniarski Hub: Docker, Cloudflare Tunnel] ──► [Analytics: FastAPI + pandas, internal] ──► MLflow
+[Sviniarski Hub: Cloudflare Workers + Durable Object scheduler] ──► [SQL analytics functions in Postgres]
    ├─ Supla Cloud API (personal token or OAuth2)
    ├─ eWeLink Open API (OAuth2 + WebSocket), in progress
-   ├─ state sync and history samples every 5 min
+   ├─ state sync every 15 s, history samples every 5 min
    └─ AI assistant → Cloudflare Workers AI
 ```
 
@@ -108,9 +108,10 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 - **History written by the database, not the app.** State changes and settings changes are recorded by database triggers, so they are captured the same way whether they come from the app, the Hub, the assistant or another device, and only yes/no states are kept (open, closed, on, off, motion, connection), never readings like temperature. The app has no right to write or delete history entries, so nobody can forge or erase what happened. The Hub records commands with the device name at that moment and keeps 30 days of history; new entries reach every open app over Realtime.
 - **Everything belongs to the account, not the device.** The profile (nickname, photo, preferences) is a database row the user may update only in permitted columns; the e-mail shown to housemates is copied by a trigger after a confirmed change, so it cannot be forged. Photos live in Supabase Storage under the user's own folder, writable by nobody else. The profile is read once on sign-in and then kept live over Realtime, so a new photo or nickname appears on every device at once.
 - **The model never acts on its own.** It replies with strict JSON proposing actions. The Hub maps aliases to real IDs, checks that the device belongs to the home and that the user is allowed to control it, and only then executes the commands.
-- **Every chart comes from one analytics service.** A FastAPI service in Python computes all chart data in pandas: series, per-phase values, daily usage and cost, hourly profiles, forecasts and anomalies. The Hub checks that the user belongs to the device's home and forwards the request with an internal token, so the service is never exposed to the internet. Meter resets and data glitches are detected and ignored instead of producing absurd numbers.
+- **Every chart is computed next to the data.** One SQL function returns everything a chart screen needs: series, per-phase values, daily usage and cost, hourly profiles, forecasts and anomalies, so the Hub stays well within a Worker's tight CPU budget. The algorithms started in Python (pandas); a parity test runs both versions on the same synthetic data (phases, meter resets, glitches, gaps, a daylight-saving change) and they agree to the third decimal. The Hub checks that the user belongs to the device's home, and only the Hub's key may call the functions. Meter resets and data glitches are detected and ignored instead of producing absurd numbers.
 - **History the API doesn't provide.** Supla's API does not expose energy-meter history, so the Hub records the readings itself and a SQL function aggregates them for charts (average, minimum, maximum, last value).
-- **Measured, not guessed.** MLflow traces every assistant request and model call. By default a trace stores only numbers (latency, how many actions were proposed and executed), never the conversation, unless tracing of content is explicitly enabled. An evaluation suite of 25 conversations on synthetic homes (control, scenes, questions, safety, navigation, accessibility, four languages) runs against the real model and logs pass rate, action accuracy, safety and latency to MLflow, so every change of model or prompt is compared by numbers.
+- **No server to babysit.** The Hub is a Cloudflare Worker. One Durable Object wakes every 15 seconds to sync device state and every 5 minutes to record readings, and a cron trigger restarts it if it ever stops. It runs on the free plan and keeps working when every computer at home is off.
+- **Measured, not guessed.** An evaluation suite of 25 conversations on synthetic homes (control, scenes, questions, safety, navigation, accessibility, four languages) runs against the real model and logs pass rate, action accuracy, safety and latency to MLflow, so every change of model or prompt is compared by numbers.
 - **Instant feedback.** Tiles show the predicted state right after a tap and hand over to the real state as soon as it arrives via Realtime. Pulse-controlled gates and blinds are the exception: there, the sensor always has the final word.
 
 ---
@@ -159,19 +160,20 @@ npm test
 
 **AI assistant:** set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN` in `services/hub/.env` (dash.cloudflare.com → AI → Workers AI → Use REST API).
 
-**Analytics (FastAPI):** in `services/analytics` create a virtual environment (`python -m venv .venv`), install `requirements.txt`, copy `.env.example` to `.env` (same `ANALYTICS_TOKEN` as in the Hub) and run `uvicorn app.main:app --port 8790`. Train and evaluate the energy forecast with `python -m app.train`; run the tests with `pytest`.
+**Deploying the Hub:** `npm run deploy` in `services/hub` (Cloudflare Workers; settings in `wrangler.toml`). Set the secrets once with `npx wrangler secret put SUPABASE_SECRET_KEY`, and the same for `ENCRYPTION_KEY`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`.
 
-**MLflow:** start a local server (`pip install mlflow`, then `mlflow server --port 5000`) or `docker compose --profile mlops up -d`, set `MLFLOW_TRACKING_URI` in `services/hub/.env`, and run `npm run eval` (add `-- --model @cf/...` to compare models). Results appear as runs in the `sviniarski-assistant-eval` experiment.
+**Analytics (Python reference):** production charts come from the SQL functions in `supabase/migrations`. To work on the algorithms, in `services/analytics` create a virtual environment (`python -m venv .venv`) and install `requirements.txt`. Train and evaluate the energy forecast with `python -m app.train`; run the tests with `pytest`.
 
-**On your own hardware:** `docker compose --profile tunnel up -d` in `services/hub` runs the Hub behind Cloudflare Tunnel, without opening any ports on your router.
+**MLflow:** start a local server (`pip install mlflow`, then `mlflow server --port 5000`), set `MLFLOW_TRACKING_URI` in `services/hub/.env`, and run `npm run eval` (add `-- --model @cf/...` to compare models). Results appear as runs in the `sviniarski-assistant-eval` experiment.
+
 
 <details>
 <summary><b>Repository structure</b></summary>
 
 ```
 apps/client/          Flutter app
-services/hub/         Hub (Fastify + TypeScript)
-services/analytics/   Analytics service (FastAPI + pandas)
+services/hub/         Hub (Cloudflare Workers + TypeScript)
+services/analytics/   Analytics reference and forecast training (pandas, MLflow)
 supabase/migrations/  Database schema, RLS and SQL functions
 supabase/templates/   Branded auth e-mail templates (4 languages)
 docs/                 API coverage, backlog, logo
@@ -183,14 +185,12 @@ docs/                 API coverage, backlog, logo
 
 ## Results and Next Steps
 
-The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 48 tests, the analytics service 16, the app 21, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
+The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 52 tests, the analytics reference 16, the app 21, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
 
 ### Current limitations
 
 - Some Supla actions are documented only in the old wiki and still need confirming on a real installation
 - The eWeLink integration is designed but not implemented yet
-- Supabase e-mails need a custom domain and SMTP server
-- The Hub currently runs locally; the tunnel and domain are planned
 - Sign in with Google works on the web, Android, iOS and macOS; the Windows app still needs its own link handler
 
 ### Next steps
@@ -199,7 +199,7 @@ The whole product skeleton already works: accounts with profiles and settings th
 - [ ] eWeLink: OAuth, live state over WebSocket, every device type, timers, groups, sharing
 - [ ] Cross-brand "if → then" automations and a home timeline
 - [ ] Voice control and spoken assistant replies
-- [ ] Domain, Cloudflare Tunnel and app store releases
+- [ ] App store releases
 
 ## License
 
