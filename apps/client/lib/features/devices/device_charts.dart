@@ -316,6 +316,28 @@ class TimeLineChart extends StatelessWidget {
     final interval = math.max(1.0, (maxX / 5).roundToDouble());
     final fmt = range == '24h' ? DateFormat.Hm() : DateFormat('d.MM');
     String axis(double v) => unit == 'W' && v.abs() >= 1000 ? '${fmtNum(v / 1000)}k' : (v.abs() < 10 ? fmtNum(v) : v.round().toString());
+    // Odstęp między przedziałami (w godzinach). Dłuższa przerwa = brak danych
+    // (np. Hub nie działał): linia się urywa, zamiast rysować fałszywą krzywą.
+    final step = switch (range) { '7d' => 2.0, '30d' => 6.0, _ => 0.25 };
+    List<FlSpot> spotsOf(List<SeriesPoint> pts) {
+      final out = <FlSpot>[];
+      double? prev;
+      for (final p in pts) {
+        if (p.avg == null) continue;
+        final px = x(p.t);
+        if (prev != null && px - prev > step * 1.5) out.add(FlSpot.nullSpot);
+        out.add(FlSpot(px, p.avg!));
+        prev = px;
+      }
+      return out;
+    }
+
+    // Pojedynczy punkt między przerwami nie ma linii — pokazujemy go kropką.
+    bool isolated(FlSpot spot, LineChartBarData bar) {
+      final i = bar.spots.indexOf(spot);
+      bool gap(int j) => j < 0 || j >= bar.spots.length || bar.spots[j].isNull();
+      return gap(i - 1) && gap(i + 1);
+    }
 
     return Column(
       children: [
@@ -392,12 +414,12 @@ class TimeLineChart extends StatelessWidget {
               lineBarsData: [
                 for (final (pts, color, _) in lines)
                   LineChartBarData(
-                    spots: [for (final p in pts) if (p.avg != null) FlSpot(x(p.t), p.avg!)],
+                    spots: spotsOf(pts),
                     isCurved: true,
                     preventCurveOverShooting: true,
                     color: color,
                     barWidth: 2.5,
-                    dotData: const FlDotData(show: false),
+                    dotData: FlDotData(checkToShowDot: isolated),
                     belowBarData: BarAreaData(show: area, color: color.withValues(alpha: 0.14)),
                   ),
               ],
