@@ -25,14 +25,15 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Aplikacja webowa na Cloudflare Pages → `https://systems.sviniarskico.com` (na razie ręczny upload `apps/client/build/web`).
 - [ ] Hub startuje sam w tle razem z Windowsem (do czasu przeniesienia na stały sprzęt).
 - [ ] Automatyczne wdrażanie aplikacji: GitHub Actions → `flutter build web` → Cloudflare Pages (zamiast ręcznego uploadu).
-- [ ] Strona produktu `sviniarskico.com/sviniarski-systems` z polityką prywatności → publikacja logowania Google dla wszystkich.
+- [ ] Strona firmy `sviniarskico.com` (`sites/sviniarskico.com`, Cloudflare Pages, projekt `sviniarskico`) — wgrać i podpiąć domenę.
+- [ ] Polityka prywatności (`sviniarskico.com/privacy`) → publikacja logowania Google dla wszystkich.
 - [ ] Lokalnie Hub nasłuchuje na wszystkich interfejsach (`HOST=0.0.0.0`) — na serwerze zostawić, ale port wystawiać tylko przez tunel.
 - [ ] Plan Pro Supabase (backupy, brak usypiania), gdy pojawią się prawdziwi użytkownicy.
 
 ## Sprawy prawne
 
 - [x] Licencja zastrzeżona (`LICENSE`, „All rights reserved”) i regulamin w aplikacji (`/terms`, link na ekranie logowania i w Ustawieniach → O aplikacji).
-- [ ] Skrzynka `kontakt@sviniarskico.com` (np. Cloudflare Email Routing → Gmail) — adres podany w regulaminie i licencji.
+- [x] Skrzynka `kontakt@sviniarskico.com` — Cloudflare Email Routing → Gmail (filtr „nigdy do spamu”).
 - [ ] Polityka prywatności (w aplikacji i na stronie produktu).
 - [ ] Usuwanie konta z poziomu aplikacji (wymaga tego App Store i Google Play; teraz regulamin kieruje na e-mail).
 - [ ] Mail do zespołu SUPLA: publiczny klient OAuth i zgoda na logo.
