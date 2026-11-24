@@ -55,6 +55,13 @@ test('treść od nadawcy nie może wstrzyknąć HTML', () => {
   assert.ok(html.includes('&lt;b&gt;pogrubienie&lt;/b&gt;'));
 });
 
+test('nowe linie zostają w Gmailu (prawdziwe <br>)', async () => {
+  const email = await PostalMime.parse(raw);
+  const html = renderNotificationHtml({ fromAddress: 'jan@example.pl', text: email.text });
+  assert.ok(html.includes('Dzień dobry,<br>\nczy aplikacja'));
+  assert.ok(!html.includes('pre-wrap'));
+});
+
 test('sama wersja HTML zamienia się na czytelny tekst', () => {
   assert.equal(textFromHtml('<p>Ala</p><p>ma <b>kota</b> &amp; psa</p><style>x{}</style>'), 'Ala\nma kota & psa');
 });
