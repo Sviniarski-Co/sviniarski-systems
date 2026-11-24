@@ -10,7 +10,7 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Supabase → Storage: publiczny bucket `brand` z `logo-email.png` (aplikacja) i `company-email.png` (Sviniarski & Co.).
 - [x] Supabase → Authentication → Emails → Templates: 6 szablonów z `supabase/templates/` + wielojęzyczne tematy z `subjects.txt`.
 - [x] Sprawdzone prawdziwym mailem: logo, temat i treść w języku konta (aplikacja synchronizuje `locale` konta z językiem aplikacji).
-- [ ] Supabase → URL Configuration: Site URL `https://systems.sviniarskico.com`, Redirect URLs: `https://systems.sviniarskico.com`, `http://localhost:5173`, `sviniarski://login-callback` (bez tego logowanie Google na telefonie wraca na localhost).
+- [x] Supabase → URL Configuration: Site URL `https://systems.sviniarskico.com`, Redirect URLs: `https://systems.sviniarskico.com`, `http://localhost:5173`, `sviniarski://login-callback` (bez tego logowanie Google na telefonie wraca na localhost).
 - [ ] Google Cloud → Klienci → Autoryzowane źródła JavaScriptu: dodać `https://systems.sviniarskico.com`.
 - [ ] Przed wpuszczeniem innych użytkowników: włączyć z powrotem „Confirm email” w Supabase.
 
@@ -35,7 +35,9 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Licencja zastrzeżona (`LICENSE`, „All rights reserved”) i regulamin w aplikacji (`/terms`, link na ekranie logowania i w Ustawieniach → O aplikacji).
 - [x] Skrzynka `kontakt@sviniarskico.com` — Cloudflare Email Routing → Gmail (filtr „nigdy do spamu”).
 - [x] Polityka prywatności `sviniarskico.com/privacy` (PL/EN, wspólna dla firmy, sekcja Sviniarski Systems z danymi Google / Limited Use); link na stronie i w aplikacji.
-- [ ] Google: Search Console (weryfikacja domeny), Branding (strona główna, polityka, regulamin), „Publish app”.
+- [x] Google: Branding (strona główna, polityka, regulamin, bez logo) i aplikacja opublikowana (produkcja).
+- [x] Jedno konto = jeden e-mail: łączenie platform potwierdzane raz hasłem, nowe konto z platformy musi ustawić hasło, zdjęcie z Google.
+- [ ] Facebook (odłożone — weryfikacja SMS w Meta nie działa) i Microsoft (Entra): aplikacje w panelach + włączenie w Supabase; przyciski pojawią się same.
 - [ ] Usuwanie konta z poziomu aplikacji (wymaga tego App Store i Google Play; teraz regulamin kieruje na e-mail).
 - [ ] Mail do zespołu SUPLA: publiczny klient OAuth i zgoda na logo.
 - [ ] eWeLink: konto deweloperskie, zapytanie do CoolKit (bd@coolkit.cn) o plan Enterprise i obsługiwane marki.
