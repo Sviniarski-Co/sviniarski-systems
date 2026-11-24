@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,6 +38,20 @@ final preferencesSyncProvider = Provider<void>((ref) {
     });
   }
 
+  // Język maili = język aplikacji (wybrany albo systemowy, jeśli wspierany).
+  String? lastEmailLang;
+  void syncEmailLanguage() {
+    final user = ref.read(authRepositoryProvider).currentUser;
+    if (user == null || loadedFor != user.id) return;
+    const supported = {'pl', 'en', 'de', 'uk'};
+    final chosen = ref.read(settingsProvider).locale?.languageCode ??
+        PlatformDispatcher.instance.locale.languageCode;
+    final lang = supported.contains(chosen) ? chosen : 'pl';
+    if (lang == lastEmailLang) return;
+    lastEmailLang = lang;
+    ref.read(accountRepositoryProvider).saveEmailLanguage(lang).catchError((_) {});
+  }
+
   ref.listen<AsyncValue<UserProfile?>>(profileProvider, (_, next) {
     final profile = next.value;
     if (profile == null || loadedFor == profile.id) return;
@@ -45,17 +60,25 @@ final preferencesSyncProvider = Provider<void>((ref) {
     if (prefs.isEmpty) {
       // Pierwsze logowanie: obecne ustawienia urządzenia stają się ustawieniami konta.
       save();
+      syncEmailLanguage();
       return;
     }
     ref.read(settingsProvider.notifier).applyJson(prefs);
     final home = prefs['selectedHome'];
     if (home is String) ref.read(selectedHomeIdProvider.notifier).select(home);
     lastSaved = jsonEncode(snapshot());
+    syncEmailLanguage();
   }, fireImmediately: true);
 
-  ref.listen(settingsProvider, (_, _) => save());
+  ref.listen(settingsProvider, (_, _) {
+    save();
+    syncEmailLanguage();
+  });
   ref.listen(selectedHomeIdProvider, (_, _) => save());
   ref.listen(authUserIdProvider, (_, id) {
-    if (id == null) loadedFor = null; // wylogowanie: następne konto wczyta swoje
+    if (id == null) {
+      loadedFor = null; // wylogowanie: następne konto wczyta swoje
+      lastEmailLang = null;
+    }
   });
 });

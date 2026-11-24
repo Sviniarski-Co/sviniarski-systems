@@ -85,6 +85,10 @@ abstract class AccountRepository {
   /// Wysyła link potwierdzający na nowy adres; zmiana następuje po kliknięciu.
   Future<void> changeEmail(String email);
   Future<void> savePreferences(Map<String, Object?> preferences);
+
+  /// Język maili z konta (potwierdzenia, reset hasła…): zapisany w danych
+  /// logowania, bo z nich korzystają szablony e-mail w Supabase.
+  Future<void> saveEmailLanguage(String languageCode);
   void dispose() {}
 }
 
@@ -233,6 +237,12 @@ class SupabaseAccountRepository extends AccountRepository {
   @override
   Future<void> savePreferences(Map<String, Object?> preferences) =>
       _db.from('profiles').update({'preferences': preferences}).eq('id', _user.id);
+
+  @override
+  Future<void> saveEmailLanguage(String languageCode) async {
+    if (_db.auth.currentUser?.userMetadata?['locale'] == languageCode) return;
+    await _db.auth.updateUser(sb.UserAttributes(data: {'locale': languageCode}));
+  }
 }
 
 /// Tryb offline: profil w pamięci, zdjęcie jako data: URI.
@@ -299,6 +309,9 @@ class DemoAccountRepository extends AccountRepository {
 
   @override
   Future<void> savePreferences(Map<String, Object?> preferences) async => _set(_copy(prefs: preferences));
+
+  @override
+  Future<void> saveEmailLanguage(String languageCode) async {}
 
   @override
   void dispose() => _ctrl.close();
