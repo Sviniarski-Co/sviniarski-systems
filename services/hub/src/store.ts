@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Provider, UnifiedDevice } from './connectors/types.ts';
+import type { AutomationRun } from './automations.ts';
 
 export class HttpError extends Error {
   constructor(
@@ -193,6 +194,20 @@ export class Store {
     Store.check(
       await this.db.rpc('hub_sync_devices', { p_integration: integration.id, p_devices: devices }),
     );
+  }
+
+  /** Automatyzacje do wykonania: harmonogramy, których pora nadeszła, i kolejka zdarzeń. */
+  async claimAutomations(): Promise<AutomationRun[]> {
+    return (Store.check(await this.db.rpc('hub_claim_automations', {})) ?? []) as AutomationRun[];
+  }
+
+  /** Czyści dane użytkownika przed usunięciem konta (domy, historia, zaproszenia). */
+  async deleteAccountData(userId: string) {
+    Store.check(await this.db.rpc('hub_delete_account_data', { p_user: userId }));
+  }
+
+  async hasPassword(userId: string): Promise<boolean> {
+    return Store.check(await this.db.rpc('account_has_password', { p_user: userId })) === true;
   }
 
   /** Komplet danych do wykresów (funkcja hub_device_charts w bazie). */

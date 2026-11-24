@@ -20,46 +20,73 @@ import { demoBackfill } from './sampler.ts';
 import { mfaSatisfied, tokenUsedPassword } from './mfa.ts';
 import { avatarCandidates, downloadAvatar } from './avatar.ts';
 
-/** Zależności Huba — budowane raz na izolat z konfiguracji (env). */
-export interface Hub {
-  config: Config;
-  corsOrigins: string[];
-  connectors: Record<Provider, Connector>;
-  supla: SuplaConnector;
-  db: SupabaseClient | null;
-  store: Store | null;
-  vault: Vault | null;
-  chat: ChatFn | null;
-  ready: boolean;
+/**
+ * Zależności Huba — budowane raz na izolat z konfiguracji (env), i to
+ * leniwie: klient Supabase, sejf i konektory powstają przy pierwszym użyciu.
+ * Darmowy plan Workers ma 10 ms procesora na żądanie, więc zapytania, które
+ * ich nie potrzebują (np. /health, 404), nie płacą za ich tworzenie.
+ */
+export class Hub {
+  readonly config: Config;
+  readonly corsOrigins: string[];
+  /** Pełne działanie wymaga Supabase i klucza szyfrowania; bez nich tylko /health. */
+  readonly ready: boolean;
+
+  constructor(env: Record<string, unknown>) {
+    this.config = parseConfig(env);
+    this.corsOrigins = corsOriginsOf(this.config);
+    this.ready = Boolean(this.config.SUPABASE_URL && this.config.SUPABASE_SECRET_KEY && this.config.ENCRYPTION_KEY);
+  }
+
+  private lazy = new Map<string, unknown>();
+  private once<T>(key: string, make: () => T): T {
+    if (!this.lazy.has(key)) this.lazy.set(key, make());
+    return this.lazy.get(key) as T;
+  }
+
+  get supla(): SuplaConnector {
+    return this.once('supla', () => new SuplaConnector(this.config));
+  }
+
+  get connectors(): Record<Provider, Connector> {
+    return this.once('connectors', () => ({
+      supla: this.supla,
+      ewelink: new EwelinkConnector(this.config),
+      demo: new DemoConnector(),
+    }));
+  }
+
+  get db(): SupabaseClient | null {
+    return this.once('db', () =>
+      this.ready
+        ? createClient(this.config.SUPABASE_URL!, this.config.SUPABASE_SECRET_KEY!, {
+            auth: { persistSession: false, autoRefreshToken: false },
+          })
+        : null,
+    );
+  }
+
+  get store(): Store | null {
+    return this.once('store', () => (this.db ? new Store(this.db) : null));
+  }
+
+  get vault(): Vault | null {
+    return this.once('vault', () => (this.config.ENCRYPTION_KEY ? createVault(this.config.ENCRYPTION_KEY) : null));
+  }
+
+  get chat(): ChatFn | null {
+    return this.once('chat', () => createChat(this.config));
+  }
 }
 
 const cache = new WeakMap<object, Hub>();
 
 export function hubFor(env: object): Hub {
-  const hit = cache.get(env);
-  if (hit) return hit;
-  const config = parseConfig(env as Record<string, unknown>);
-  const supla = new SuplaConnector(config);
-  // Pełne działanie wymaga Supabase i klucza szyfrowania. Bez nich Hub
-  // działa w trybie diagnostycznym (tylko /health).
-  const ready = Boolean(config.SUPABASE_URL && config.SUPABASE_SECRET_KEY && config.ENCRYPTION_KEY);
-  const db = ready
-    ? createClient(config.SUPABASE_URL!, config.SUPABASE_SECRET_KEY!, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      })
-    : null;
-  const hub: Hub = {
-    config,
-    corsOrigins: corsOriginsOf(config),
-    connectors: { supla, ewelink: new EwelinkConnector(config), demo: new DemoConnector() },
-    supla,
-    db,
-    store: db ? new Store(db) : null,
-    vault: config.ENCRYPTION_KEY ? createVault(config.ENCRYPTION_KEY) : null,
-    chat: createChat(config),
-    ready,
-  };
-  cache.set(env, hub);
+  let hub = cache.get(env);
+  if (!hub) {
+    hub = new Hub(env as Record<string, unknown>);
+    cache.set(env, hub);
+  }
   return hub;
 }
 
@@ -179,8 +206,12 @@ export function createApp({ limiter }: AppOptions) {
       version: '0.3.0',
       runtime: 'cloudflare-workers',
       ready: hub.ready,
-      oauth: Object.fromEntries(Object.values(hub.connectors).map((x) => [x.provider, x.isConfigured()])),
-      ai: Boolean(hub.chat),
+      oauth: {
+        supla: Boolean(hub.config.SUPLA_CLIENT_ID && hub.config.SUPLA_CLIENT_SECRET),
+        ewelink: Boolean(hub.config.EWELINK_APP_ID && hub.config.EWELINK_APP_SECRET),
+        demo: true,
+      },
+      ai: Boolean(hub.config.AI_BASE_URL || (hub.config.CLOUDFLARE_ACCOUNT_ID && hub.config.CLOUDFLARE_AI_TOKEN)),
       analytics: hub.ready,
     });
   });
@@ -219,6 +250,42 @@ export function createApp({ limiter }: AppOptions) {
       return c.json({ imported: true, url: publicUrl });
     }
     return c.json({ imported: false, reason: 'no_photo' });
+  });
+
+  /**
+   * Usunięcie konta (wymagają tego App Store i Google Play). Sesja musi być
+   * pełna (2FA, potwierdzone połączenia), a konto z hasłem potwierdza je hasłem.
+   * Domy z innymi domownikami przechodzą na administratora, reszta znika.
+   */
+  app.post('/v1/me/delete', async (c) => {
+    const { db, store } = services(c);
+    const { config } = c.get('hub');
+    const user = await requireAuthUser(c);
+    const input = z.object({ password: z.string().max(200).optional() }).parse((await body(c)) ?? {});
+
+    if (await store.hasPassword(user.id)) {
+      if (!input.password || !user.email) throw new HttpError(400, 'password_required');
+      const res = await fetch(`${config.SUPABASE_URL!.replace(/\/+$/, '')}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { apikey: config.SUPABASE_SECRET_KEY!, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: user.email, password: input.password }),
+      });
+      if (!res.ok) throw new HttpError(403, 'wrong_password');
+    }
+
+    // Zdjęcia profilowe (folder użytkownika w Storage).
+    const files = await db.storage.from('avatars').list(user.id, { limit: 100 });
+    const paths = (files.data ?? []).map((f) => `${user.id}/${f.name}`);
+    if (paths.length) await db.storage.from('avatars').remove(paths);
+
+    await store.deleteAccountData(user.id);
+    const { error } = await db.auth.admin.deleteUser(user.id);
+    if (error) {
+      log.error('account delete failed', { message: error.message });
+      throw new HttpError(502, 'delete_failed');
+    }
+    log.info('account deleted');
+    return c.json({ ok: true });
   });
 
   // ───────────────────────── Integracje ─────────────────────────

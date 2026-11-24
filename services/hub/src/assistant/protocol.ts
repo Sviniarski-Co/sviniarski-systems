@@ -7,7 +7,7 @@ import { commandSchema } from '../commands.ts';
  * identyfikatory i wykonuje tylko, jeśli użytkownik ma uprawnienia.
  */
 
-export const SCREENS = ['dashboard', 'rooms', 'devices', 'scenes', 'integrations', 'settings'] as const;
+export const SCREENS = ['dashboard', 'rooms', 'devices', 'scenes', 'integrations', 'automations', 'history', 'settings'] as const;
 export const SETTINGS = [
   'high_contrast',
   'underline',
