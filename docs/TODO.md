@@ -20,15 +20,13 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [ ] eWeLink: konto deweloperskie na dev.ewelink.cc (faza 3) — sprawdzić aktualne limity/plany API.
 
 ## Hub / wdrożenie
-- [ ] Wybrać sprzęt dla Huba (Raspberry Pi 5 / mini-PC) albo Oracle Cloud Always Free.
-- [x] Cloudflare Tunnel `sviniarski-hub` (usługa Windows na komputerze) → `https://hub.sviniarskico.com`; `HUB_PUBLIC_URL` i `CORS_ORIGINS` ustawione.
+- [x] Hub na Cloudflare Workers → `https://hub.sviniarskico.com` (`cd services/hub && npm run deploy`); synchronizacja co 15 s i odczyty co 5 min przez Durable Object, wykresy liczą funkcje SQL w Supabase.
+- [ ] Wyłączyć i odinstalować stary Cloudflare Tunnel na komputerze (usługa Windows `Cloudflared`) i usunąć tunel `sviniarski-hub` w Zero Trust.
 - [x] Aplikacja webowa na Cloudflare Pages → `https://systems.sviniarskico.com` (na razie ręczny upload `apps/client/build/web`).
-- [ ] Hub startuje sam w tle razem z Windowsem (do czasu przeniesienia na stały sprzęt).
 - [ ] Automatyczne wdrażanie aplikacji: GitHub Actions → `flutter build web` → Cloudflare Pages (zamiast ręcznego uploadu).
 - [x] Strona firmy `sviniarskico.com` i `www` — Cloudflare Workers (statyczne pliki), wdrożenie: `cd sites && npx wrangler deploy`.
 - [x] Maile na `kontakt@` jako estetyczne powiadomienie (`services/mail-worker`, Email Routing → Worker `sviniarski-mail`).
 - [ ] Polityka prywatności (`sviniarskico.com/privacy`) → publikacja logowania Google dla wszystkich.
-- [ ] Lokalnie Hub nasłuchuje na wszystkich interfejsach (`HOST=0.0.0.0`) — na serwerze zostawić, ale port wystawiać tylko przez tunel.
 - [ ] Plan Pro Supabase (backupy, brak usypiania), gdy pojawią się prawdziwi użytkownicy.
 
 ## Sprawy prawne

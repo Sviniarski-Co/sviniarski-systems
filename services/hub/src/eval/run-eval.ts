@@ -1,15 +1,17 @@
-/**
- * Ewaluacja asystenta AI na prawdziwym modelu i zapis wyników w MLflow.
+﻿/**
+ * Ewaluacja asystenta AI na prawdziwym modelu i zapis wynikĂłw w MLflow.
  *
- *   npm run eval                       # domyślny model z .env
- *   npm run eval -- --model @cf/...    # inny model do porównania
+ *   npm run eval                       # domyĹ›lny model z .env
+ *   npm run eval -- --model @cf/...    # inny model do porĂłwnania
  *
  * Wymaga: CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_AI_TOKEN (lub AI_BASE_URL) oraz
- * MLFLOW_TRACKING_URI (bez niego wyniki są tylko wypisywane w konsoli).
- * Używa wyłącznie wymyślonych domów z cases.ts — żadnych danych użytkowników.
+ * MLFLOW_TRACKING_URI (bez niego wyniki sÄ… tylko wypisywane w konsoli).
+ * UĹĽywa wyĹ‚Ä…cznie wymyĹ›lonych domĂłw z cases.ts â€” ĹĽadnych danych uĹĽytkownikĂłw.
  */
 import { createHash } from 'node:crypto';
-import { config } from '../config.ts';
+import { parseConfig } from '../config.ts';
+
+const config = parseConfig(process.env);
 import { createChat } from '../assistant/llm.ts';
 import { runAssistant, systemPrompt } from '../assistant/assistant.ts';
 import { buildContext } from '../assistant/context.ts';
@@ -27,11 +29,11 @@ if (!rawChat) {
 
 const tracking = config.MLFLOW_TRACKING_URI;
 const experimentName = `${config.MLFLOW_EXPERIMENT}-eval`;
-// Ewaluacja dotyczy wymyślonego domu, więc w śladach zapisujemy pełną treść.
+// Ewaluacja dotyczy wymyĹ›lonego domu, wiÄ™c w Ĺ›ladach zapisujemy peĹ‚nÄ… treĹ›Ä‡.
 await initTracing({ trackingUri: tracking, experiment: experimentName, traceContent: true });
 const chat = tracedChat(rawChat, model);
 
-// Wersja instrukcji = skrót treści promptu, żeby porównywać zmiany w MLflow.
+// Wersja instrukcji = skrĂłt treĹ›ci promptu, ĹĽeby porĂłwnywaÄ‡ zmiany w MLflow.
 const promptVersion = createHash('sha256')
   .update(systemPrompt('pl', buildContext(HOME).text))
   .digest('hex')
@@ -76,7 +78,7 @@ console.log('\n' + Object.entries(metrics).map(([k, v]) => `${k}: ${Number.isInt
 if (tracking) {
   const client = new MlflowRest(tracking);
   const experimentId = await client.experimentId(experimentName);
-  const { runId, artifactUri } = await client.createRun(experimentId, `${model.split('/').pop()} · ${promptVersion}`, {
+  const { runId, artifactUri } = await client.createRun(experimentId, `${model.split('/').pop()} Â· ${promptVersion}`, {
     'mlflow.source.name': 'services/hub/src/eval/run-eval.ts',
     model,
   });

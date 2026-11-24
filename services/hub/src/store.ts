@@ -157,58 +157,24 @@ export class Store {
   }
 
   /**
-   * Zapisuje urządzenia: nowe dodaje, istniejącym aktualizuje stan
-   * (bez nadpisywania nazwy/pokoju nadanych przez użytkownika),
-   * a te, które zniknęły u dostawcy, oznacza jako offline.
+   * Zapisuje urządzenia jednym wywołaniem (funkcja hub_sync_devices): nowe
+   * dodaje, istniejącym aktualizuje stan (bez nadpisywania nazwy/pokoju
+   * nadanych przez użytkownika), zniknięte oznacza jako offline, a integrację
+   * jako połączoną.
    */
-  async syncDevices(integration: IntegrationRow, devices: UnifiedDevice[]) {
-    const existing = Store.check(
-      await this.db
-        .from('devices')
-        .select('id, external_id')
-        .eq('integration_id', integration.id),
-    ) as Array<{ id: string; external_id: string }>;
-    const byExternal = new Map(existing.map((d) => [d.external_id, d.id]));
-    const now = new Date().toISOString();
+  async syncDevices(integration: Pick<IntegrationRow, 'id'>, devices: UnifiedDevice[]) {
+    Store.check(
+      await this.db.rpc('hub_sync_devices', { p_integration: integration.id, p_devices: devices }),
+    );
+  }
 
-    const inserts = devices
-      .filter((d) => !byExternal.has(d.externalId))
-      .map((d) => ({
-        home_id: integration.home_id,
-        integration_id: integration.id,
-        provider: integration.provider,
-        external_id: d.externalId,
-        name: d.name,
-        type: d.type,
-        capabilities: d.capabilities,
-        online: d.online,
-        state: d.state,
-        state_updated_at: now,
-      }));
-    if (inserts.length) Store.check(await this.db.from('devices').insert(inserts));
+  /** Komplet danych do wykresów (funkcja hub_device_charts w bazie). */
+  async charts(deviceId: string, range: '24h' | '7d' | '30d') {
+    return Store.check(await this.db.rpc('hub_device_charts', { p_device: deviceId, p_range: range }));
+  }
 
-    for (const d of devices) {
-      const id = byExternal.get(d.externalId);
-      if (!id) continue;
-      Store.check(
-        await this.db
-          .from('devices')
-          .update({
-            type: d.type,
-            capabilities: d.capabilities,
-            online: d.online,
-            state: d.state,
-            state_updated_at: now,
-          })
-          .eq('id', id),
-      );
-    }
-
-    const seen = new Set(devices.map((d) => d.externalId));
-    const gone = existing.filter((d) => !seen.has(d.external_id)).map((d) => d.id);
-    if (gone.length) {
-      Store.check(await this.db.from('devices').update({ online: false }).in('id', gone));
-    }
+  async forecast(deviceId: string) {
+    return Store.check(await this.db.rpc('hub_device_forecast', { p_device: deviceId }));
   }
 
   async device(id: string): Promise<DeviceRow | null> {
