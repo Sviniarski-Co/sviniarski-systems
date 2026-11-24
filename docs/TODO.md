@@ -22,7 +22,7 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 ## Hub / wdrożenie
 - [x] Hub na Cloudflare Workers → `https://hub.sviniarskico.com` (`cd services/hub && npm run deploy`); synchronizacja co 15 s i odczyty co 5 min przez Durable Object, wykresy liczą funkcje SQL w Supabase.
 - [x] Usługa Windows `Cloudflared` (stary tunel) odinstalowana z komputera.
-- [ ] Usunąć tunel `sviniarski-hub` w Cloudflare Zero Trust → Networks → Tunnels.
+- [x] Tunel `sviniarski-hub` usunięty w Cloudflare (Networking → Tunnels).
 - [x] Aplikacja webowa na Cloudflare Pages → `https://systems.sviniarskico.com` (na razie ręczny upload `apps/client/build/web`).
 - [ ] Automatyczne wdrażanie aplikacji: GitHub Actions → `flutter build web` → Cloudflare Pages (zamiast ręcznego uploadu).
 - [x] Strona firmy `sviniarskico.com` i `www` — Cloudflare Workers (statyczne pliki), wdrożenie: `cd sites && npx wrangler deploy`.
