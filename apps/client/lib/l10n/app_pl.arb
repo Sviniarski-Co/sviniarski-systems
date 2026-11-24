@@ -774,5 +774,13 @@
         "type": "String"
       }
     }
+  },
+  "termsTitle": "Regulamin",
+  "termsAcceptPrefix": "Korzystając z aplikacji, akceptujesz",
+  "termsOnlyInEnglish": "",
+  "trademarkNotice": "Sviniarski Systems łączy się z SUPLA i eWeLink wyłącznie przez ich oficjalne API, po Twojej autoryzacji. SUPLA, eWeLink i inne znaki należą do ich właścicieli; aplikacja nie jest z nimi powiązana.",
+  "openSourceLicenses": "Licencje open source",
+  "@termsOnlyInEnglish": {
+    "description": "Notka na stronie regulaminu, gdy język nie ma własnego tłumaczenia (pusta dla pl/en)."
   }
 }

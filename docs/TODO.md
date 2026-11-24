@@ -29,6 +29,16 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [ ] Lokalnie Hub nasłuchuje na wszystkich interfejsach (`HOST=0.0.0.0`) — na serwerze zostawić, ale port wystawiać tylko przez tunel.
 - [ ] Plan Pro Supabase (backupy, brak usypiania), gdy pojawią się prawdziwi użytkownicy.
 
+## Sprawy prawne
+
+- [x] Licencja zastrzeżona (`LICENSE`, „All rights reserved”) i regulamin w aplikacji (`/terms`, link na ekranie logowania i w Ustawieniach → O aplikacji).
+- [ ] Skrzynka `kontakt@sviniarskico.com` (np. Cloudflare Email Routing → Gmail) — adres podany w regulaminie i licencji.
+- [ ] Polityka prywatności (w aplikacji i na stronie produktu).
+- [ ] Usuwanie konta z poziomu aplikacji (wymaga tego App Store i Google Play; teraz regulamin kieruje na e-mail).
+- [ ] Mail do zespołu SUPLA: publiczny klient OAuth i zgoda na logo.
+- [ ] eWeLink: konto deweloperskie, zapytanie do CoolKit (bd@coolkit.cn) o plan Enterprise i obsługiwane marki.
+- [ ] Rejestracja działalności, a przed płatną wersją przegląd regulaminu i polityki przez prawnika.
+
 ## Środowisko deweloperskie
 - [ ] Przenieść Fluttera z `C:\Program Files\flutter` do ścieżki bez spacji (np. `C:\dev\flutter`).
 - [ ] Włączyć Tryb dewelopera Windows (budowanie wersji desktop).

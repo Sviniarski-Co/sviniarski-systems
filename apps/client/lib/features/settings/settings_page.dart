@@ -5,6 +5,7 @@ import '../account/account_section.dart';
 import '../account/security_section.dart';
 import '../../core/config.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../legal/terms_page.dart';
 import '../shell/accessibility_controls.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_scaffold.dart';
@@ -46,11 +47,41 @@ class SettingsPage extends ConsumerWidget {
         section(l.settingsAppearance, const AccessibilityPanel()),
         section(
           l.settingsAbout,
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const BrandMark(size: 44),
-              const Spacer(),
-              Text(l.settingsVersion(AppConfig.version)),
+              Row(
+                children: [
+                  const BrandMark(size: 44),
+                  const Spacer(),
+                  Text(l.settingsVersion(AppConfig.version)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(l.trademarkNotice,
+                  style: text.bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => TermsPage.open(context),
+                    icon: const Icon(Icons.gavel_outlined),
+                    label: Text(l.termsTitle),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => showLicensePage(
+                      context: context,
+                      applicationName: l.appTitle,
+                      applicationVersion: AppConfig.version,
+                      applicationLegalese: '© 2026 Sviniarski & Co.',
+                    ),
+                    icon: const Icon(Icons.description_outlined),
+                    label: Text(l.openSourceLicenses),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

@@ -13,6 +13,7 @@ import '../features/scenes/scene_editor_page.dart';
 import '../features/scenes/scenes_page.dart';
 import '../features/history/history_page.dart';
 import '../features/integrations/integrations_page.dart';
+import '../features/legal/terms_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/app_shell.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -60,6 +61,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: auth,
     redirect: (context, state) {
+      // Regulamin jest dostępny zawsze, także przed zalogowaniem.
+      if (state.matchedLocation == TermsPage.path) return null;
       final loggedIn = auth.currentUser != null;
       final onLogin = state.matchedLocation == '/login';
       final onTwoFactor = state.matchedLocation == '/2fa';
@@ -73,6 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/2fa', builder: (_, _) => const TwoFactorPage()),
+      GoRoute(path: TermsPage.path, builder: (_, _) => const TermsPage()),
       ShellRoute(
         builder: (context, state, child) =>
             AppShell(location: state.matchedLocation, child: child),

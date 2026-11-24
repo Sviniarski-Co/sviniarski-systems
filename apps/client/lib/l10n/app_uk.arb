@@ -355,5 +355,10 @@
   "noticeYouRemoved": "ви видалили з дому: {name}",
   "noticeYouChangedRole": "ви змінили роль: {name} – {role}",
   "noticeHomeRenamed": "перейменував(-ла) дім на «{home}»",
-  "noticeYouRenamedHome": "ви перейменували дім на «{home}»"
+  "noticeYouRenamedHome": "ви перейменували дім на «{home}»",
+  "termsTitle": "Умови використання",
+  "termsAcceptPrefix": "Користуючись застосунком, ви приймаєте",
+  "termsOnlyInEnglish": "Наразі умови доступні англійською. Обов’язковою є польська версія.",
+  "trademarkNotice": "Sviniarski Systems підключається до SUPLA та eWeLink лише через їхні офіційні API, після вашої авторизації. SUPLA, eWeLink та інші знаки належать їхнім власникам; застосунок з ними не пов’язаний.",
+  "openSourceLicenses": "Ліцензії з відкритим кодом"
 }

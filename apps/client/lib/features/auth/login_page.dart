@@ -10,6 +10,7 @@ import '../shell/accessibility_controls.dart';
 import '../shell/brand_mark.dart';
 import '../../domain/integration.dart';
 import '../integrations/provider_logo.dart';
+import '../legal/terms_page.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -290,6 +291,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           }),
                   child: Text(_signUp ? l.haveAccount : l.noAccount),
                 ),
+                const SizedBox(height: 4),
+                const TermsAcceptNotice(),
               ],
             ),
           ),
