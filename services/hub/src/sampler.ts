@@ -1,9 +1,8 @@
-import type { FastifyBaseLogger } from 'fastify';
 import type { Store } from './store.ts';
 
 /**
  * Historia odczytów. Supla nie udostępnia historii liczników energii,
- * więc Hub sam zapisuje próbki co `intervalMs` (domyślnie 5 min).
+ * więc Hub sam zapisuje próbki co kilka minut (domyślnie 5).
  */
 
 export const SAMPLED_TYPES = ['energy_meter', 'counter', 'thermometer', 'humidity', 'sensor'];
@@ -106,39 +105,21 @@ export function demoBackfill(type: string, state: Record<string, unknown>, now =
   return rows;
 }
 
-export class Sampler {
-  private timer?: NodeJS.Timeout;
-
-  constructor(
-    private readonly store: Store,
-    private readonly log: FastifyBaseLogger,
-    private readonly intervalMs = 5 * 60_000,
-  ) {}
-
-  start() {
-    const tick = () => this.sampleAll().catch((e) => this.log.error({ err: e }, 'sampling failed'));
-    void tick();
-    this.timer = setInterval(tick, this.intervalMs);
-  }
-
-  stop() {
-    clearInterval(this.timer);
-  }
-
-  async sampleAll() {
-    const devices = await this.store.sampleTargets(SAMPLED_TYPES);
-    const rows: Array<{ device_id: string; home_id: string; values: Record<string, number> }> = [];
-    for (const d of devices) {
-      if (!d.online) continue;
-      let state = d.state ?? {};
-      if (d.provider === 'demo' && d.type === 'energy_meter') {
-        state = demoMeterStep(state, this.intervalMs / 60_000);
-        await this.store.updateDeviceState(d.id, state);
-      }
-      const values = sampleValues(d.type, state);
-      if (values) rows.push({ device_id: d.id, home_id: d.home_id, values });
+/** Zapisuje próbki wszystkich mierzonych urządzeń (wywołuje harmonogram co kilka minut). */
+export async function sampleAll(store: Store, intervalMinutes: number) {
+  const devices = await store.sampleTargets(SAMPLED_TYPES);
+  const rows: Array<{ device_id: string; home_id: string; values: Record<string, number> }> = [];
+  for (const d of devices) {
+    if (!d.online) continue;
+    let state = d.state ?? {};
+    if (d.provider === 'demo' && d.type === 'energy_meter') {
+      state = demoMeterStep(state, intervalMinutes);
+      await store.updateDeviceState(d.id, state);
     }
-    if (rows.length) await this.store.insertSamples(rows);
-    await this.store.pruneEvents();
+    const values = sampleValues(d.type, state);
+    if (values) rows.push({ device_id: d.id, home_id: d.home_id, values });
   }
+  if (rows.length) await store.insertSamples(rows);
+  await store.pruneEvents();
+  return rows.length;
 }

@@ -1,0 +1,474 @@
+import { Hono, type Context } from 'hono';
+import { cors } from 'hono/cors';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
+
+import { corsOriginsOf, parseConfig, type Config } from './config.ts';
+import { SuplaConnector } from './connectors/supla.ts';
+import { EwelinkConnector } from './connectors/ewelink.ts';
+import { DemoConnector, demoDevices } from './connectors/demo.ts';
+import { canControl, commandSchema, runCommand } from './commands.ts';
+import { createChat, LlmError, type ChatFn } from './assistant/llm.ts';
+import { runAssistant } from './assistant/assistant.ts';
+import type { Connector, Provider } from './connectors/types.ts';
+import { createVault, type Vault } from './crypto.ts';
+import { log } from './log.ts';
+import { signState, verifyState } from './oauth-state.ts';
+import { HttpError, Store } from './store.ts';
+import { SyncService } from './sync.ts';
+import { demoBackfill } from './sampler.ts';
+import { mfaSatisfied } from './mfa.ts';
+
+/** Zależności Huba — budowane raz na izolat z konfiguracji (env). */
+export interface Hub {
+  config: Config;
+  corsOrigins: string[];
+  connectors: Record<Provider, Connector>;
+  supla: SuplaConnector;
+  db: SupabaseClient | null;
+  store: Store | null;
+  vault: Vault | null;
+  chat: ChatFn | null;
+  ready: boolean;
+}
+
+const cache = new WeakMap<object, Hub>();
+
+export function hubFor(env: object): Hub {
+  const hit = cache.get(env);
+  if (hit) return hit;
+  const config = parseConfig(env as Record<string, unknown>);
+  const supla = new SuplaConnector(config);
+  // Pełne działanie wymaga Supabase i klucza szyfrowania. Bez nich Hub
+  // działa w trybie diagnostycznym (tylko /health).
+  const ready = Boolean(config.SUPABASE_URL && config.SUPABASE_SECRET_KEY && config.ENCRYPTION_KEY);
+  const db = ready
+    ? createClient(config.SUPABASE_URL!, config.SUPABASE_SECRET_KEY!, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
+    : null;
+  const hub: Hub = {
+    config,
+    corsOrigins: corsOriginsOf(config),
+    connectors: { supla, ewelink: new EwelinkConnector(config), demo: new DemoConnector() },
+    supla,
+    db,
+    store: db ? new Store(db) : null,
+    vault: config.ENCRYPTION_KEY ? createVault(config.ENCRYPTION_KEY) : null,
+    chat: createChat(config),
+    ready,
+  };
+  cache.set(env, hub);
+  return hub;
+}
+
+/** Limit zapytań do AI — wspólny dla wszystkich instancji Huba (Durable Object). */
+export interface AiLimiter {
+  allow(key: string, max: number, windowMs: number): Promise<boolean>;
+}
+
+export interface AppEnv {
+  Bindings: Record<string, unknown>;
+  Variables: { hub: Hub };
+}
+
+export interface AppOptions {
+  limiter: (env: Record<string, unknown>) => AiLimiter;
+}
+
+type C = Context<AppEnv>;
+
+export function createApp({ limiter }: AppOptions) {
+  const app = new Hono<AppEnv>();
+
+  app.use('*', async (c, next) => {
+    c.set('hub', hubFor(c.env));
+    await next();
+  });
+
+  app.use(
+    '*',
+    cors({
+      origin: (origin, c: C) => (c.get('hub').corsOrigins.includes(origin) ? origin : null),
+      allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+      maxAge: 600,
+    }),
+  );
+
+  app.onError((err, c) => {
+    const e = err as Error & { statusCode?: number };
+    const status = e instanceof HttpError ? e.statusCode : e instanceof z.ZodError ? 400 : (e.statusCode ?? 500);
+    // Nasze HttpError mają bezpieczne kody (np. ai_not_configured) — przekazujemy je.
+    // Nieoczekiwane wyjątki logujemy, a klientowi zwracamy tylko ogólny kod.
+    const known = e instanceof HttpError || status < 500;
+    if (!known) log.error('unhandled error', { err: e, path: c.req.path });
+    return c.json({ error: known ? e.message : 'internal_error' }, status as 400);
+  });
+
+  app.notFound((c) => c.json({ error: 'not_found' }, 404));
+
+  function services(c: C) {
+    const { db, store, vault, connectors } = c.get('hub');
+    if (!db || !store || !vault) throw new HttpError(503, 'hub_not_configured');
+    const sync = new SyncService(store, vault, connectors, log, (p) => c.executionCtx.waitUntil(p));
+    return { db, store, vault, sync, connectors };
+  }
+
+  /** Treść JSON; pusta treść (np. DELETE) to brak treści, nie błąd. */
+  async function body(c: C): Promise<unknown> {
+    const text = (await c.req.text()).trim();
+    if (!text) return undefined;
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new HttpError(400, 'invalid_json');
+    }
+  }
+
+  /** Weryfikuje token Supabase z nagłówka Authorization i zwraca id użytkownika. */
+  async function requireUser(c: C): Promise<string> {
+    const { db } = services(c);
+    const header = c.req.header('authorization') ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    if (!token) throw new HttpError(401, 'unauthorized');
+    const { data, error } = await db.auth.getUser(token);
+    if (error || !data.user) throw new HttpError(401, 'unauthorized');
+    // Konto z 2FA zalogowane samym hasłem: najpierw kod z aplikacji.
+    if (!mfaSatisfied(data.user, token)) throw new HttpError(401, 'mfa_required');
+    return data.user.id;
+  }
+
+  function providerParam(value: string): Provider {
+    if (value !== 'supla' && value !== 'ewelink' && value !== 'demo') {
+      throw new HttpError(404, 'unknown_provider');
+    }
+    return value;
+  }
+
+  /** Adres powrotu po OAuth musi wskazywać na naszą aplikację. */
+  function safeRedirect(c: C, value: string | undefined): string {
+    const origins = c.get('hub').corsOrigins;
+    const fallback = origins[0] ?? 'http://localhost:5173';
+    if (!value) return fallback;
+    if (value.startsWith('sviniarski://')) return value;
+    try {
+      const u = new URL(value);
+      return origins.includes(u.origin) ? value : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  const redirectUri = (c: C, provider: Provider) =>
+    `${c.get('hub').config.HUB_PUBLIC_URL.replace(/\/+$/, '')}/v1/integrations/${provider}/callback`;
+
+  // ───────────────────────── Diagnostyka ─────────────────────────
+
+  app.get('/health', (c) => {
+    const hub = c.get('hub');
+    return c.json({
+      status: 'ok',
+      version: '0.3.0',
+      runtime: 'cloudflare-workers',
+      ready: hub.ready,
+      oauth: Object.fromEntries(Object.values(hub.connectors).map((x) => [x.provider, x.isConfigured()])),
+      ai: Boolean(hub.chat),
+      analytics: hub.ready,
+    });
+  });
+
+  app.get('/v1/me', async (c) => c.json({ userId: await requireUser(c) }));
+
+  // ───────────────────────── Integracje ─────────────────────────
+
+  /** Supla: połączenie tokenem osobistym (bez rejestrowania aplikacji OAuth). */
+  app.post('/v1/integrations/supla/token', async (c) => {
+    const { store, vault, sync } = services(c);
+    const { supla } = c.get('hub');
+    const userId = await requireUser(c);
+    const input = z
+      .object({ token: z.string().min(20).max(2000), homeId: z.string().uuid().optional() })
+      .parse(await body(c));
+    const homeId = await store.adminHome(userId, input.homeId);
+
+    let tokens;
+    try {
+      tokens = supla.fromPersonalToken(input.token);
+    } catch {
+      throw new HttpError(400, 'invalid_token');
+    }
+    // Sprawdzamy token od razu — lepiej odrzucić go teraz niż zapisać zły.
+    let devices;
+    try {
+      devices = await supla.listDevices(tokens);
+    } catch {
+      throw new HttpError(400, 'supla_rejected_token');
+    }
+
+    const integrationId = await store.saveIntegration({
+      homeId,
+      provider: 'supla',
+      userId,
+      accountLabel: await supla.accountLabel(tokens),
+      ciphertext: vault.encrypt(tokens),
+    });
+    await store.syncDevices({ id: integrationId }, devices);
+    await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'supla' }, actor: userId });
+    sync.syncSoon(integrationId, 0);
+    return c.json({ integrationId, devices: devices.length });
+  });
+
+  /** Dom demonstracyjny: przykładowe urządzenia do wypróbowania aplikacji. */
+  app.post('/v1/integrations/demo/connect', async (c) => {
+    const { store, vault } = services(c);
+    const userId = await requireUser(c);
+    const input = z.object({ homeId: z.string().uuid().optional() }).optional().parse(await body(c));
+    const homeId = await store.adminHome(userId, input?.homeId);
+    const integrationId = await store.saveIntegration({
+      homeId,
+      provider: 'demo',
+      userId,
+      accountLabel: 'Sviniarski Demo',
+      ciphertext: vault.encrypt({ accessToken: 'demo' }),
+    });
+    await store.syncDevices({ id: integrationId }, demoDevices);
+    // Tydzień przykładowej historii, żeby wykresy było widać od razu.
+    const targets = await store.sampleTargets(['energy_meter', 'thermometer']);
+    const backfill = targets
+      .filter((d) => d.home_id === homeId && d.provider === 'demo')
+      .flatMap((d) => demoBackfill(d.type, d.state).map((r) => ({ device_id: d.id, home_id: homeId, ts: r.ts, values: r.values })));
+    await store.insertSamples(backfill);
+    await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'demo' }, actor: userId });
+    return c.json({ integrationId, devices: demoDevices.length });
+  });
+
+  /** OAuth krok 1: adres strony zgody dostawcy. */
+  app.get('/v1/integrations/:provider/authorize', async (c) => {
+    const { store } = services(c);
+    const { connectors, config } = c.get('hub');
+    const provider = providerParam(c.req.param('provider'));
+    const connector = connectors[provider];
+    if (!connector.isConfigured()) throw new HttpError(503, 'provider_not_configured');
+    const userId = await requireUser(c);
+    const homeId = await store.adminHome(userId, c.req.query('homeId'));
+    const state = signState(config.ENCRYPTION_KEY!, {
+      userId,
+      homeId,
+      provider,
+      redirect: safeRedirect(c, c.req.query('redirect')),
+    });
+    return c.json({ url: connector.authorizeUrl(state, redirectUri(c, provider)) });
+  });
+
+  /** OAuth krok 2: dostawca wraca tutaj z kodem; wracamy do aplikacji. */
+  app.get('/v1/integrations/:provider/callback', async (c) => {
+    const { store, vault, sync } = services(c);
+    const { connectors, config, supla } = c.get('hub');
+    const provider = providerParam(c.req.param('provider'));
+    let state;
+    try {
+      state = verifyState(config.ENCRYPTION_KEY!, c.req.query('state') ?? '');
+    } catch {
+      throw new HttpError(400, 'invalid_state');
+    }
+    const back = new URL(state.redirect);
+    back.searchParams.set('integration', provider);
+    const code = c.req.query('code');
+    if (state.provider !== provider || !code || c.req.query('error')) {
+      back.searchParams.set('status', 'cancelled');
+      return c.redirect(back.toString());
+    }
+    try {
+      const tokens = await connectors[provider].exchangeCode(code, redirectUri(c, provider));
+      const integrationId = await store.saveIntegration({
+        homeId: state.homeId,
+        provider,
+        userId: state.userId,
+        accountLabel: provider === 'supla' ? await supla.accountLabel(tokens) : undefined,
+        ciphertext: vault.encrypt(tokens),
+      });
+      await store.logEvent({ homeId: state.homeId, kind: 'integration_connected', payload: { provider }, actor: state.userId });
+      sync.syncSoon(integrationId, 0);
+      back.searchParams.set('status', 'ok');
+    } catch (e) {
+      log.warn('oauth callback failed', { err: e, provider });
+      back.searchParams.set('status', 'error');
+    }
+    return c.redirect(back.toString());
+  });
+
+  app.delete('/v1/integrations/:provider', async (c) => {
+    const { store } = services(c);
+    const provider = providerParam(c.req.param('provider'));
+    const userId = await requireUser(c);
+    const homeId = await store.adminHome(userId, c.req.query('homeId'));
+    await store.removeIntegration(homeId, provider);
+    await store.logEvent({ homeId, kind: 'integration_disconnected', payload: { provider }, actor: userId });
+    return c.json({ ok: true });
+  });
+
+  // ───────────────────────── Sterowanie ─────────────────────────
+
+  app.post('/v1/devices/:id/command', async (c) => {
+    const { store, sync, connectors } = services(c);
+    const userId = await requireUser(c);
+    const command = commandSchema.parse(await body(c));
+    const device = await store.device(c.req.param('id'));
+    if (!device) throw new HttpError(404, 'device_not_found');
+    if (!canControl(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
+
+    await runCommand({ store, sync, connectors }, device, command);
+    await store.logEvent({
+      homeId: device.home_id,
+      deviceId: device.id,
+      kind: 'command',
+      // Nazwa zapamiętana w chwili akcji — historia ma sens nawet po zmianie nazwy.
+      payload: { ...command, device: device.name, type: device.type },
+      actor: userId,
+    });
+    return c.json({ ok: true });
+  });
+
+  /** Uruchamia scenę: wszystkie polecenia naraz, niezależnie od marki urządzeń. */
+  app.post('/v1/scenes/:id/run', async (c) => {
+    const { store, sync, connectors } = services(c);
+    const userId = await requireUser(c);
+    const scene = await store.scene(c.req.param('id'));
+    if (!scene) throw new HttpError(404, 'scene_not_found');
+    if (!canControl(await store.role(userId, scene.home_id))) throw new HttpError(403, 'forbidden');
+
+    const results = await Promise.allSettled(
+      (scene.actions ?? []).map(async (action) => {
+        const command = commandSchema.parse(action.command);
+        const device = await store.device(action.device_id);
+        // Urządzenie musi należeć do tego samego domu co scena.
+        if (!device || device.home_id !== scene.home_id) throw new HttpError(404, 'device_not_found');
+        await runCommand({ store, sync, connectors }, device, command);
+      }),
+    );
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    await store.logEvent({
+      homeId: scene.home_id,
+      kind: 'scene_run',
+      payload: { scene: scene.id, name: scene.name, failed },
+      actor: userId,
+    });
+    return c.json({ ok: failed === 0, total: results.length, failed });
+  });
+
+  // ───────────────────────── Analityka (funkcje SQL) ─────────────────────────
+
+  /**
+   * Dane do wykresów liczy baza (hub_device_charts / hub_device_forecast).
+   * Hub sprawdza, czy użytkownik należy do domu urządzenia — funkcje
+   * są dostępne tylko z kluczem secret.
+   */
+  async function deviceForUser(c: C) {
+    const { store } = services(c);
+    const userId = await requireUser(c);
+    const device = await store.device(c.req.param('id')!);
+    if (!device) throw new HttpError(404, 'device_not_found');
+    if (!(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
+    return { store, device };
+  }
+
+  app.get('/v1/devices/:id/charts', async (c) => {
+    const range = z.enum(['24h', '7d', '30d']).default('24h').parse(c.req.query('range'));
+    const { store, device } = await deviceForUser(c);
+    try {
+      return c.json(await store.charts(device.id, range));
+    } catch (e) {
+      log.error('charts failed', { err: e });
+      throw new HttpError(502, 'analytics_failed');
+    }
+  });
+
+  app.get('/v1/devices/:id/forecast', async (c) => {
+    const { store, device } = await deviceForUser(c);
+    try {
+      return c.json(await store.forecast(device.id));
+    } catch (e) {
+      log.error('forecast failed', { err: e });
+      throw new HttpError(502, 'analytics_failed');
+    }
+  });
+
+  // ───────────────────────── Asystent AI ─────────────────────────
+
+  const assistantSchema = z.object({
+    homeId: z.string().uuid(),
+    locale: z.enum(['pl', 'en', 'de', 'uk']).default('pl'),
+    messages: z
+      .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(2000) }))
+      .min(1)
+      .max(20),
+  });
+
+  /**
+   * Rozmowa z asystentem. Do modelu trafia tylko treść rozmowy i stan
+   * bieżącego domu pod aliasami — bez e-maili, identyfikatorów i tokenów.
+   * Treści rozmów nie są logowane ani zapisywane.
+   */
+  app.post('/v1/assistant', async (c) => {
+    const { store, sync, connectors } = services(c);
+    const { chat, config } = c.get('hub');
+    if (!chat) throw new HttpError(503, 'ai_not_configured');
+    const userId = await requireUser(c);
+    const input = assistantSchema.parse(await body(c));
+    const role = await store.role(userId, input.homeId);
+    if (!role) throw new HttpError(403, 'forbidden');
+    if (!(await limiter(c.env).allow(`ai:${userId}`, config.AI_RATE_LIMIT, 10 * 60_000))) {
+      throw new HttpError(429, 'rate_limited');
+    }
+
+    const snapshot = await store.homeSnapshot(input.homeId);
+    try {
+      const result = await runAssistant(
+        {
+          chat,
+          snapshot,
+          canControl: canControl(role),
+          executeDevice: async (deviceId, command) => {
+            const device = await store.device(deviceId);
+            if (!device || device.home_id !== input.homeId) throw new Error('device_not_found');
+            await runCommand({ store, sync, connectors }, device, command);
+            await store.logEvent({
+              homeId: input.homeId,
+              deviceId,
+              kind: 'command',
+              payload: { ...command, device: device.name, type: device.type, via: 'assistant' },
+              actor: userId,
+            });
+          },
+          runScene: async (sceneId) => {
+            const scene = await store.scene(sceneId);
+            if (!scene || scene.home_id !== input.homeId) throw new Error('scene_not_found');
+            await Promise.allSettled(
+              (scene.actions ?? []).map(async (a) => {
+                const device = await store.device(a.device_id);
+                if (device && device.home_id === input.homeId) {
+                  await runCommand({ store, sync, connectors }, device, commandSchema.parse(a.command));
+                }
+              }),
+            );
+            await store.logEvent({ homeId: input.homeId, kind: 'scene_run', payload: { scene: scene.id, name: scene.name, via: 'assistant' }, actor: userId });
+          },
+        },
+        { locale: input.locale, messages: input.messages },
+      );
+      // Tylko liczby — treść rozmowy nie trafia do logów.
+      log.info('assistant reply', {
+        proposed: result.proposed, executed: result.executed, failed: result.failed, denied: result.denied, client: result.clientActions.length,
+      });
+      return c.json(result);
+    } catch (e) {
+      if (e instanceof LlmError) {
+        log.warn('llm request failed', { status: e.status });
+        throw new HttpError(e.status === 429 ? 429 : 502, e.status === 429 ? 'ai_quota_exceeded' : 'ai_unavailable');
+      }
+      throw e;
+    }
+  });
+
+  return app;
+}

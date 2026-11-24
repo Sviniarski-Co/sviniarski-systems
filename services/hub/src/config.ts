@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
+/**
+ * Konfiguracja Huba. Na Cloudflare: zmienne z wrangler.toml ([vars]) i sekrety
+ * (`wrangler secret put`); lokalnie `wrangler dev` czyta plik `.env`.
+ */
 const schema = z.object({
-  PORT: z.coerce.number().default(8787),
-  HOST: z.string().default('0.0.0.0'),
   /** Dozwolone originy klienta (oddzielone przecinkami). */
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
-  /** Publiczny adres Huba (np. przez Cloudflare Tunnel) — do redirect_uri OAuth. */
+  /** Publiczny adres Huba — do redirect_uri OAuth. */
   HUB_PUBLIC_URL: z.string().url().default('http://localhost:8787'),
   /** Co ile sekund odpytywać dostawców bez powiadomień (Supla). */
   SYNC_INTERVAL_SECONDS: z.coerce.number().min(5).default(15),
@@ -33,23 +35,23 @@ const schema = z.object({
   AI_API_KEY: z.string().optional(),
   // Mistral Small 3.1: ~1 s odpowiedzi, dobry polski, bez ukrytego „myślenia”.
   AI_MODEL: z.string().default('@cf/mistralai/mistral-small-3.1-24b-instruct'),
-  /** Serwis analityki (FastAPI) — dane do wykresów, prognozy, anomalie. */
-  ANALYTICS_URL: z.string().url().optional(),
-  ANALYTICS_TOKEN: z.string().optional(),
-  /** MLflow: śledzenie wywołań asystenta i ewaluacje (opcjonalne). */
-  MLFLOW_TRACKING_URI: z.string().url().optional(),
-  MLFLOW_EXPERIMENT: z.string().default('sviniarski-assistant'),
-  /** true = zapisuj treść rozmów w śladach. Domyślnie tylko liczby (prywatność). */
-  MLFLOW_TRACE_CONTENT: z
-    .enum(['true', 'false'])
-    .default('false')
-    .transform((v) => v === 'true'),
   /** Limit pytań do AI na użytkownika w oknie 10 minut (chroni darmowy limit). */
   AI_RATE_LIMIT: z.coerce.number().default(30),
+
+  /** MLflow (tylko ewaluacje uruchamiane lokalnie: npm run eval). */
+  MLFLOW_TRACKING_URI: z.string().url().optional(),
+  MLFLOW_EXPERIMENT: z.string().default('sviniarski-assistant'),
 });
 
 export type Config = z.infer<typeof schema>;
 
-export const config: Config = schema.parse(process.env);
+/** Puste wartości traktujemy jak brak (np. `SUPLA_CLIENT_ID=` w .env). */
+export function parseConfig(env: Record<string, unknown>): Config {
+  const clean = Object.fromEntries(
+    Object.entries(env).filter(([, v]) => typeof v === 'string' && v.trim() !== ''),
+  );
+  return schema.parse(clean);
+}
 
-export const corsOrigins = config.CORS_ORIGINS.split(',').map((s) => s.trim());
+export const corsOriginsOf = (config: Config) =>
+  config.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);

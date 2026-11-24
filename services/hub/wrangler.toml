@@ -1,0 +1,38 @@
+# Sviniarski Hub — Cloudflare Workers.
+#   npm run dev      # lokalnie (http://localhost:8787), konfiguracja z .env
+#   npm run deploy   # produkcja (https://hub.sviniarskico.com)
+# Sekrety (raz): npx wrangler secret put SUPABASE_SECRET_KEY  (i pozostałe z .env.example)
+name = "sviniarski-hub"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+routes = [
+  { pattern = "hub.sviniarskico.com", custom_domain = true },
+]
+
+# Cron co minutę pilnuje, żeby harmonogram (alarm Durable Object) działał.
+[triggers]
+crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "Scheduler"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Scheduler"]
+
+[observability]
+enabled = true
+
+# Jawne ustawienia (nie sekrety). Lokalnie nadpisuje je plik .env.
+[vars]
+CORS_ORIGINS = "https://systems.sviniarskico.com,http://localhost:5173"
+HUB_PUBLIC_URL = "https://hub.sviniarskico.com"
+SYNC_INTERVAL_SECONDS = "15"
+SAMPLE_INTERVAL_MINUTES = "5"
+SUPABASE_URL = "https://juiaujfgmgpwuxspwugk.supabase.co"
+EWELINK_REGION = "eu"
+AI_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+AI_RATE_LIMIT = "30"
