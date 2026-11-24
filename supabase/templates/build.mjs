@@ -13,10 +13,13 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** Publiczny adres logo (bucket „brand” w Supabase Storage). */
-const LOGO_URL =
-  process.env.EMAIL_LOGO_URL ??
-  'https://juiaujfgmgpwuxspwugk.supabase.co/storage/v1/object/public/brand/logo-email.png';
+/** Publiczne adresy logo (bucket „brand” w Supabase Storage). */
+const BRAND_URL =
+  process.env.EMAIL_BRAND_URL ?? 'https://juiaujfgmgpwuxspwugk.supabase.co/storage/v1/object/public/brand';
+/** Na górze: logo aplikacji Sviniarski Systems. */
+const LOGO_URL = `${BRAND_URL}/logo-email.png`;
+/** W stopce: logo software house'u Sviniarski & Co. */
+const COMPANY_LOGO_URL = `${BRAND_URL}/company-email.png`;
 
 const LANGS = ['pl', 'en', 'de', 'uk'];
 
@@ -198,7 +201,7 @@ const messages = {
 
 const esc = (s) => s; // teksty są nasze; zmienne Supabase są już escapowane przez Go templates
 
-function layout({ lang, preheader, title, body, button, url, code, note, fallback, footer, logo }) {
+function layout({ lang, preheader, title, body, button, url, code, note, fallback, footer, logo, companyLogo }) {
   const buttonHtml = url
     ? `
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto 0;">
@@ -259,12 +262,16 @@ function layout({ lang, preheader, title, body, button, url, code, note, fallbac
               <p style="margin:28px 0 0;padding-top:20px;border-top:1px solid ${C.border};font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:${C.muted};text-align:center;">${note}</p>
             </td>
           </tr>
+          <tr>
+            <td align="center" style="padding:0 32px 32px;">
+              <img src="${companyLogo}" width="120" alt="Sviniarski &amp; Co." style="display:block;margin:0 auto;width:120px;max-width:120px;height:auto;border:0;outline:none;text-decoration:none;">
+            </td>
+          </tr>
         </table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
           <tr>
             <td align="center" style="padding:24px 16px 0;">
-              <p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;letter-spacing:3px;font-weight:bold;color:${C.copper};text-transform:uppercase;">Systems</p>
-              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:${C.muted};">© ${new Date().getFullYear()} Sviniarski Systems · ${footer}</p>
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:${C.muted};">Sviniarski Systems · © ${new Date().getFullYear()} Sviniarski &amp; Co.<br>${footer}</p>
             </td>
           </tr>
         </table>
@@ -284,7 +291,7 @@ function choose(texts) {
   return `${out}{{ else }}${texts.pl}{{ end }}`;
 }
 
-function build(msg, { lang, sample, logo }) {
+function build(msg, { lang, sample, logo, companyLogo }) {
   const pick = (t) => (t ? (lang ? t[lang] : choose(t)) : undefined);
   let html = layout({
     lang: lang ?? '{{ if eq $lang "en" }}en{{ else if eq $lang "de" }}de{{ else if eq $lang "uk" }}uk{{ else }}pl{{ end }}',
@@ -298,6 +305,7 @@ function build(msg, { lang, sample, logo }) {
     fallback: pick(common.fallback),
     footer: pick(common.footer),
     logo,
+    companyLogo,
   });
   if (sample) {
     for (const [k, v] of Object.entries(sample)) html = html.replaceAll(k, v);
@@ -312,6 +320,7 @@ if (previewIdx > 0) {
   const out = process.argv[previewIdx + 1];
   mkdirSync(out, { recursive: true });
   copyFileSync(join(here, 'assets', 'logo-email.png'), join(out, 'logo-email.png'));
+  copyFileSync(join(here, 'assets', 'company-email.png'), join(out, 'company-email.png'));
   const sample = {
     '{{ .ConfirmationURL }}': 'https://juiaujfgmgpwuxspwugk.supabase.co/auth/v1/verify?token=przyklad&type=signup&redirect_to=http://localhost:5173',
     '{{ .Token }}': '482913',
@@ -322,7 +331,7 @@ if (previewIdx > 0) {
   for (const [name, msg] of Object.entries(messages)) {
     for (const lang of LANGS) {
       const file = `${name}.${lang}.html`;
-      writeFileSync(join(out, file), build(msg, { lang, sample, logo: 'logo-email.png' }));
+      writeFileSync(join(out, file), build(msg, { lang, sample, logo: 'logo-email.png', companyLogo: 'company-email.png' }));
       links.push(`<li><a href="${file}">${name} (${lang})</a></li>`);
     }
   }
@@ -331,7 +340,7 @@ if (previewIdx > 0) {
 } else {
   const subjects = [];
   for (const [name, msg] of Object.entries(messages)) {
-    writeFileSync(join(here, `${name}.html`), build(msg, { logo: LOGO_URL }));
+    writeFileSync(join(here, `${name}.html`), build(msg, { logo: LOGO_URL, companyLogo: COMPANY_LOGO_URL }));
     subjects.push(`${name}: ${msg.subject}`);
   }
   writeFileSync(join(here, 'subjects.txt'), subjects.join('\n') + '\n');
