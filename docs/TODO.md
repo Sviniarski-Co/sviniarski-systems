@@ -7,9 +7,10 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Własny SMTP: Resend (region UE), nadawca „Sviniarski & Co.” `<no-reply@sviniarskico.com>`; DKIM i DMARC (`p=none`, raporty w Cloudflare DMARC Management).
 - [ ] Po kilku tygodniach raportów DMARC bez błędów: zaostrzyć politykę do `p=quarantine`.
 - [ ] Usunąć hasło aplikacji Gmaila (myaccount.google.com → Hasła do aplikacji) — nie jest już używane.
-- [ ] Supabase → Storage: publiczny bucket `brand`, wgrać `supabase/templates/assets/logo-email.png`.
-- [ ] Supabase → Authentication → Emails → Templates: wkleić 6 szablonów z `supabase/templates/` + tematy z `subjects.txt`.
-- [ ] Sprawdzić prawdziwym mailem, czy wybór języka (`.Data.locale`) w szablonach działa.
+- [x] Supabase → Storage: publiczny bucket `brand` z `logo-email.png` (aplikacja) i `company-email.png` (Sviniarski & Co.).
+- [x] Supabase → Authentication → Emails → Templates: 6 szablonów z `supabase/templates/` + wielojęzyczne tematy z `subjects.txt`.
+- [x] Sprawdzone prawdziwym mailem: logo, temat i treść w języku konta (aplikacja synchronizuje `locale` konta z językiem aplikacji).
+- [ ] Supabase → URL Configuration → Site URL: docelowo `https://systems.sviniarskico.com` (lokalnie `http://localhost:5173`).
 - [ ] Przed wpuszczeniem innych użytkowników: włączyć z powrotem „Confirm email” w Supabase.
 
 ## Integracje
