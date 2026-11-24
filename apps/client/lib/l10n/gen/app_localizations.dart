@@ -2237,6 +2237,36 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'zmieniłeś(-aś) nazwę domu na „{home}”'**
   String noticeYouRenamedHome(String home);
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Regulamin'**
+  String get termsTitle;
+
+  /// No description provided for @termsAcceptPrefix.
+  ///
+  /// In pl, this message translates to:
+  /// **'Korzystając z aplikacji, akceptujesz'**
+  String get termsAcceptPrefix;
+
+  /// Notka na stronie regulaminu, gdy język nie ma własnego tłumaczenia (pusta dla pl/en).
+  ///
+  /// In pl, this message translates to:
+  /// **''**
+  String get termsOnlyInEnglish;
+
+  /// No description provided for @trademarkNotice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sviniarski Systems łączy się z SUPLA i eWeLink wyłącznie przez ich oficjalne API, po Twojej autoryzacji. SUPLA, eWeLink i inne znaki należą do ich właścicieli; aplikacja nie jest z nimi powiązana.'**
+  String get trademarkNotice;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In pl, this message translates to:
+  /// **'Licencje open source'**
+  String get openSourceLicenses;
 }
 
 class _AppLocalizationsDelegate

@@ -1250,4 +1250,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String noticeYouRenamedHome(String home) {
     return 'ви перейменували дім на «$home»';
   }
+
+  @override
+  String get termsTitle => 'Умови використання';
+
+  @override
+  String get termsAcceptPrefix => 'Користуючись застосунком, ви приймаєте';
+
+  @override
+  String get termsOnlyInEnglish =>
+      'Наразі умови доступні англійською. Обов’язковою є польська версія.';
+
+  @override
+  String get trademarkNotice =>
+      'Sviniarski Systems підключається до SUPLA та eWeLink лише через їхні офіційні API, після вашої авторизації. SUPLA, eWeLink та інші знаки належать їхнім власникам; застосунок з ними не пов’язаний.';
+
+  @override
+  String get openSourceLicenses => 'Ліцензії з відкритим кодом';
 }

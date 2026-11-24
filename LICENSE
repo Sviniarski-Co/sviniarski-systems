@@ -1,0 +1,71 @@
+Sviniarski Systems — Proprietary License
+
+Copyright (c) 2026 Krzysztof Świniarski, trading as Sviniarski & Co.
+All rights reserved.
+
+1. Ownership
+
+This repository and everything in it — source code, database schema and
+migrations, configuration, documentation, user interface, graphics, logos,
+e-mail templates and the overall design and architecture of the
+Sviniarski Systems software (together, the "Software") — is the exclusive
+property of the copyright holder and is protected by copyright law,
+including the Polish Act of 4 February 1994 on Copyright and Related Rights
+and international copyright treaties.
+
+2. No license granted
+
+No license or other right in the Software is granted to anyone except where
+the copyright holder gives it expressly and in writing. Access to this
+repository, for any reason, does not grant such a right.
+
+Without prior written permission of the copyright holder, you may not:
+
+  a) copy, reproduce or publish the Software, in whole or in part;
+  b) modify, translate, adapt or create derivative works based on it;
+  c) distribute, sell, sublicense, rent, lend or otherwise make it available
+     to third parties;
+  d) reuse its code, architecture, data model, integration logic or user
+     interface solutions in another product;
+  e) decompile, disassemble or reverse engineer it, except to the extent that
+     applicable law expressly permits this despite this restriction;
+  f) remove or alter any copyright, trademark or other proprietary notices.
+
+3. End users
+
+People who use the hosted Sviniarski Systems application do so under its
+Terms of Use, which are shown in the application. This document governs the
+source code only.
+
+4. Third-party services and trademarks
+
+The Software connects to third-party smart-home platforms only through the
+official interfaces published by their operators, and only after the user
+authorizes the connection with their own account:
+
+  - SUPLA — through the official SUPLA Cloud API;
+  - eWeLink — through the official eWeLink (CoolKit Technologies) API.
+
+SUPLA, eWeLink, SONOFF, Google and other names and logos shown in the
+Software are trademarks of their respective owners. They are used only to
+identify the services the Software works with. Sviniarski Systems is an
+independent product and is not affiliated with, endorsed by or sponsored by
+those owners. The Software does not contain or redistribute their code.
+
+5. Open-source components
+
+The Software uses third-party open-source libraries (for example Flutter,
+Fastify, FastAPI and Supabase client libraries). Each of them remains under
+its own license; nothing in this document restricts the rights granted by
+those licenses for those components.
+
+6. Disclaimer
+
+The Software is provided "as is", without warranty of any kind, to the
+extent permitted by law.
+
+7. Governing law
+
+This document is governed by the laws of the Republic of Poland.
+
+For permission requests, contact: kontakt@sviniarskico.com

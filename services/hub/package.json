@@ -2,6 +2,7 @@
   "name": "@sviniarski/hub",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Sviniarski Hub \u2014 integracje (Supla, eWeLink), automatyzacje i agent AI.",
   "type": "module",
   "main": "dist/index.js",

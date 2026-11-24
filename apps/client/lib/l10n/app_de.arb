@@ -355,5 +355,10 @@
   "noticeYouRemoved": "du hast {name} aus dem Zuhause entfernt",
   "noticeYouChangedRole": "du hast die Rolle geändert: {name} – {role}",
   "noticeHomeRenamed": "hat das Zuhause in „{home}“ umbenannt",
-  "noticeYouRenamedHome": "du hast das Zuhause in „{home}“ umbenannt"
+  "noticeYouRenamedHome": "du hast das Zuhause in „{home}“ umbenannt",
+  "termsTitle": "Nutzungsbedingungen",
+  "termsAcceptPrefix": "Mit der Nutzung der App akzeptieren Sie die",
+  "termsOnlyInEnglish": "Die Nutzungsbedingungen sind derzeit auf Englisch verfügbar. Maßgeblich ist die polnische Fassung.",
+  "trademarkNotice": "Sviniarski Systems verbindet sich mit SUPLA und eWeLink ausschließlich über deren offizielle APIs, nachdem Sie dies autorisiert haben. SUPLA, eWeLink und andere Marken gehören ihren Inhabern; die App ist nicht mit ihnen verbunden.",
+  "openSourceLicenses": "Open-Source-Lizenzen"
 }
