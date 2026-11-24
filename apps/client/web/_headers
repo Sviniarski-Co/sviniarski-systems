@@ -1,0 +1,5 @@
+# Cloudflare Pages: przegladarka zawsze sprawdza, czy jest nowa wersja
+# (ETag, wiec bez zmian to tylko szybkie 304). Bez tego nowa wersja
+# aplikacji pokazywala sie dopiero po kilku godzinach.
+/*
+  Cache-Control: no-cache
