@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../core/auth/auth_repository.dart';
 import '../core/config.dart';
 import '../domain/activity.dart';
+import '../domain/automation.dart';
 import '../domain/charts.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
@@ -104,6 +105,12 @@ abstract class HomeRepository {
   Future<void> saveScene(Scene scene);
   Future<void> deleteScene(String sceneId);
   Future<SceneRunResult> runScene(Scene scene);
+
+  // Automatyzacje (wykonuje je Hub)
+  Stream<List<Automation>> watchAutomations();
+  Future<void> saveAutomation(Automation automation);
+  Future<void> deleteAutomation(String automationId);
+  Future<void> setAutomationEnabled(String automationId, bool enabled);
 
   // Asystent AI (przez Hub)
   Future<AssistantReply> askAssistant({
@@ -414,6 +421,39 @@ class SupabaseHomeRepository extends HomeRepository {
 
   @override
   Future<void> deleteScene(String sceneId) => _db.from('scenes').delete().eq('id', sceneId);
+
+  // ───────── Automatyzacje ─────────
+
+  @override
+  Stream<List<Automation>> watchAutomations() => _db
+      .from('automations')
+      .stream(primaryKey: ['id'])
+      .order('created_at')
+      .map((rows) => [for (final r in rows) ?Automation.fromJson(r)]);
+
+  @override
+  Future<void> saveAutomation(Automation a) async {
+    final data = {
+      'home_id': a.homeId,
+      'name': a.name,
+      'enabled': a.enabled,
+      'trigger': a.trigger.toJson(),
+      'conditions': a.conditions,
+      'actions': [for (final x in a.actions) x.toJson()],
+    };
+    if (a.isNew) {
+      await _db.from('automations').insert({...data, 'created_by': _uid});
+    } else {
+      await _db.from('automations').update(data).eq('id', a.id);
+    }
+  }
+
+  @override
+  Future<void> deleteAutomation(String automationId) => _db.from('automations').delete().eq('id', automationId);
+
+  @override
+  Future<void> setAutomationEnabled(String automationId, bool enabled) =>
+      _db.from('automations').update({'enabled': enabled}).eq('id', automationId);
 
   @override
   Future<SceneRunResult> runScene(Scene scene) async {

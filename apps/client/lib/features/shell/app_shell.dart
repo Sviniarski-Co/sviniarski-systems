@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
 import '../history/live_activity_notice.dart';
+import '../legal/terms_update.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
 import '../account/user_panel.dart';
@@ -31,7 +32,8 @@ class AppShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < Breakpoints.compact;
-    final current = AppDestination.fromLocation(location);
+    final current = AppDestination.fromLocation(location).menuItem;
+    const menu = AppDestination.mainMenu;
     final assistantOpen = ref.watch(assistantProvider.select((s) => s.open));
     final reduceMotion = ref.watch(settingsProvider.select((s) => s.reduceMotion));
     final scheme = Theme.of(context).colorScheme;
@@ -54,13 +56,13 @@ class AppShell extends ConsumerWidget {
                       child: NavigationRail(
                   extended: width >= Breakpoints.wide,
                   minExtendedWidth: 210,
-                  selectedIndex: current.index,
-                  onDestinationSelected: (i) => go(AppDestination.values[i]),
+                  selectedIndex: menu.indexOf(current),
+                  onDestinationSelected: (i) => go(menu[i]),
                   labelType: width >= Breakpoints.wide
                       ? NavigationRailLabelType.none
                       : NavigationRailLabelType.all,
                   destinations: [
-                    for (final d in AppDestination.values)
+                    for (final d in menu)
                       NavigationRailDestination(
                         icon: Icon(d.icon),
                         selectedIcon: Icon(d.selectedIcon),
@@ -124,17 +126,18 @@ class AppShell extends ConsumerWidget {
               ),
             ),
             const Positioned(right: 16, bottom: 16, child: AssistantBubble()),
+            const TermsUpdateWatcher(),
           ],
         ),
       ),
       bottomNavigationBar: compact
           ? NavigationBar(
-              selectedIndex: current.index,
-              onDestinationSelected: (i) => go(AppDestination.values[i]),
+              selectedIndex: menu.indexOf(current),
+              onDestinationSelected: (i) => go(menu[i]),
               labelBehavior:
                   NavigationDestinationLabelBehavior.onlyShowSelected,
               destinations: [
-                for (final d in AppDestination.values)
+                for (final d in menu)
                   NavigationDestination(
                     icon: Icon(d.icon),
                     selectedIcon: Icon(d.selectedIcon),

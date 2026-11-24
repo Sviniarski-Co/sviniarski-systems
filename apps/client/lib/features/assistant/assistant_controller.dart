@@ -169,8 +169,14 @@ abstract final class IntentParser {
     // Pozostała nawigacja tylko przy słowie „pokaż/przejdź…” albo samej nazwie
     // sekcji (1–2 słowa). Resztę zdań rozumie asystent AI.
     if (!_any(t, _showWords) && words > 2) return const UnknownIntent();
-    if (_any(t, ['automaty', 'automation', 'regul', 'scen', 'szene', 'сцен', 'автомат'])) {
+    if (_any(t, ['automaty', 'automation', 'regul', 'rule', 'автомат', 'правил'])) {
       return const NavigateIntent(AppDestination.automations);
+    }
+    if (_any(t, ['scen', 'szene', 'сцен'])) {
+      return const NavigateIntent(AppDestination.scenes);
+    }
+    if (_any(t, ['histori', 'history', 'verlauf', 'істор'])) {
+      return const NavigateIntent(AppDestination.history);
     }
     if (_any(t, ['urzadz', 'device', 'gerat', 'пристр'])) {
       return const NavigateIntent(AppDestination.devices);

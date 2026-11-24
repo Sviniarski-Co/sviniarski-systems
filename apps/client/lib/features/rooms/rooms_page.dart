@@ -10,6 +10,7 @@ import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shared/labels.dart';
 import '../shell/page_scaffold.dart';
+import '../shell/section_tabs.dart';
 
 class RoomsPage extends ConsumerWidget {
   const RoomsPage({super.key});
@@ -23,6 +24,7 @@ class RoomsPage extends ConsumerWidget {
     final unassigned = devices.where((d) => d.roomId == null || !rooms.any((r) => r.id == d.roomId)).length;
 
     return PageScaffold(
+      tabs: const SectionTabs.devices(),
       title: l.navRooms,
       action: canManage
           ? FilledButton.icon(

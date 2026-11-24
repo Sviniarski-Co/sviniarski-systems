@@ -1318,4 +1318,239 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get signInMethods => 'Способи входу';
+
+  @override
+  String get navAdvanced => 'Розширені';
+
+  @override
+  String get navRules => 'Автоматизації';
+
+  @override
+  String get more => 'Більше';
+
+  @override
+  String get edit => 'Редагувати';
+
+  @override
+  String get deviceRemoved => 'видалений пристрій';
+
+  @override
+  String get forgotPassword => 'Забули пароль?';
+
+  @override
+  String get resetPasswordDialogBody =>
+      'Введіть e-mail облікового запису — ми надішлемо посилання для встановлення нового пароля.';
+
+  @override
+  String get resetPasswordSend => 'Надіслати посилання';
+
+  @override
+  String get resetLinkSent =>
+      'Якщо обліковий запис із цією адресою існує, ми надіслали посилання для встановлення нового пароля.';
+
+  @override
+  String get resetPasswordTitle => 'Встановіть новий пароль';
+
+  @override
+  String resetPasswordPrompt(String email) {
+    return 'Введіть новий пароль для $email.';
+  }
+
+  @override
+  String get resetPasswordSave => 'Зберегти новий пароль';
+
+  @override
+  String get resetSamePassword =>
+      'Новий пароль має відрізнятися від попереднього.';
+
+  @override
+  String get trigTurnsOn => 'увімкнеться';
+
+  @override
+  String get trigTurnsOff => 'вимкнеться';
+
+  @override
+  String get trigOpens => 'відкриється';
+
+  @override
+  String get trigCloses => 'закриється';
+
+  @override
+  String get trigDetects => 'виявить (напр. рух)';
+
+  @override
+  String get trigClears => 'перестане виявляти';
+
+  @override
+  String get trigAbove => 'перевищить';
+
+  @override
+  String get trigBelow => 'опуститься нижче';
+
+  @override
+  String get everyDay => 'Щодня';
+
+  @override
+  String whenDevice(String device, String what) {
+    return 'Коли $device $what';
+  }
+
+  @override
+  String get automationsSubtitle =>
+      'Правила «якщо → то» для всіх пристроїв: у визначений час або коли щось змінюється вдома.';
+
+  @override
+  String get newAutomation => 'Нова автоматизація';
+
+  @override
+  String get editAutomation => 'Редагувати автоматизацію';
+
+  @override
+  String get automationsEmptyTitle => 'Автоматизацій ще немає';
+
+  @override
+  String get automationsEmptyBody =>
+      'Наприклад: о 22:00 закрити ролети або увімкнути світло на під’їзді, коли відчиняється брама.';
+
+  @override
+  String onlyBetween(String from, String to) {
+    return 'Лише $from–$to';
+  }
+
+  @override
+  String lastRun(String time) {
+    return 'Востаннє: $time';
+  }
+
+  @override
+  String get automationsCloudNote =>
+      'Автоматизації працюють у хмарі — навіть коли застосунок закрито. Кожен запуск видно в Історії.';
+
+  @override
+  String get deleteAutomationTitle => 'Видалити автоматизацію?';
+
+  @override
+  String deleteAutomationBody(String name) {
+    return 'Автоматизація «$name» перестане працювати.';
+  }
+
+  @override
+  String get automationNeedsValue => 'Введіть порогове значення.';
+
+  @override
+  String get automationNeedsTrigger =>
+      'Виберіть, коли має спрацювати автоматизація.';
+
+  @override
+  String get automationNeedsAction => 'Виберіть принаймні одну дію.';
+
+  @override
+  String get automationName => 'Назва автоматизації';
+
+  @override
+  String get automationEnabled => 'Увімкнена';
+
+  @override
+  String get automationWhen => 'Коли';
+
+  @override
+  String get triggerSchedule => 'О певній годині';
+
+  @override
+  String get triggerDevice => 'Коли пристрій';
+
+  @override
+  String get atTime => 'Година';
+
+  @override
+  String get everyDayHint => 'Без вибраних днів = щодня.';
+
+  @override
+  String get noWatchableDevices =>
+      'Немає пристроїв, стан яких можна відстежувати.';
+
+  @override
+  String get thresholdValue => 'Значення';
+
+  @override
+  String get automationCondition => 'Умова';
+
+  @override
+  String get automationConditionHint =>
+      'Необов’язково — напр. світло від датчика руху лише ввечері.';
+
+  @override
+  String get onlyBetweenToggle => 'Лише в певні години';
+
+  @override
+  String get fromTime => 'Від';
+
+  @override
+  String get toTime => 'До';
+
+  @override
+  String get automationDo => 'Що зробити';
+
+  @override
+  String get runScenes => 'Запустити сцени';
+
+  @override
+  String get controlDevices => 'Керувати пристроями';
+
+  @override
+  String historyAutomationRun(String name) {
+    return 'Автоматизація «$name» спрацювала';
+  }
+
+  @override
+  String historyAutomationPartial(String name, int failed) {
+    return 'Автоматизація «$name»: $failed дій не вдалося';
+  }
+
+  @override
+  String get deleteAccountTitle => 'Видалити обліковий запис';
+
+  @override
+  String get deleteAccount => 'Видалити обліковий запис…';
+
+  @override
+  String get deleteAccountInfo =>
+      'Видаляє обліковий запис, профіль і фото. Будинки, де ви єдиний учасник, зникнуть разом із пристроями й історією; спільний будинок перейде до іншого учасника.';
+
+  @override
+  String get deleteAccountWarning =>
+      'Цю дію не можна скасувати. Підключення SUPLA і eWeLink у ваших будинках буде видалено разом із ними.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Розумію — видалити обліковий запис назавжди';
+
+  @override
+  String get deleteAccountForever => 'Видалити назавжди';
+
+  @override
+  String get termsUpdatedTitle => 'Ми оновили правила користування';
+
+  @override
+  String termsUpdatedBody(String date) {
+    return 'З $date діє нова версія правил. Що змінилося:';
+  }
+
+  @override
+  String get termsAccept => 'Приймаю';
+
+  @override
+  String get voiceListening => 'Слухаю…';
+
+  @override
+  String get voiceSpeak => 'Скажіть команду';
+
+  @override
+  String get voiceStop => 'Припинити слухати';
+
+  @override
+  String get voiceRepliesOn => 'Читати відповіді вголос';
+
+  @override
+  String get voiceRepliesOff => 'Не читати відповіді';
 }

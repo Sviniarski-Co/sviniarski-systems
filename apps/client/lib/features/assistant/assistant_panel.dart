@@ -14,6 +14,7 @@ import '../../core/theme/brand.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/brand_mark.dart';
 import 'assistant_controller.dart';
+import 'voice.dart';
 
 /// Dymek asystenta w prawym dolnym rogu.
 class AssistantBubble extends ConsumerWidget {
@@ -204,7 +205,9 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
           context.go(switch (screen) {
             'rooms' => AppDestination.rooms.path,
             'devices' => AppDestination.devices.path,
-            'scenes' => AppDestination.automations.path,
+            'scenes' => AppDestination.scenes.path,
+            'automations' => AppDestination.automations.path,
+            'history' => AppDestination.history.path,
             'integrations' => AppDestination.integrations.path,
             'settings' => AppDestination.settings.path,
             _ => AppDestination.dashboard.path,
@@ -251,6 +254,14 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     final tokens = Theme.of(context).extension<BrandTokens>()!;
     final messages = ref.watch(assistantProvider.select((s) => s.messages));
     final thinking = ref.watch(assistantProvider.select((s) => s.thinking));
+    final voice = ref.watch(voiceProvider);
+    // Nowa odpowiedź asystenta — przeczytaj ją na głos, jeśli włączone.
+    ref.listen(assistantProvider.select((s) => s.messages.length), (prev, next) {
+      final list = ref.read(assistantProvider).messages;
+      if (next > (prev ?? 0) && list.isNotEmpty && !list.last.fromUser) {
+        ref.read(voiceProvider.notifier).speak(list.last.text, Localizations.localeOf(context).languageCode);
+      }
+    });
     final all = [
       ChatMessage(text: l.assistantGreeting, fromUser: false),
       ...messages,
@@ -300,6 +311,14 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                   ),
                 ),
                 IconButton(
+                  tooltip: voice.speakReplies ? l.voiceRepliesOff : l.voiceRepliesOn,
+                  color: tokens.onHero,
+                  isSelected: voice.speakReplies,
+                  onPressed: () => ref.read(voiceProvider.notifier).setSpeakReplies(!voice.speakReplies),
+                  icon: const Icon(Icons.volume_off_outlined),
+                  selectedIcon: const Icon(Icons.volume_up),
+                ),
+                IconButton(
                   tooltip: l.assistantClose,
                   color: tokens.onHero,
                   onPressed: ref.read(assistantProvider.notifier).close,
@@ -335,10 +354,25 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                     focusNode: _focus,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(hintText: l.assistantHint),
+                    decoration: InputDecoration(hintText: voice.listening ? l.voiceListening : l.assistantHint),
                   ),
                 ),
                 const SizedBox(width: 8),
+                if (voice.available) ...[
+                  IconButton(
+                    tooltip: voice.listening ? l.voiceStop : l.voiceSpeak,
+                    isSelected: voice.listening,
+                    onPressed: () => ref.read(voiceProvider.notifier).listen(
+                          languageCode: Localizations.localeOf(context).languageCode,
+                          onText: (t) => _input.text = t,
+                          onDone: (_) => _send(),
+                        ),
+                    icon: const Icon(Icons.mic_none),
+                    selectedIcon: Icon(Icons.mic, color: Theme.of(context).colorScheme.error),
+                    style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                  ),
+                  const SizedBox(width: 4),
+                ],
                 IconButton.filled(
                   tooltip: l.assistantSend,
                   onPressed: _send,

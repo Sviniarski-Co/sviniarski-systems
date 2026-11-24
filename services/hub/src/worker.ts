@@ -12,6 +12,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { createApp, hubFor, type AiLimiter } from './app.ts';
 import { log } from './log.ts';
 import { sampleAll } from './sampler.ts';
+import { runAutomation } from './automations.ts';
 import { SyncService } from './sync.ts';
 
 interface Env {
@@ -50,16 +51,27 @@ export class Scheduler extends DurableObject<Env> {
 
     // Każdy przebieg robi jedną rzecz, żeby zmieścić się w limitach wywołania.
     const lastSample = (await this.ctx.storage.get<number>('lastSample')) ?? 0;
+    const sync = new SyncService(hub.store, hub.vault, hub.connectors, log, (p) => this.ctx.waitUntil(p));
     try {
       if (now - lastSample >= hub.config.SAMPLE_INTERVAL_MINUTES * 60_000) {
         await this.ctx.storage.put('lastSample', now);
         await sampleAll(hub.store, hub.config.SAMPLE_INTERVAL_MINUTES);
       } else {
-        const sync = new SyncService(hub.store, hub.vault, hub.connectors, log, (p) => this.ctx.waitUntil(p));
         await sync.syncAll();
       }
     } catch (e) {
       log.error('scheduler tick failed', { err: e });
+    }
+
+    // Automatyzacje: harmonogramy, których pora nadeszła, i zmiany stanu urządzeń.
+    try {
+      for (const run of await hub.store.claimAutomations()) {
+        await runAutomation(run, { store: hub.store, sync, connectors: hub.connectors, log }).catch((e) =>
+          log.error('automation failed', { err: e, automation: run.id }),
+        );
+      }
+    } catch (e) {
+      log.error('automations tick failed', { err: e });
     }
   }
 }

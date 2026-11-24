@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth/auth_repository.dart';
 import '../core/settings/app_settings.dart';
+import '../domain/automation.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
 import '../domain/integration.dart';
@@ -53,6 +54,11 @@ final _allScenesProvider = StreamProvider<List<Scene>>((ref) {
   return ref.watch(homeRepositoryProvider).watchScenes();
 });
 
+final _allAutomationsProvider = StreamProvider<List<Automation>>((ref) {
+  _user(ref);
+  return ref.watch(homeRepositoryProvider).watchAutomations();
+});
+
 final _allIntegrationsProvider = StreamProvider<List<IntegrationInfo>>((ref) {
   _user(ref);
   return ref.watch(homeRepositoryProvider).watchIntegrations();
@@ -75,6 +81,13 @@ final roomsProvider = Provider<List<Room>>((ref) {
     ..sort((a, b) => a.sortOrder != b.sortOrder
         ? a.sortOrder.compareTo(b.sortOrder)
         : a.name.compareTo(b.name));
+});
+
+/// Automatyzacje bieżącego domu.
+final automationsProvider = Provider<List<Automation>>((ref) {
+  final id = _homeId(ref);
+  final all = ref.watch(_allAutomationsProvider).value ?? const [];
+  return [for (final a in all) if (a.homeId == id) a];
 });
 
 final scenesProvider = Provider<List<Scene>>((ref) {

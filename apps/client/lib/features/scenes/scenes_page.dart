@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/device_control.dart';
 import '../../data/home_context.dart';
@@ -11,6 +12,7 @@ import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shared/labels.dart';
 import '../shell/page_scaffold.dart';
+import '../shell/section_tabs.dart';
 
 /// Uruchamia scenę z optymistycznym podglądem i komunikatem o wyniku.
 Future<void> runSceneWithFeedback(BuildContext context, WidgetRef ref, Scene scene) async {
@@ -41,11 +43,12 @@ class ScenesPage extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
 
     return PageScaffold(
+      tabs: const SectionTabs.advanced(),
       title: l.scenesTitle,
       subtitle: l.scenesSubtitle,
       action: canManage
           ? FilledButton.icon(
-              onPressed: () => context.go('/automations/scene/new'),
+              onPressed: () => context.go('/advanced/scenes/new'),
               icon: const Icon(Icons.add),
               label: Text(l.newScene),
             )
@@ -67,7 +70,7 @@ class ScenesPage extends ConsumerWidget {
                   if (canManage) ...[
                     const SizedBox(height: 24),
                     FilledButton.icon(
-                      onPressed: () => context.go('/automations/scene/new'),
+                      onPressed: () => context.go('/advanced/scenes/new'),
                       icon: const Icon(Icons.add),
                       label: Text(l.newScene),
                     ),
@@ -78,16 +81,19 @@ class ScenesPage extends ConsumerWidget {
           )
         else
           SceneGrid(scenes: scenes, showMenu: canManage),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
+        // Sceny uruchamia się ręcznie; automatycznie — przez automatyzacje.
         Card(
           child: ListTile(
             contentPadding: const EdgeInsets.all(18),
-            leading: Icon(Icons.auto_mode, color: scheme.primary, size: 32),
-            title: Text(l.automationsComingTitle, style: text.titleMedium),
+            leading: Icon(Icons.bolt, color: scheme.primary, size: 32),
+            title: Text(l.navRules, style: text.titleMedium),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(l.automationsComingBody),
+              child: Text(l.automationsSubtitle),
             ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go(AppDestination.automations.path),
           ),
         ),
       ],
@@ -186,7 +192,7 @@ class _SceneCardState extends ConsumerState<SceneCard> {
                     PopupMenuButton<String>(
                       tooltip: l.editScene,
                       onSelected: (v) async {
-                        if (v == 'edit') context.go('/automations/scene/${s.id}');
+                        if (v == 'edit') context.go('/advanced/scenes/${s.id}');
                         if (v == 'delete' &&
                             await confirmDialog(context, l.deleteSceneConfirm(s.name)) &&
                             context.mounted) {

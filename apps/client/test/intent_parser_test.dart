@@ -122,7 +122,12 @@ void main() {
 
   test('fromLocation', () {
     expect(AppDestination.fromLocation('/'), AppDestination.dashboard);
-    expect(AppDestination.fromLocation('/integrations'),
-        AppDestination.integrations);
+    expect(AppDestination.fromLocation('/advanced/integrations'), AppDestination.integrations);
+    // Podstrony i zakładki wskazują właściwą pozycję menu głównego.
+    expect(AppDestination.fromLocation('/advanced/scenes/abc').menuItem, AppDestination.advanced);
+    expect(AppDestination.fromLocation('/advanced/automations/new'), AppDestination.automations);
+    expect(AppDestination.fromLocation('/rooms/r1').menuItem, AppDestination.devices);
+    expect(AppDestination.fromLocation('/devices/d1'), AppDestination.devices);
+    expect(AppDestination.mainMenu.length, 5);
   });
 }

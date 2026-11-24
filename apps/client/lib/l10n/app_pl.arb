@@ -820,5 +820,139 @@
     }
   },
   "createPasswordSave": "Zapisz hasło i przejdź dalej",
-  "signInMethods": "Sposoby logowania"
+  "signInMethods": "Sposoby logowania",
+  "navAdvanced": "Zaawansowane",
+  "navRules": "Automatyzacje",
+  "more": "Więcej",
+  "edit": "Edytuj",
+  "deviceRemoved": "usunięte urządzenie",
+  "forgotPassword": "Nie pamiętasz hasła?",
+  "resetPasswordDialogBody": "Podaj adres e-mail konta — wyślemy link do ustawienia nowego hasła.",
+  "resetPasswordSend": "Wyślij link",
+  "resetLinkSent": "Jeśli konto z tym adresem istnieje, wysłaliśmy na niego link do ustawienia nowego hasła.",
+  "resetPasswordTitle": "Ustaw nowe hasło",
+  "resetPasswordPrompt": "Wpisz nowe hasło do konta {email}.",
+  "@resetPasswordPrompt": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordSave": "Zapisz nowe hasło",
+  "resetSamePassword": "Nowe hasło musi być inne niż poprzednie.",
+  "trigTurnsOn": "włączy się",
+  "trigTurnsOff": "wyłączy się",
+  "trigOpens": "otworzy się",
+  "trigCloses": "zamknie się",
+  "trigDetects": "wykryje (np. ruch)",
+  "trigClears": "przestanie wykrywać",
+  "trigAbove": "przekroczy",
+  "trigBelow": "spadnie poniżej",
+  "everyDay": "Codziennie",
+  "whenDevice": "Gdy {device} {what}",
+  "@whenDevice": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsSubtitle": "Reguły „jeśli → to” dla wszystkich urządzeń: o określonej porze albo gdy coś się zmieni w domu.",
+  "newAutomation": "Nowa automatyzacja",
+  "editAutomation": "Edytuj automatyzację",
+  "automationsEmptyTitle": "Brak automatyzacji",
+  "automationsEmptyBody": "Na przykład: o 22:00 zamknij rolety albo gdy brama się otworzy, zapal światło na podjeździe.",
+  "onlyBetween": "Tylko {from}–{to}",
+  "@onlyBetween": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "lastRun": "Ostatnio: {time}",
+  "@lastRun": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsCloudNote": "Automatyzacje działają w chmurze — także gdy aplikacja jest zamknięta. Każde uruchomienie widać w Historii.",
+  "deleteAutomationTitle": "Usunąć automatyzację?",
+  "deleteAutomationBody": "Automatyzacja „{name}” przestanie działać.",
+  "@deleteAutomationBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationNeedsValue": "Podaj wartość progu.",
+  "automationNeedsTrigger": "Wybierz, kiedy automatyzacja ma się uruchomić.",
+  "automationNeedsAction": "Wybierz przynajmniej jedną akcję.",
+  "automationName": "Nazwa automatyzacji",
+  "automationEnabled": "Włączona",
+  "automationWhen": "Kiedy",
+  "triggerSchedule": "O godzinie",
+  "triggerDevice": "Gdy urządzenie",
+  "atTime": "Godzina",
+  "everyDayHint": "Bez zaznaczonych dni = codziennie.",
+  "noWatchableDevices": "Brak urządzeń, których stan można obserwować.",
+  "thresholdValue": "Wartość",
+  "automationCondition": "Warunek",
+  "automationConditionHint": "Opcjonalnie — np. światło z czujnika ruchu tylko wieczorem.",
+  "onlyBetweenToggle": "Tylko w określonych godzinach",
+  "fromTime": "Od",
+  "toTime": "Do",
+  "automationDo": "Co zrobić",
+  "runScenes": "Uruchom sceny",
+  "controlDevices": "Steruj urządzeniami",
+  "historyAutomationRun": "Automatyzacja „{name}” uruchomiona",
+  "@historyAutomationRun": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAutomationPartial": "Automatyzacja „{name}”: {failed} akcji się nie udało",
+  "@historyAutomationPartial": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountTitle": "Usuń konto",
+  "deleteAccount": "Usuń konto…",
+  "deleteAccountInfo": "Usuwa konto, profil i zdjęcie. Domy, w których jesteś sam, znikną razem z urządzeniami i historią; dom z innymi domownikami przejdzie na jednego z nich.",
+  "deleteAccountWarning": "Tej operacji nie można cofnąć. Połączenia z SUPLA i eWeLink w Twoich domach zostaną usunięte razem z nimi.",
+  "deleteAccountConfirm": "Rozumiem — chcę usunąć konto na zawsze",
+  "deleteAccountForever": "Usuń na zawsze",
+  "termsUpdatedTitle": "Zaktualizowaliśmy regulamin",
+  "termsUpdatedBody": "Od {date} obowiązuje nowa wersja regulaminu. Co się zmieniło:",
+  "@termsUpdatedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "termsAccept": "Akceptuję",
+  "voiceListening": "Słucham…",
+  "voiceSpeak": "Powiedz polecenie",
+  "voiceStop": "Przestań słuchać",
+  "voiceRepliesOn": "Czytaj odpowiedzi na głos",
+  "voiceRepliesOff": "Nie czytaj odpowiedzi"
 }

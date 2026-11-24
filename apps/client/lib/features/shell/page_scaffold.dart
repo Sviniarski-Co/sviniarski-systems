@@ -10,7 +10,11 @@ class PageScaffold extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.action,
+    this.tabs,
   });
+
+  /// Podmenu sekcji nad tytułem (np. zakładki „Zaawansowane”).
+  final Widget? tabs;
 
   final String? title;
   final String? subtitle;
@@ -43,6 +47,10 @@ class PageScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (tabs != null) ...[
+                Align(alignment: Alignment.centerLeft, child: tabs!),
+                const SizedBox(height: 20),
+              ],
               if (title != null) ...[
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,

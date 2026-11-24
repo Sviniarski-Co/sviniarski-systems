@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import '../domain/activity.dart';
+import '../domain/automation.dart';
 import '../domain/charts.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
@@ -204,6 +205,41 @@ class DemoHomeRepository extends HomeRepository {
   Future<void> deleteScene(String sceneId) async {
     final removed = _scenes.remove(sceneId);
     if (removed != null) _log('scene_deleted', {'name': removed.name});
+    _emit();
+  }
+
+  // ───────── Automatyzacje (offline: tylko zapis — wykonuje je Hub) ─────────
+
+  final _automations = <String, Automation>{};
+
+  @override
+  Stream<List<Automation>> watchAutomations() => _watch(() => _automations.values.toList());
+
+  @override
+  Future<void> saveAutomation(Automation a) async {
+    final id = a.isNew ? _id() : a.id;
+    _automations[id] = Automation(
+      id: id,
+      homeId: a.homeId,
+      name: a.name,
+      enabled: a.enabled,
+      trigger: a.trigger,
+      conditions: a.conditions,
+      actions: a.actions,
+    );
+    _emit();
+  }
+
+  @override
+  Future<void> deleteAutomation(String automationId) async {
+    _automations.remove(automationId);
+    _emit();
+  }
+
+  @override
+  Future<void> setAutomationEnabled(String automationId, bool enabled) async {
+    final a = _automations[automationId];
+    if (a != null) _automations[automationId] = a.copyWith(enabled: enabled);
     _emit();
   }
 

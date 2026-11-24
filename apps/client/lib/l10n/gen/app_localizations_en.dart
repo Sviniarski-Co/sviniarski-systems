@@ -1315,4 +1315,236 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInMethods => 'Sign-in methods';
+
+  @override
+  String get navAdvanced => 'Advanced';
+
+  @override
+  String get navRules => 'Automations';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get deviceRemoved => 'removed device';
+
+  @override
+  String get forgotPassword => 'Forgot your password?';
+
+  @override
+  String get resetPasswordDialogBody =>
+      'Enter your account e-mail and we’ll send a link to set a new password.';
+
+  @override
+  String get resetPasswordSend => 'Send link';
+
+  @override
+  String get resetLinkSent =>
+      'If an account with this address exists, we’ve sent it a link to set a new password.';
+
+  @override
+  String get resetPasswordTitle => 'Set a new password';
+
+  @override
+  String resetPasswordPrompt(String email) {
+    return 'Enter a new password for $email.';
+  }
+
+  @override
+  String get resetPasswordSave => 'Save new password';
+
+  @override
+  String get resetSamePassword =>
+      'The new password must be different from the old one.';
+
+  @override
+  String get trigTurnsOn => 'turns on';
+
+  @override
+  String get trigTurnsOff => 'turns off';
+
+  @override
+  String get trigOpens => 'opens';
+
+  @override
+  String get trigCloses => 'closes';
+
+  @override
+  String get trigDetects => 'detects (e.g. motion)';
+
+  @override
+  String get trigClears => 'stops detecting';
+
+  @override
+  String get trigAbove => 'goes above';
+
+  @override
+  String get trigBelow => 'drops below';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String whenDevice(String device, String what) {
+    return 'When $device $what';
+  }
+
+  @override
+  String get automationsSubtitle =>
+      '“If → then” rules for all your devices: at a set time or when something changes at home.';
+
+  @override
+  String get newAutomation => 'New automation';
+
+  @override
+  String get editAutomation => 'Edit automation';
+
+  @override
+  String get automationsEmptyTitle => 'No automations yet';
+
+  @override
+  String get automationsEmptyBody =>
+      'For example: close the blinds at 10 pm, or turn on the driveway light when the gate opens.';
+
+  @override
+  String onlyBetween(String from, String to) {
+    return 'Only $from–$to';
+  }
+
+  @override
+  String lastRun(String time) {
+    return 'Last run: $time';
+  }
+
+  @override
+  String get automationsCloudNote =>
+      'Automations run in the cloud – even when the app is closed. Every run appears in History.';
+
+  @override
+  String get deleteAutomationTitle => 'Delete automation?';
+
+  @override
+  String deleteAutomationBody(String name) {
+    return 'The automation “$name” will stop working.';
+  }
+
+  @override
+  String get automationNeedsValue => 'Enter a threshold value.';
+
+  @override
+  String get automationNeedsTrigger => 'Choose when the automation should run.';
+
+  @override
+  String get automationNeedsAction => 'Choose at least one action.';
+
+  @override
+  String get automationName => 'Automation name';
+
+  @override
+  String get automationEnabled => 'Enabled';
+
+  @override
+  String get automationWhen => 'When';
+
+  @override
+  String get triggerSchedule => 'At a time';
+
+  @override
+  String get triggerDevice => 'When a device';
+
+  @override
+  String get atTime => 'Time';
+
+  @override
+  String get everyDayHint => 'No days selected = every day.';
+
+  @override
+  String get noWatchableDevices => 'No devices whose state can be watched.';
+
+  @override
+  String get thresholdValue => 'Value';
+
+  @override
+  String get automationCondition => 'Condition';
+
+  @override
+  String get automationConditionHint =>
+      'Optional – e.g. motion-sensor light only in the evening.';
+
+  @override
+  String get onlyBetweenToggle => 'Only between certain hours';
+
+  @override
+  String get fromTime => 'From';
+
+  @override
+  String get toTime => 'To';
+
+  @override
+  String get automationDo => 'Then do';
+
+  @override
+  String get runScenes => 'Run scenes';
+
+  @override
+  String get controlDevices => 'Control devices';
+
+  @override
+  String historyAutomationRun(String name) {
+    return 'Automation “$name” ran';
+  }
+
+  @override
+  String historyAutomationPartial(String name, int failed) {
+    return 'Automation “$name”: $failed actions failed';
+  }
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccount => 'Delete account…';
+
+  @override
+  String get deleteAccountInfo =>
+      'Deletes your account, profile and photo. Homes where you are the only member are removed with their devices and history; a home shared with others is handed over to one of them.';
+
+  @override
+  String get deleteAccountWarning =>
+      'This cannot be undone. SUPLA and eWeLink connections in your homes are removed along with them.';
+
+  @override
+  String get deleteAccountConfirm => 'I understand – delete my account forever';
+
+  @override
+  String get deleteAccountForever => 'Delete forever';
+
+  @override
+  String get termsUpdatedTitle => 'We’ve updated the Terms of Use';
+
+  @override
+  String termsUpdatedBody(String date) {
+    return 'A new version of the Terms applies from $date. What changed:';
+  }
+
+  @override
+  String get termsAccept => 'I accept';
+
+  @override
+  String get voiceListening => 'Listening…';
+
+  @override
+  String get voiceSpeak => 'Speak a command';
+
+  @override
+  String get voiceStop => 'Stop listening';
+
+  @override
+  String get voiceRepliesOn => 'Read replies aloud';
+
+  @override
+  String get voiceRepliesOff => 'Stop reading replies';
 }

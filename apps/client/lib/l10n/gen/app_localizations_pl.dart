@@ -1320,4 +1320,237 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get signInMethods => 'Sposoby logowania';
+
+  @override
+  String get navAdvanced => 'Zaawansowane';
+
+  @override
+  String get navRules => 'Automatyzacje';
+
+  @override
+  String get more => 'Więcej';
+
+  @override
+  String get edit => 'Edytuj';
+
+  @override
+  String get deviceRemoved => 'usunięte urządzenie';
+
+  @override
+  String get forgotPassword => 'Nie pamiętasz hasła?';
+
+  @override
+  String get resetPasswordDialogBody =>
+      'Podaj adres e-mail konta — wyślemy link do ustawienia nowego hasła.';
+
+  @override
+  String get resetPasswordSend => 'Wyślij link';
+
+  @override
+  String get resetLinkSent =>
+      'Jeśli konto z tym adresem istnieje, wysłaliśmy na niego link do ustawienia nowego hasła.';
+
+  @override
+  String get resetPasswordTitle => 'Ustaw nowe hasło';
+
+  @override
+  String resetPasswordPrompt(String email) {
+    return 'Wpisz nowe hasło do konta $email.';
+  }
+
+  @override
+  String get resetPasswordSave => 'Zapisz nowe hasło';
+
+  @override
+  String get resetSamePassword => 'Nowe hasło musi być inne niż poprzednie.';
+
+  @override
+  String get trigTurnsOn => 'włączy się';
+
+  @override
+  String get trigTurnsOff => 'wyłączy się';
+
+  @override
+  String get trigOpens => 'otworzy się';
+
+  @override
+  String get trigCloses => 'zamknie się';
+
+  @override
+  String get trigDetects => 'wykryje (np. ruch)';
+
+  @override
+  String get trigClears => 'przestanie wykrywać';
+
+  @override
+  String get trigAbove => 'przekroczy';
+
+  @override
+  String get trigBelow => 'spadnie poniżej';
+
+  @override
+  String get everyDay => 'Codziennie';
+
+  @override
+  String whenDevice(String device, String what) {
+    return 'Gdy $device $what';
+  }
+
+  @override
+  String get automationsSubtitle =>
+      'Reguły „jeśli → to” dla wszystkich urządzeń: o określonej porze albo gdy coś się zmieni w domu.';
+
+  @override
+  String get newAutomation => 'Nowa automatyzacja';
+
+  @override
+  String get editAutomation => 'Edytuj automatyzację';
+
+  @override
+  String get automationsEmptyTitle => 'Brak automatyzacji';
+
+  @override
+  String get automationsEmptyBody =>
+      'Na przykład: o 22:00 zamknij rolety albo gdy brama się otworzy, zapal światło na podjeździe.';
+
+  @override
+  String onlyBetween(String from, String to) {
+    return 'Tylko $from–$to';
+  }
+
+  @override
+  String lastRun(String time) {
+    return 'Ostatnio: $time';
+  }
+
+  @override
+  String get automationsCloudNote =>
+      'Automatyzacje działają w chmurze — także gdy aplikacja jest zamknięta. Każde uruchomienie widać w Historii.';
+
+  @override
+  String get deleteAutomationTitle => 'Usunąć automatyzację?';
+
+  @override
+  String deleteAutomationBody(String name) {
+    return 'Automatyzacja „$name” przestanie działać.';
+  }
+
+  @override
+  String get automationNeedsValue => 'Podaj wartość progu.';
+
+  @override
+  String get automationNeedsTrigger =>
+      'Wybierz, kiedy automatyzacja ma się uruchomić.';
+
+  @override
+  String get automationNeedsAction => 'Wybierz przynajmniej jedną akcję.';
+
+  @override
+  String get automationName => 'Nazwa automatyzacji';
+
+  @override
+  String get automationEnabled => 'Włączona';
+
+  @override
+  String get automationWhen => 'Kiedy';
+
+  @override
+  String get triggerSchedule => 'O godzinie';
+
+  @override
+  String get triggerDevice => 'Gdy urządzenie';
+
+  @override
+  String get atTime => 'Godzina';
+
+  @override
+  String get everyDayHint => 'Bez zaznaczonych dni = codziennie.';
+
+  @override
+  String get noWatchableDevices =>
+      'Brak urządzeń, których stan można obserwować.';
+
+  @override
+  String get thresholdValue => 'Wartość';
+
+  @override
+  String get automationCondition => 'Warunek';
+
+  @override
+  String get automationConditionHint =>
+      'Opcjonalnie — np. światło z czujnika ruchu tylko wieczorem.';
+
+  @override
+  String get onlyBetweenToggle => 'Tylko w określonych godzinach';
+
+  @override
+  String get fromTime => 'Od';
+
+  @override
+  String get toTime => 'Do';
+
+  @override
+  String get automationDo => 'Co zrobić';
+
+  @override
+  String get runScenes => 'Uruchom sceny';
+
+  @override
+  String get controlDevices => 'Steruj urządzeniami';
+
+  @override
+  String historyAutomationRun(String name) {
+    return 'Automatyzacja „$name” uruchomiona';
+  }
+
+  @override
+  String historyAutomationPartial(String name, int failed) {
+    return 'Automatyzacja „$name”: $failed akcji się nie udało';
+  }
+
+  @override
+  String get deleteAccountTitle => 'Usuń konto';
+
+  @override
+  String get deleteAccount => 'Usuń konto…';
+
+  @override
+  String get deleteAccountInfo =>
+      'Usuwa konto, profil i zdjęcie. Domy, w których jesteś sam, znikną razem z urządzeniami i historią; dom z innymi domownikami przejdzie na jednego z nich.';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tej operacji nie można cofnąć. Połączenia z SUPLA i eWeLink w Twoich domach zostaną usunięte razem z nimi.';
+
+  @override
+  String get deleteAccountConfirm => 'Rozumiem — chcę usunąć konto na zawsze';
+
+  @override
+  String get deleteAccountForever => 'Usuń na zawsze';
+
+  @override
+  String get termsUpdatedTitle => 'Zaktualizowaliśmy regulamin';
+
+  @override
+  String termsUpdatedBody(String date) {
+    return 'Od $date obowiązuje nowa wersja regulaminu. Co się zmieniło:';
+  }
+
+  @override
+  String get termsAccept => 'Akceptuję';
+
+  @override
+  String get voiceListening => 'Słucham…';
+
+  @override
+  String get voiceSpeak => 'Powiedz polecenie';
+
+  @override
+  String get voiceStop => 'Przestań słuchać';
+
+  @override
+  String get voiceRepliesOn => 'Czytaj odpowiedzi na głos';
+
+  @override
+  String get voiceRepliesOff => 'Nie czytaj odpowiedzi';
 }

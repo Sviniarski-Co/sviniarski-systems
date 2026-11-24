@@ -77,6 +77,155 @@ Widget _providerIcon(String? provider, ColorScheme scheme) {
       : SvgPicture.asset(logo, width: 44, height: 44);
 }
 
+/// „Nie pamiętasz hasła?”: wysyła link do ustawienia nowego hasła.
+Future<void> showForgotPasswordDialog(BuildContext context, WidgetRef ref, {String? email}) async {
+  final l = AppLocalizations.of(context);
+  final controller = TextEditingController(text: email ?? '');
+  final messenger = ScaffoldMessenger.of(context);
+  final send = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.forgotPassword),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.resetPasswordDialogBody),
+          const SizedBox(height: 16),
+          TextField(
+            controller: controller,
+            autofocus: email == null,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: InputDecoration(labelText: l.email, prefixIcon: const Icon(Icons.alternate_email)),
+            onSubmitted: (_) => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.resetPasswordSend)),
+      ],
+    ),
+  );
+  final address = controller.text.trim();
+  controller.dispose();
+  if (send != true || !address.contains('@')) return;
+  try {
+    await ref.read(authRepositoryProvider).sendPasswordReset(address);
+    messenger.showSnackBar(SnackBar(content: Text(l.resetLinkSent)));
+  } on AuthException catch (e) {
+    messenger.showSnackBar(SnackBar(
+      content: Text(e.code == 'over_email_send_rate_limit' ? l.emailRateLimited : l.authErrorGeneric),
+    ));
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(l.authErrorGeneric)));
+  }
+}
+
+/// Link z e-maila „Nie pamiętam hasła”: nowe hasło.
+class ResetPasswordPage extends ConsumerStatefulWidget {
+  const ResetPasswordPage({super.key});
+  static const path = '/reset-password';
+
+  @override
+  ConsumerState<ResetPasswordPage> createState() => _ResetPasswordPageState();
+}
+
+class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
+  final _form = GlobalKey<FormState>();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  bool _busy = false;
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l = AppLocalizations.of(context);
+    if (!_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).completePasswordRecovery(_next.text);
+    } on AuthException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.code == 'same_password' ? l.resetSamePassword : (e.message.isEmpty ? l.authErrorGeneric : e.message));
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = l.authErrorGeneric);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final auth = ref.watch(authRepositoryProvider);
+    InputDecoration field(String label) => InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.lock_outline),
+          suffixIcon: IconButton(
+            tooltip: l.password,
+            onPressed: () => setState(() => _obscure = !_obscure),
+            icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+          ),
+        );
+    return _StepScaffold(
+      icon: Icon(Icons.lock_reset, size: 44, color: Theme.of(context).colorScheme.primary),
+      title: l.resetPasswordTitle,
+      prompt: l.resetPasswordPrompt(auth.sessionEmail ?? ''),
+      children: [
+        Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _next,
+                autofocus: true,
+                obscureText: _obscure,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: field(l.newPassword),
+                validator: (v) => (v ?? '').length >= 8 ? null : l.passwordTooShort,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _repeat,
+                obscureText: _obscure,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: field(l.repeatPassword),
+                validator: (v) => v == _next.text ? null : l.passwordsDontMatch,
+                onFieldSubmitted: (_) => _save(),
+              ),
+            ],
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        ],
+        const SizedBox(height: 20),
+        FilledButton(onPressed: _busy ? null : _save, child: _busyLabel(_busy, l.resetPasswordSave)),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: _busy ? null : () => ref.read(authRepositoryProvider).signOut(),
+          child: Text(l.cancel),
+        ),
+      ],
+    );
+  }
+}
+
 /// Krótkie sprawdzenie stanu konta zaraz po zalogowaniu.
 class AccountStepPage extends StatelessWidget {
   const AccountStepPage({super.key});
@@ -178,7 +327,11 @@ class _LinkAccountPageState extends ConsumerState<LinkAccountPage> {
         ),
         const SizedBox(height: 20),
         FilledButton(onPressed: _busy ? null : _confirm, child: _busyLabel(_busy, l.linkConfirm)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _busy ? null : () => showForgotPasswordDialog(context, ref, email: auth.sessionEmail),
+          child: Text(l.forgotPassword),
+        ),
         TextButton(
           onPressed: _busy ? null : () => ref.read(authRepositoryProvider).signOut(),
           child: Text(l.twoFactorUseOtherAccount),

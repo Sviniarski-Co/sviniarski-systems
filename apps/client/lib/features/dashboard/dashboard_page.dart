@@ -58,12 +58,12 @@ class DashboardPage extends ConsumerWidget {
         _Stats(items: [
           (Icons.devices_other, l.statDevices, '${devices.length}', AppDestination.devices.path),
           (Icons.meeting_room, l.statRooms, '${rooms.length}', AppDestination.rooms.path),
-          (Icons.auto_awesome, l.scenesTitle, '${scenes.length}', AppDestination.automations.path),
+          (Icons.auto_awesome, l.scenesTitle, '${scenes.length}', AppDestination.scenes.path),
           (Icons.hub, l.statIntegrations, '$connected/${IntegrationProvider.values.length}', AppDestination.integrations.path),
         ]),
         const SizedBox(height: 32),
         if (scenes.isNotEmpty) ...[
-          sectionHeader(l.scenesTitle, onMore: () => context.go(AppDestination.automations.path)),
+          sectionHeader(l.scenesTitle, onMore: () => context.go(AppDestination.scenes.path)),
           SceneGrid(scenes: scenes.take(5).toList()),
           const SizedBox(height: 32),
         ],
