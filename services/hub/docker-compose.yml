@@ -7,6 +7,11 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
+    environment:
+      # W kontenerze analityka jest pod nazwą usługi, nie pod 127.0.0.1 z .env.
+      - ANALYTICS_URL=http://analytics:8790
+    depends_on:
+      - analytics
     ports:
       - "127.0.0.1:8787:8787"   # tylko lokalnie; z zewnątrz przez tunel
 
