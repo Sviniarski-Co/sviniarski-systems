@@ -10,7 +10,8 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Supabase → Storage: publiczny bucket `brand` z `logo-email.png` (aplikacja) i `company-email.png` (Sviniarski & Co.).
 - [x] Supabase → Authentication → Emails → Templates: 6 szablonów z `supabase/templates/` + wielojęzyczne tematy z `subjects.txt`.
 - [x] Sprawdzone prawdziwym mailem: logo, temat i treść w języku konta (aplikacja synchronizuje `locale` konta z językiem aplikacji).
-- [ ] Supabase → URL Configuration → Site URL: docelowo `https://systems.sviniarskico.com` (lokalnie `http://localhost:5173`).
+- [ ] Supabase → URL Configuration: Site URL `https://systems.sviniarskico.com`, Redirect URLs: `https://systems.sviniarskico.com`, `http://localhost:5173`, `sviniarski://login-callback` (bez tego logowanie Google na telefonie wraca na localhost).
+- [ ] Google Cloud → Klienci → Autoryzowane źródła JavaScriptu: dodać `https://systems.sviniarskico.com`.
 - [ ] Przed wpuszczeniem innych użytkowników: włączyć z powrotem „Confirm email” w Supabase.
 
 ## Integracje
@@ -20,7 +21,11 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 
 ## Hub / wdrożenie
 - [ ] Wybrać sprzęt dla Huba (Raspberry Pi 5 / mini-PC) albo Oracle Cloud Always Free.
-- [ ] Cloudflare Tunnel na własnej domenie (`hub.<domena>`), `HUB_PUBLIC_URL` i `CORS_ORIGINS` na produkcyjne adresy.
+- [x] Cloudflare Tunnel `sviniarski-hub` (usługa Windows na komputerze) → `https://hub.sviniarskico.com`; `HUB_PUBLIC_URL` i `CORS_ORIGINS` ustawione.
+- [x] Aplikacja webowa na Cloudflare Pages → `https://systems.sviniarskico.com` (na razie ręczny upload `apps/client/build/web`).
+- [ ] Hub startuje sam w tle razem z Windowsem (do czasu przeniesienia na stały sprzęt).
+- [ ] Automatyczne wdrażanie aplikacji: GitHub Actions → `flutter build web` → Cloudflare Pages (zamiast ręcznego uploadu).
+- [ ] Strona produktu `sviniarskico.com/sviniarski-systems` z polityką prywatności → publikacja logowania Google dla wszystkich.
 - [ ] Lokalnie Hub nasłuchuje na wszystkich interfejsach (`HOST=0.0.0.0`) — na serwerze zostawić, ale port wystawiać tylko przez tunel.
 - [ ] Plan Pro Supabase (backupy, brak usypiania), gdy pojawią się prawdziwi użytkownicy.
 
