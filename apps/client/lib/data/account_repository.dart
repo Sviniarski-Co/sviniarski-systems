@@ -18,7 +18,11 @@ class UserProfile {
     this.displayName,
     this.avatarUrl,
     this.preferences = const {},
+    this.termsAccepted,
   });
+
+  /// Wersja (data) regulaminu zaakceptowana przez użytkownika.
+  final String? termsAccepted;
 
   final String id;
   final String email;
@@ -46,6 +50,7 @@ class UserProfile {
         displayName: j['display_name'] as String?,
         avatarUrl: j['avatar_url'] as String?,
         preferences: Map<String, Object?>.from(j['preferences'] as Map? ?? const {}),
+        termsAccepted: j['terms_accepted'] as String?,
       );
 }
 
@@ -90,6 +95,14 @@ abstract class AccountRepository {
   /// Język maili z konta (potwierdzenia, reset hasła…): zapisany w danych
   /// logowania, bo z nich korzystają szablony e-mail w Supabase.
   Future<void> saveEmailLanguage(String languageCode);
+
+  /// Usuwa konto na zawsze (domy z innymi domownikami przechodzą na
+  /// administratora). Konto z hasłem wymaga [password] — błędne rzuca
+  /// [WrongPasswordException].
+  Future<void> deleteAccount(String? password);
+
+  /// Zapisuje zaakceptowaną wersję regulaminu.
+  Future<void> acceptTerms(String version);
   void dispose() {}
 }
 
@@ -260,6 +273,22 @@ class SupabaseAccountRepository extends AccountRepository {
       _db.from('profiles').update({'preferences': preferences}).eq('id', _user.id);
 
   @override
+  Future<void> deleteAccount(String? password) async {
+    try {
+      await _hub.post('/v1/me/delete', {'password': ?password});
+    } on HubException catch (e) {
+      if (e.code == 'wrong_password' || e.code == 'password_required') throw const WrongPasswordException();
+      rethrow;
+    }
+    // Konto już nie istnieje — sesję czyścimy tylko lokalnie.
+    await _db.auth.signOut(scope: sb.SignOutScope.local).catchError((_) {});
+  }
+
+  @override
+  Future<void> acceptTerms(String version) =>
+      _db.from('profiles').update({'terms_accepted': version}).eq('id', _user.id);
+
+  @override
   Future<void> saveEmailLanguage(String languageCode) async {
     if (_db.auth.currentUser?.userMetadata?['locale'] == languageCode) return;
     await _db.auth.updateUser(sb.UserAttributes(data: {'locale': languageCode}));
@@ -333,6 +362,12 @@ class DemoAccountRepository extends AccountRepository {
 
   @override
   Future<void> saveEmailLanguage(String languageCode) async {}
+
+  @override
+  Future<void> deleteAccount(String? password) => _auth.signOut();
+
+  @override
+  Future<void> acceptTerms(String version) async {}
 
   @override
   void dispose() => _ctrl.close();

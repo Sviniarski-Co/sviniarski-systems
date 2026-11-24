@@ -175,6 +175,16 @@ abstract class AuthRepository extends ChangeNotifier {
   /// Wysyła 6-cyfrowy kod na e-mail konta.
   Future<void> sendPasswordCode();
 
+  /// „Nie pamiętam hasła”: link do ustawienia nowego hasła na podany adres.
+  /// Nie zdradza, czy konto istnieje.
+  Future<void> sendPasswordReset(String email);
+
+  /// Otwarto link z e-maila — trzeba ustawić nowe hasło.
+  bool get passwordRecovery;
+
+  /// Ustawia nowe hasło po kliknięciu linku z e-maila.
+  Future<void> completePasswordRecovery(String password);
+
   /// Drugi krok logowania: 6-cyfrowy kod z aplikacji uwierzytelniającej.
   Future<void> verifySecondFactor(String code);
 
@@ -226,7 +236,11 @@ class SupabaseAuthRepository extends AuthRepository {
   SupabaseAuthRepository(this._client) {
     _sub = _client.auth.onAuthStateChange.listen(
       (state) {
-        if (state.event == sb.AuthChangeEvent.signedOut) _status = null;
+        if (state.event == sb.AuthChangeEvent.signedOut) {
+          _status = null;
+          _recovery = false;
+        }
+        if (state.event == sb.AuthChangeEvent.passwordRecovery) _recovery = true;
         _refreshStatus();
         notifyListeners();
       },
@@ -237,6 +251,7 @@ class SupabaseAuthRepository extends AuthRepository {
       },
     );
     _refreshStatus();
+    _detectRecoveryLink();
   }
 
   final sb.SupabaseClient _client;
@@ -338,6 +353,56 @@ class SupabaseAuthRepository extends AuthRepository {
 
   @override
   Future<void> sendPasswordCode() => _client.auth.reauthenticate();
+
+  // ───────── „Nie pamiętam hasła” ─────────
+
+  /// Link z e-maila wraca z `?recovery=1&code=…`. Kod zapamiętujemy po
+  /// ustawieniu hasła, żeby odświeżenie strony nie pytało drugi raz.
+  bool _recovery = false;
+  static const _recoveryKey = 'recoveryHandledCode';
+
+  void _detectRecoveryLink() {
+    if (!kIsWeb) return;
+    final q = Uri.base.queryParameters;
+    if (q['recovery'] != '1') return;
+    SharedPreferences.getInstance().then((prefs) {
+      if (prefs.getString(_recoveryKey) != (q['code'] ?? '')) {
+        _recovery = true;
+        notifyListeners();
+      }
+    });
+  }
+
+  @override
+  bool get passwordRecovery => _recovery && _client.auth.currentUser != null;
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _client.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: kIsWeb ? '${Uri.base.origin}/?recovery=1' : '$_mobileRedirect?recovery=1',
+      );
+    } on sb.AuthException catch (e) {
+      throw AuthException(e.message, code: e.code);
+    }
+  }
+
+  @override
+  Future<void> completePasswordRecovery(String password) async {
+    try {
+      await _client.auth.updateUser(sb.UserAttributes(password: password));
+    } on sb.AuthException catch (e) {
+      throw AuthException(e.message, code: e.code);
+    }
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_recoveryKey, Uri.base.queryParameters['code'] ?? '');
+    }
+    _recovery = false;
+    await _refreshStatus(force: true);
+    notifyListeners();
+  }
 
   @override
   bool get isDemo => false;
@@ -597,6 +662,15 @@ class DemoAuthRepository extends AuthRepository {
 
   @override
   Future<void> sendPasswordCode() async {}
+
+  @override
+  Future<void> sendPasswordReset(String email) async {}
+
+  @override
+  bool get passwordRecovery => false;
+
+  @override
+  Future<void> completePasswordRecovery(String password) async {}
 
   @override
   Future<void> resendConfirmation(String email) async {}

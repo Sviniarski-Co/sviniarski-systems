@@ -37,7 +37,7 @@ class ActivityEvent {
   final String? actorId;
   final DateTime createdAt;
 
-  static const _actions = {'command', 'scene_run'};
+  static const _actions = {'command', 'scene_run', 'automation_run'};
   static const _people = {'member_joined', 'member_removed', 'member_role_changed', 'invite_created'};
 
   /// Zdarzenie dotyczy domowników (zakładka „Użytkownicy” w Historii),

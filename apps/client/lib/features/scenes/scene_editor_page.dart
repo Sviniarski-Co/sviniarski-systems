@@ -9,6 +9,7 @@ import '../../domain/home.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shared/labels.dart';
 import '../shell/page_scaffold.dart';
+import '../../core/router.dart';
 
 /// Polecenia, które można zaplanować w scenie dla danego typu urządzenia.
 List<DeviceCommand> sceneOptionsFor(Device d) => switch (d.type) {
@@ -128,7 +129,7 @@ class _SceneEditorPageState extends ConsumerState<SceneEditorPage> {
     );
     try {
       await ref.read(homeRepositoryProvider).saveScene(scene);
-      if (mounted) context.go('/automations');
+      if (mounted) context.go(AppDestination.scenes.path);
     } catch (_) {
       if (mounted) setState(() => _error = l.genericError);
     } finally {
@@ -162,7 +163,7 @@ class _SceneEditorPageState extends ConsumerState<SceneEditorPage> {
       title: existing == null ? l.newScene : l.editScene,
       leading: IconButton(
         tooltip: l.cancel,
-        onPressed: () => context.go('/automations'),
+        onPressed: () => context.go(AppDestination.scenes.path),
         icon: const Icon(Icons.arrow_back),
       ),
       action: FilledButton.icon(
@@ -235,7 +236,7 @@ class _SceneEditorPageState extends ConsumerState<SceneEditorPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final d in devices) ...[
-                  _ActionRow(
+                  SceneActionRow(
                     device: d,
                     roomName: rooms[d.roomId],
                     value: _actions[d.id],
@@ -257,8 +258,10 @@ class _SceneEditorPageState extends ConsumerState<SceneEditorPage> {
   }
 }
 
-class _ActionRow extends StatelessWidget {
-  const _ActionRow({
+/// Wiersz „urządzenie + polecenie” — wspólny dla scen i automatyzacji.
+class SceneActionRow extends StatelessWidget {
+  const SceneActionRow({
+    super.key,
     required this.device,
     required this.roomName,
     required this.value,

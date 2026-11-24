@@ -2351,6 +2351,420 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Sposoby logowania'**
   String get signInMethods;
+
+  /// No description provided for @navAdvanced.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaawansowane'**
+  String get navAdvanced;
+
+  /// No description provided for @navRules.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacje'**
+  String get navRules;
+
+  /// No description provided for @more.
+  ///
+  /// In pl, this message translates to:
+  /// **'Więcej'**
+  String get more;
+
+  /// No description provided for @edit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj'**
+  String get edit;
+
+  /// No description provided for @deviceRemoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'usunięte urządzenie'**
+  String get deviceRemoved;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie pamiętasz hasła?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPasswordDialogBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj adres e-mail konta — wyślemy link do ustawienia nowego hasła.'**
+  String get resetPasswordDialogBody;
+
+  /// No description provided for @resetPasswordSend.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyślij link'**
+  String get resetPasswordSend;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jeśli konto z tym adresem istnieje, wysłaliśmy na niego link do ustawienia nowego hasła.'**
+  String get resetLinkSent;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustaw nowe hasło'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordPrompt.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wpisz nowe hasło do konta {email}.'**
+  String resetPasswordPrompt(String email);
+
+  /// No description provided for @resetPasswordSave.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz nowe hasło'**
+  String get resetPasswordSave;
+
+  /// No description provided for @resetSamePassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nowe hasło musi być inne niż poprzednie.'**
+  String get resetSamePassword;
+
+  /// No description provided for @trigTurnsOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'włączy się'**
+  String get trigTurnsOn;
+
+  /// No description provided for @trigTurnsOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'wyłączy się'**
+  String get trigTurnsOff;
+
+  /// No description provided for @trigOpens.
+  ///
+  /// In pl, this message translates to:
+  /// **'otworzy się'**
+  String get trigOpens;
+
+  /// No description provided for @trigCloses.
+  ///
+  /// In pl, this message translates to:
+  /// **'zamknie się'**
+  String get trigCloses;
+
+  /// No description provided for @trigDetects.
+  ///
+  /// In pl, this message translates to:
+  /// **'wykryje (np. ruch)'**
+  String get trigDetects;
+
+  /// No description provided for @trigClears.
+  ///
+  /// In pl, this message translates to:
+  /// **'przestanie wykrywać'**
+  String get trigClears;
+
+  /// No description provided for @trigAbove.
+  ///
+  /// In pl, this message translates to:
+  /// **'przekroczy'**
+  String get trigAbove;
+
+  /// No description provided for @trigBelow.
+  ///
+  /// In pl, this message translates to:
+  /// **'spadnie poniżej'**
+  String get trigBelow;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In pl, this message translates to:
+  /// **'Codziennie'**
+  String get everyDay;
+
+  /// No description provided for @whenDevice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gdy {device} {what}'**
+  String whenDevice(String device, String what);
+
+  /// No description provided for @automationsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguły „jeśli → to” dla wszystkich urządzeń: o określonej porze albo gdy coś się zmieni w domu.'**
+  String get automationsSubtitle;
+
+  /// No description provided for @newAutomation.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nowa automatyzacja'**
+  String get newAutomation;
+
+  /// No description provided for @editAutomation.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj automatyzację'**
+  String get editAutomation;
+
+  /// No description provided for @automationsEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak automatyzacji'**
+  String get automationsEmptyTitle;
+
+  /// No description provided for @automationsEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Na przykład: o 22:00 zamknij rolety albo gdy brama się otworzy, zapal światło na podjeździe.'**
+  String get automationsEmptyBody;
+
+  /// No description provided for @onlyBetween.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tylko {from}–{to}'**
+  String onlyBetween(String from, String to);
+
+  /// No description provided for @lastRun.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnio: {time}'**
+  String lastRun(String time);
+
+  /// No description provided for @automationsCloudNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacje działają w chmurze — także gdy aplikacja jest zamknięta. Każde uruchomienie widać w Historii.'**
+  String get automationsCloudNote;
+
+  /// No description provided for @deleteAutomationTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć automatyzację?'**
+  String get deleteAutomationTitle;
+
+  /// No description provided for @deleteAutomationBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja „{name}” przestanie działać.'**
+  String deleteAutomationBody(String name);
+
+  /// No description provided for @automationNeedsValue.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj wartość progu.'**
+  String get automationNeedsValue;
+
+  /// No description provided for @automationNeedsTrigger.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz, kiedy automatyzacja ma się uruchomić.'**
+  String get automationNeedsTrigger;
+
+  /// No description provided for @automationNeedsAction.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz przynajmniej jedną akcję.'**
+  String get automationNeedsAction;
+
+  /// No description provided for @automationName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa automatyzacji'**
+  String get automationName;
+
+  /// No description provided for @automationEnabled.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączona'**
+  String get automationEnabled;
+
+  /// No description provided for @automationWhen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kiedy'**
+  String get automationWhen;
+
+  /// No description provided for @triggerSchedule.
+  ///
+  /// In pl, this message translates to:
+  /// **'O godzinie'**
+  String get triggerSchedule;
+
+  /// No description provided for @triggerDevice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gdy urządzenie'**
+  String get triggerDevice;
+
+  /// No description provided for @atTime.
+  ///
+  /// In pl, this message translates to:
+  /// **'Godzina'**
+  String get atTime;
+
+  /// No description provided for @everyDayHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bez zaznaczonych dni = codziennie.'**
+  String get everyDayHint;
+
+  /// No description provided for @noWatchableDevices.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak urządzeń, których stan można obserwować.'**
+  String get noWatchableDevices;
+
+  /// No description provided for @thresholdValue.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wartość'**
+  String get thresholdValue;
+
+  /// No description provided for @automationCondition.
+  ///
+  /// In pl, this message translates to:
+  /// **'Warunek'**
+  String get automationCondition;
+
+  /// No description provided for @automationConditionHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opcjonalnie — np. światło z czujnika ruchu tylko wieczorem.'**
+  String get automationConditionHint;
+
+  /// No description provided for @onlyBetweenToggle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tylko w określonych godzinach'**
+  String get onlyBetweenToggle;
+
+  /// No description provided for @fromTime.
+  ///
+  /// In pl, this message translates to:
+  /// **'Od'**
+  String get fromTime;
+
+  /// No description provided for @toTime.
+  ///
+  /// In pl, this message translates to:
+  /// **'Do'**
+  String get toTime;
+
+  /// No description provided for @automationDo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Co zrobić'**
+  String get automationDo;
+
+  /// No description provided for @runScenes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Uruchom sceny'**
+  String get runScenes;
+
+  /// No description provided for @controlDevices.
+  ///
+  /// In pl, this message translates to:
+  /// **'Steruj urządzeniami'**
+  String get controlDevices;
+
+  /// No description provided for @historyAutomationRun.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja „{name}” uruchomiona'**
+  String historyAutomationRun(String name);
+
+  /// No description provided for @historyAutomationPartial.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja „{name}”: {failed} akcji się nie udało'**
+  String historyAutomationPartial(String name, int failed);
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń konto'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń konto…'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountInfo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuwa konto, profil i zdjęcie. Domy, w których jesteś sam, znikną razem z urządzeniami i historią; dom z innymi domownikami przejdzie na jednego z nich.'**
+  String get deleteAccountInfo;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tej operacji nie można cofnąć. Połączenia z SUPLA i eWeLink w Twoich domach zostaną usunięte razem z nimi.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozumiem — chcę usunąć konto na zawsze'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountForever.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń na zawsze'**
+  String get deleteAccountForever;
+
+  /// No description provided for @termsUpdatedTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaktualizowaliśmy regulamin'**
+  String get termsUpdatedTitle;
+
+  /// No description provided for @termsUpdatedBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Od {date} obowiązuje nowa wersja regulaminu. Co się zmieniło:'**
+  String termsUpdatedBody(String date);
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In pl, this message translates to:
+  /// **'Akceptuję'**
+  String get termsAccept;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In pl, this message translates to:
+  /// **'Słucham…'**
+  String get voiceListening;
+
+  /// No description provided for @voiceSpeak.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiedz polecenie'**
+  String get voiceSpeak;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przestań słuchać'**
+  String get voiceStop;
+
+  /// No description provided for @voiceRepliesOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Czytaj odpowiedzi na głos'**
+  String get voiceRepliesOn;
+
+  /// No description provided for @voiceRepliesOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie czytaj odpowiedzi'**
+  String get voiceRepliesOff;
 }
 
 class _AppLocalizationsDelegate

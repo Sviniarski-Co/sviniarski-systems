@@ -115,6 +115,13 @@ revoke execute on function public.automation_state_matches(jsonb, text, text, js
 revoke execute on function public.hub_claim_automations(timestamptz, int) from public, anon, authenticated;
 grant execute on function public.hub_claim_automations(timestamptz, int) to service_role;
 
+-- ═════════════════════════ Akceptacja regulaminu ═════════════════════════
+
+-- Wersja (data) regulaminu, którą użytkownik zaakceptował. Po zmianie
+-- regulaminu aplikacja raz prosi o ponowną akceptację.
+alter table public.profiles add column if not exists terms_accepted text;
+grant update (terms_accepted) on public.profiles to authenticated;
+
 -- ═════════════════════════ Usuwanie konta ═════════════════════════
 
 -- Hub sprawdza, czy konto ma hasło (wtedy usunięcie wymaga hasła).

@@ -7,6 +7,7 @@ import '../../data/home_context.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import '../shell/section_tabs.dart';
 import 'device_tile.dart';
 import '../integrations/provider_logo.dart';
 
@@ -27,6 +28,7 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
     final rooms = ref.watch(roomsProvider);
 
     return PageScaffold(
+      tabs: const SectionTabs.devices(),
       title: l.navDevices,
       children: [
         devices.when(

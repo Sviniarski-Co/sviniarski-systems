@@ -11,7 +11,13 @@ const legalContactEmail = 'kontakt@sviniarskico.com';
 const privacyPolicyUrl = 'https://sviniarskico.com/privacy';
 
 /// Data wejścia w życie obecnej wersji (RRRR-MM-DD).
-const termsVersionDate = '2026-11-24';
+const termsVersionDate = '2026-11-25';
+
+/// Co się zmieniło w tej wersji — pokazywane w prośbie o ponowną akceptację.
+const termsChangesPl = 'Konto możesz teraz usunąć samodzielnie w Ustawieniach (Konto → Usuń konto). '
+    'Dom, w którym są inni domownicy, przechodzi wtedy na jednego z nich.';
+const termsChangesEn = 'You can now delete your account yourself in Settings (Account → Delete account). '
+    'A home shared with other members is then handed over to one of them.';
 
 class LegalSection {
   const LegalSection(this.title, this.paragraphs);
@@ -153,9 +159,10 @@ const termsPl = LegalDocument(
           'na adres e-mail, z którego ją wysłano.',
     ]),
     LegalSection('§12. Rozwiązanie umowy', [
-      'Użytkownik może w każdej chwili zrezygnować z korzystania z Aplikacji i zażądać usunięcia '
-          'konta, pisząc na adres $legalContactEmail. Konto i powiązane z nim dane zostaną '
-          'usunięte, z wyjątkiem danych, które Usługodawca musi przechowywać na podstawie przepisów.',
+      'Użytkownik może w każdej chwili zrezygnować z korzystania z Aplikacji i usunąć konto '
+          'w Ustawieniach (Konto → Usuń konto) albo pisząc na adres $legalContactEmail. Konto i powiązane '
+          'z nim dane zostaną usunięte, z wyjątkiem danych, które Usługodawca musi przechowywać na '
+          'podstawie przepisów. Dom, w którym są inni domownicy, przechodzi na jednego z nich.',
       'Usługodawca może rozwiązać umowę z zachowaniem 14-dniowego okresu wypowiedzenia, '
           'a w przypadku rażącego naruszenia Regulaminu – ze skutkiem natychmiastowym, '
           'informując o tym Użytkownika e-mailem.',
@@ -283,8 +290,9 @@ const termsEn = LegalDocument(
           'address it was sent from.',
     ]),
     LegalSection('12. Termination', [
-      'The User may stop using the Application at any time and request deletion of their account '
-          'by writing to $legalContactEmail. The account and its data will be deleted, except data '
+      'The User may stop using the Application at any time and delete their account in Settings '
+          '(Account → Delete account) or by writing to $legalContactEmail. A home shared with other members '
+          'is handed over to one of them. The account and its data will be deleted, except data '
           'the Provider is required by law to keep.',
       'The Provider may terminate the agreement with 14 days\' notice or, in the event of a serious '
           'breach of these Terms, with immediate effect, informing the User by e-mail.',

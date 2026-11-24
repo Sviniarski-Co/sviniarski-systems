@@ -7,6 +7,7 @@ import '../../data/home_repository.dart';
 import '../../domain/integration.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import '../shell/section_tabs.dart';
 import '../shared/labels.dart';
 import 'connect_dialog.dart';
 import 'provider_logo.dart';
@@ -18,6 +19,7 @@ class IntegrationsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return PageScaffold(
+      tabs: const SectionTabs.advanced(),
       title: l.integrationsTitle,
       subtitle: l.integrationsSubtitle,
       children: const [IntegrationGrid()],

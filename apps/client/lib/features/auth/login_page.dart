@@ -11,6 +11,7 @@ import '../shell/brand_mark.dart';
 import '../../domain/integration.dart';
 import '../integrations/provider_logo.dart';
 import '../legal/terms_page.dart';
+import 'account_step_pages.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -245,6 +246,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     return (v ?? '').length >= 8 ? null : l.passwordTooShort;
                   },
                 ),
+                if (!_signUp && !auth.isDemo)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => showForgotPasswordDialog(context, ref,
+                              email: _email.text.trim().isEmpty ? null : _email.text.trim()),
+                      child: Text(l.forgotPassword),
+                    ),
+                  ),
                 if ((_error ?? _socialErrorText(auth.socialError, l)) case final err?) ...[
                   const SizedBox(height: 14),
                   _Notice(icon: Icons.error_outline, text: err, error: true),

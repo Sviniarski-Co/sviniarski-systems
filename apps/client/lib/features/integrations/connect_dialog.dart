@@ -48,7 +48,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
 
   /// Adres powrotu po OAuth: na webie bieżąca strona, w aplikacjach własny schemat.
   String get _redirect => kIsWeb
-      ? Uri.base.replace(fragment: '/integrations', queryParameters: {}).toString()
+      ? Uri.base.replace(fragment: '/advanced/integrations', queryParameters: {}).toString()
       : 'sviniarski://integrations';
 
   Future<void> _checkOAuth() async {

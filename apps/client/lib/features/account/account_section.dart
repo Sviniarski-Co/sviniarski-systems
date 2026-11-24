@@ -219,6 +219,111 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             label: Text(l.signOut),
           ),
         ),
+        if (!auth.isDemo) ...[
+          const Divider(height: 40),
+          Text(l.deleteAccountTitle, style: text.titleMedium?.copyWith(color: scheme.error)),
+          const SizedBox(height: 6),
+          Text(l.deleteAccountInfo, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(foregroundColor: scheme.error, side: BorderSide(color: scheme.error)),
+              onPressed: () => showDialog<void>(context: context, builder: (_) => _DeleteAccountDialog(repo: _repo)),
+              icon: const Icon(Icons.delete_forever_outlined),
+              label: Text(l.deleteAccount),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Usunięcie konta: ostrzeżenie, hasło (jeśli konto je ma), potwierdzenie.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.repo});
+  final AccountRepository repo;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _understood = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repo.deleteAccount(widget.repo.hasPassword ? _password.text : null);
+      if (mounted) Navigator.pop(context);
+    } on WrongPasswordException {
+      if (mounted) setState(() => _error = l.linkWrongPassword);
+    } catch (_) {
+      if (mounted) setState(() => _error = l.genericError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final needsPassword = widget.repo.hasPassword;
+    final ready = _understood && (!needsPassword || _password.text.isNotEmpty);
+    return AlertDialog(
+      icon: Icon(Icons.warning_amber_rounded, color: scheme.error),
+      title: Text(l.deleteAccountTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.deleteAccountWarning),
+            const SizedBox(height: 12),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _understood,
+              onChanged: (v) => setState(() => _understood = v ?? false),
+              title: Text(l.deleteAccountConfirm),
+            ),
+            if (needsPassword)
+              TextField(
+                controller: _password,
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(labelText: l.password, prefixIcon: const Icon(Icons.lock_outline)),
+              ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: TextStyle(color: scheme.error)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
+          onPressed: _busy || !ready ? null : _delete,
+          child: Text(l.deleteAccountForever),
+        ),
       ],
     );
   }

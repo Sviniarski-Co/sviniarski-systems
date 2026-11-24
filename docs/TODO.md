@@ -38,7 +38,8 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Google: Branding (strona główna, polityka, regulamin, bez logo) i aplikacja opublikowana (produkcja).
 - [x] Jedno konto = jeden e-mail: łączenie platform potwierdzane raz hasłem, nowe konto z platformy musi ustawić hasło, zdjęcie z Google.
 - [ ] Facebook (odłożone — weryfikacja SMS w Meta nie działa) i Microsoft (Entra): aplikacje w panelach + włączenie w Supabase; przyciski pojawią się same.
-- [ ] Usuwanie konta z poziomu aplikacji (wymaga tego App Store i Google Play; teraz regulamin kieruje na e-mail).
+- [x] Usuwanie konta z poziomu aplikacji (Ustawienia → Konto → Usuń konto); regulamin 2026-11-25 z prośbą o ponowną akceptację.
+- [x] „Nie pamiętam hasła” w aplikacji, automatyzacje „jeśli → to” (Zaawansowane → Automatyzacje), sterowanie głosem w asystencie.
 - [ ] Mail do zespołu SUPLA: publiczny klient OAuth i zgoda na logo.
 - [ ] eWeLink: konto deweloperskie, zapytanie do CoolKit (bd@coolkit.cn) o plan Enterprise i obsługiwane marki.
 - [ ] Rejestracja działalności, a przed płatną wersją przegląd regulaminu i polityki przez prawnika.
