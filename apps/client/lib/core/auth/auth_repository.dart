@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -150,6 +152,10 @@ abstract class AuthRepository extends ChangeNotifier {
   /// Błąd z powrotu od platformy (np. konto Facebook bez e-maila).
   String? get socialError;
 
+  /// Platformy włączone w Supabase — przycisk pojawia się sam, gdy platforma
+  /// zostanie skonfigurowana, bez nowej wersji aplikacji.
+  Future<Set<SocialProvider>> enabledProviders();
+
   /// Co jeszcze trzeba zrobić po zalogowaniu (null = nic, wchodzimy do domu).
   AccountStep? get accountStep;
 
@@ -244,6 +250,23 @@ class SupabaseAuthRepository extends AuthRepository {
 
   @override
   String? get socialError => _socialError;
+
+  @override
+  Future<Set<SocialProvider>> enabledProviders() async {
+    try {
+      final res = await http
+          .get(Uri.parse('${AppConfig.supabaseUrl}/auth/v1/settings'), headers: {'apikey': AppConfig.supabaseKey})
+          .timeout(const Duration(seconds: 8));
+      final external = (jsonDecode(res.body) as Map<String, dynamic>)['external'] as Map<String, dynamic>? ?? {};
+      return {
+        for (final p in SocialProvider.values)
+          if (external[p == SocialProvider.microsoft ? 'azure' : p.name] == true) p,
+      };
+    } catch (e) {
+      debugPrint('auth settings: $e');
+      return {SocialProvider.google};
+    }
+  }
 
   @override
   String? get sessionEmail => _client.auth.currentUser?.email;
@@ -553,6 +576,9 @@ class DemoAuthRepository extends AuthRepository {
 
   @override
   String? get socialError => null;
+
+  @override
+  Future<Set<SocialProvider>> enabledProviders() async => {SocialProvider.google};
 
   @override
   AccountStep? get accountStep => null;

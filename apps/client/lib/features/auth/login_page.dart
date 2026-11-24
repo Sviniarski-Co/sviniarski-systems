@@ -32,6 +32,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// Konto czeka na potwierdzenie e-mailem — pokazujemy „Wyślij ponownie”.
   bool _canResend = false;
 
+  /// Platformy włączone w Supabase; do czasu odpowiedzi pokazujemy Google.
+  Set<SocialProvider> _shown = const {SocialProvider.google};
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(authRepositoryProvider).enabledProviders().then((p) {
+      if (mounted) setState(() => _shown = p);
+    });
+  }
+
   @override
   void dispose() {
     _email.dispose();
@@ -262,20 +273,23 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         )
                       : Text(_signUp ? l.signUp : l.signIn),
                 ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(l.orDivider,
-                          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                    ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                for (final p in SocialProvider.values) ...[
+                if (_shown.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(l.orDivider,
+                            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                for (final p in SocialProvider.values.where(_shown.contains)) ...[
+                  const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : () => _social(p),
                     icon: SvgPicture.asset(p.logo, width: 20, height: 20),
@@ -285,7 +299,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       SocialProvider.microsoft => l.continueWithMicrosoft,
                     }),
                   ),
-                  if (p != SocialProvider.values.last) const SizedBox(height: 10),
                 ],
                 const SizedBox(height: 12),
                 TextButton(
