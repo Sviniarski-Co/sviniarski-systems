@@ -3,9 +3,10 @@
 Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 
 ## Poczta (maile z Supabase)
-- [ ] Kupić domenę (np. `.com` w Cloudflare, ~10 USD/rok) — potrzebna też dla Huba (stały adres przez Cloudflare Tunnel).
-- [x] Tymczasowo: Gmail SMTP z hasłem aplikacji (działa, do 500 maili dziennie; limit w Supabase podniesiony).
-- [ ] Docelowo własny SMTP (Resend: darmowo 3000/mies.) z adresem `no-reply@<domena>`.
+- [x] Domena `sviniarskico.com` kupiona w Cloudflare Registrar (odnowienie automatyczne).
+- [x] Własny SMTP: Resend (region UE), nadawca „Sviniarski & Co.” `<no-reply@sviniarskico.com>`; DKIM i DMARC (`p=none`, raporty w Cloudflare DMARC Management).
+- [ ] Po kilku tygodniach raportów DMARC bez błędów: zaostrzyć politykę do `p=quarantine`.
+- [ ] Usunąć hasło aplikacji Gmaila (myaccount.google.com → Hasła do aplikacji) — nie jest już używane.
 - [ ] Supabase → Storage: publiczny bucket `brand`, wgrać `supabase/templates/assets/logo-email.png`.
 - [ ] Supabase → Authentication → Emails → Templates: wkleić 6 szablonów z `supabase/templates/` + tematy z `subjects.txt`.
 - [ ] Sprawdzić prawdziwym mailem, czy wybór języka (`.Data.locale`) w szablonach działa.
