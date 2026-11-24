@@ -23,6 +23,8 @@ create index if not exists identity_links_pending on public.identity_links (user
 -- Tylko funkcje poniżej (security definer) czytają i zmieniają tę tabelę.
 alter table public.identity_links enable row level security;
 revoke all on public.identity_links from anon, authenticated;
+-- Hub (klucz secret) sprawdza, czy połączenie czeka na hasło.
+grant select on public.identity_links to service_role;
 
 -- Czy konto ma hasło (konto założone przez Google/Facebook/Microsoft na początku go nie ma).
 create or replace function public.account_has_password(p_user uuid)
