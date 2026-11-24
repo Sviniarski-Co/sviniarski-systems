@@ -942,7 +942,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get googleUnavailableDemo =>
-      'Die Anmeldung mit Google funktioniert, sobald der Kontoserver (Supabase) verbunden ist.';
+      'Die Anmeldung mit Google, Facebook und Microsoft funktioniert, sobald der Kontoserver (Supabase) verbunden ist.';
 
   @override
   String get twoFactorTitle => 'Zwei-Schritt-Anmeldung';
@@ -1030,7 +1030,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setPassword => 'Passwort festlegen';
 
   @override
-  String get noPasswordYet => 'Keins – du meldest dich mit Google an';
+  String get noPasswordYet =>
+      'Keins – du meldest dich mit Google, Facebook oder Microsoft an';
 
   @override
   String get setPasswordIntro =>
@@ -1276,4 +1277,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyTitle => 'Datenschutzerklärung';
+
+  @override
+  String get continueWithFacebook => 'Weiter mit Facebook';
+
+  @override
+  String get continueWithMicrosoft => 'Weiter mit Microsoft';
+
+  @override
+  String get socialNoEmail =>
+      'Diese Plattform hat keine E-Mail-Adresse übermittelt, Konten in der App sind aber an eine E-Mail gebunden. Melde dich anders an oder hinterlege eine E-Mail in den Einstellungen der Plattform.';
+
+  @override
+  String get checkingAccount => 'Konto wird geprüft…';
+
+  @override
+  String linkTitle(String provider) {
+    return 'Anmeldung mit $provider verbinden';
+  }
+
+  @override
+  String linkPrompt(String email, String provider) {
+    return 'Das Konto $email existiert bereits. Um dich künftig mit $provider anzumelden, gib einmalig das Passwort dieses Kontos ein.';
+  }
+
+  @override
+  String get linkConfirm => 'Verbinden und anmelden';
+
+  @override
+  String get linkWrongPassword => 'Falsches Passwort.';
+
+  @override
+  String get linkTooManyAttempts =>
+      'Zu viele Versuche. Versuche es in 15 Minuten erneut.';
+
+  @override
+  String get createPasswordTitle => 'Passwort für dein Konto festlegen';
+
+  @override
+  String createPasswordPrompt(String email) {
+    return 'Das Konto $email ist bereit. Lege ein Passwort fest: Damit meldest du dich auch per E-Mail an und bestätigst beim Verbinden weiterer Plattformen, dass du es bist.';
+  }
+
+  @override
+  String get createPasswordSave => 'Passwort speichern und weiter';
+
+  @override
+  String get signInMethods => 'Anmeldemethoden';
 }

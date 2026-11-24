@@ -936,7 +936,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get googleUnavailableDemo =>
-      'Google sign-in works once the account server (Supabase) is connected.';
+      'Signing in with Google, Facebook and Microsoft works once the account server (Supabase) is connected.';
 
   @override
   String get twoFactorTitle => 'Two-step sign-in';
@@ -1023,7 +1023,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setPassword => 'Set password';
 
   @override
-  String get noPasswordYet => 'None – you sign in with Google';
+  String get noPasswordYet =>
+      'None – you sign in with Google, Facebook or Microsoft';
 
   @override
   String get setPasswordIntro =>
@@ -1267,4 +1268,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyTitle => 'Privacy Policy';
+
+  @override
+  String get continueWithFacebook => 'Continue with Facebook';
+
+  @override
+  String get continueWithMicrosoft => 'Continue with Microsoft';
+
+  @override
+  String get socialNoEmail =>
+      'This platform did not share an e-mail address, and accounts in the app are tied to an e-mail. Sign in another way or add an e-mail in that platform’s settings.';
+
+  @override
+  String get checkingAccount => 'Checking your account…';
+
+  @override
+  String linkTitle(String provider) {
+    return 'Connect sign-in with $provider';
+  }
+
+  @override
+  String linkPrompt(String email, String provider) {
+    return 'The account $email already exists. To sign in to it with $provider from now on, enter its password once.';
+  }
+
+  @override
+  String get linkConfirm => 'Connect and sign in';
+
+  @override
+  String get linkWrongPassword => 'Incorrect password.';
+
+  @override
+  String get linkTooManyAttempts =>
+      'Too many attempts. Try again in 15 minutes.';
+
+  @override
+  String get createPasswordTitle => 'Set a password for your account';
+
+  @override
+  String createPasswordPrompt(String email) {
+    return 'The account $email is ready. Set a password: you can sign in with it by e-mail too, and it confirms it’s you when you connect other platforms.';
+  }
+
+  @override
+  String get createPasswordSave => 'Save password and continue';
+
+  @override
+  String get signInMethods => 'Sign-in methods';
 }

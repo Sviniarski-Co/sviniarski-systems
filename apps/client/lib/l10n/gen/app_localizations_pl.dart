@@ -941,7 +941,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get googleUnavailableDemo =>
-      'Logowanie przez Google działa po podłączeniu serwera kont (Supabase).';
+      'Logowanie przez Google, Facebooka i Microsoft działa po podłączeniu serwera kont (Supabase).';
 
   @override
   String get twoFactorTitle => 'Logowanie dwuetapowe';
@@ -1028,7 +1028,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get setPassword => 'Ustaw hasło';
 
   @override
-  String get noPasswordYet => 'Brak – logujesz się przez Google';
+  String get noPasswordYet =>
+      'Brak – logujesz się przez Google, Facebooka lub Microsoft';
 
   @override
   String get setPasswordIntro =>
@@ -1272,4 +1273,51 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get privacyTitle => 'Polityka prywatności';
+
+  @override
+  String get continueWithFacebook => 'Kontynuuj z Facebookiem';
+
+  @override
+  String get continueWithMicrosoft => 'Kontynuuj z Microsoft';
+
+  @override
+  String get socialNoEmail =>
+      'Ta platforma nie udostępniła adresu e-mail, a konto w aplikacji jest przypisane do e-maila. Zaloguj się inną metodą albo dodaj e-mail w ustawieniach tej platformy.';
+
+  @override
+  String get checkingAccount => 'Sprawdzanie konta…';
+
+  @override
+  String linkTitle(String provider) {
+    return 'Połącz logowanie przez $provider';
+  }
+
+  @override
+  String linkPrompt(String email, String provider) {
+    return 'Konto $email już istnieje. Aby od teraz logować się do niego przez $provider, podaj raz hasło do tego konta.';
+  }
+
+  @override
+  String get linkConfirm => 'Połącz i zaloguj';
+
+  @override
+  String get linkWrongPassword => 'Nieprawidłowe hasło.';
+
+  @override
+  String get linkTooManyAttempts =>
+      'Zbyt wiele prób. Spróbuj ponownie za 15 minut.';
+
+  @override
+  String get createPasswordTitle => 'Ustaw hasło do konta';
+
+  @override
+  String createPasswordPrompt(String email) {
+    return 'Konto $email jest gotowe. Ustaw hasło — zalogujesz się nim także e-mailem, a przy łączeniu kolejnych platform potwierdzisz, że to Ty.';
+  }
+
+  @override
+  String get createPasswordSave => 'Zapisz hasło i przejdź dalej';
+
+  @override
+  String get signInMethods => 'Sposoby logowania';
 }

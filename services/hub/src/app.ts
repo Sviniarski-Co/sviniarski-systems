@@ -17,7 +17,8 @@ import { signState, verifyState } from './oauth-state.ts';
 import { HttpError, Store } from './store.ts';
 import { SyncService } from './sync.ts';
 import { demoBackfill } from './sampler.ts';
-import { mfaSatisfied } from './mfa.ts';
+import { mfaSatisfied, tokenUsedPassword } from './mfa.ts';
+import { avatarCandidates, downloadAvatar } from './avatar.ts';
 
 /** Zależności Huba — budowane raz na izolat z konfiguracji (env). */
 export interface Hub {
@@ -125,18 +126,25 @@ export function createApp({ limiter }: AppOptions) {
     }
   }
 
-  /** Weryfikuje token Supabase z nagłówka Authorization i zwraca id użytkownika. */
-  async function requireUser(c: C): Promise<string> {
-    const { db } = services(c);
+  /** Weryfikuje token Supabase z nagłówka Authorization i zwraca użytkownika. */
+  async function requireAuthUser(c: C) {
+    const { db, store } = services(c);
     const header = c.req.header('authorization') ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
     if (!token) throw new HttpError(401, 'unauthorized');
     const { data, error } = await db.auth.getUser(token);
     if (error || !data.user) throw new HttpError(401, 'unauthorized');
-    // Konto z 2FA zalogowane samym hasłem: najpierw kod z aplikacji.
+    // Konto z 2FA: przy każdym logowaniu najpierw kod z aplikacji.
     if (!mfaSatisfied(data.user, token)) throw new HttpError(401, 'mfa_required');
-    return data.user.id;
+    // Nowa platforma (Google/Facebook/Microsoft) dołączona do konta z hasłem:
+    // najpierw jednorazowe potwierdzenie hasłem konta.
+    if (!tokenUsedPassword(token) && (await store.linkPending(data.user.id))) {
+      throw new HttpError(401, 'link_required');
+    }
+    return data.user;
   }
+
+  const requireUser = async (c: C): Promise<string> => (await requireAuthUser(c)).id;
 
   function providerParam(value: string): Provider {
     if (value !== 'supla' && value !== 'ewelink' && value !== 'demo') {
@@ -178,6 +186,40 @@ export function createApp({ limiter }: AppOptions) {
   });
 
   app.get('/v1/me', async (c) => c.json({ userId: await requireUser(c) }));
+
+  /**
+   * Zdjęcie profilowe z Google / Facebooka: kopia w Storage, tylko gdy
+   * użytkownik nie ma jeszcze własnego zdjęcia.
+   */
+  app.post('/v1/me/avatar/import', async (c) => {
+    const { db, store } = services(c);
+    const user = await requireAuthUser(c);
+    if (await store.avatarUrl(user.id)) return c.json({ imported: false, reason: 'has_avatar' });
+
+    for (const url of avatarCandidates(user)) {
+      let image;
+      try {
+        image = await downloadAvatar(url);
+      } catch {
+        continue;
+      }
+      if (!image) continue;
+      const path = `${user.id}/avatar-${Date.now()}.${image.ext}`;
+      const up = await db.storage.from('avatars').upload(path, image.bytes, { contentType: image.type, upsert: false });
+      if (up.error) {
+        log.warn('avatar upload failed', { message: up.error.message });
+        throw new HttpError(502, 'avatar_upload_failed');
+      }
+      const publicUrl = db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+      // Ktoś zdążył ustawić własne zdjęcie w międzyczasie — sprzątamy kopię.
+      if (!(await store.setAvatarIfEmpty(user.id, publicUrl))) {
+        await db.storage.from('avatars').remove([path]);
+        return c.json({ imported: false, reason: 'has_avatar' });
+      }
+      return c.json({ imported: true, url: publicUrl });
+    }
+    return c.json({ imported: false, reason: 'no_photo' });
+  });
 
   // ───────────────────────── Integracje ─────────────────────────
 

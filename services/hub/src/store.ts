@@ -59,6 +59,33 @@ export class Store {
     return Store.check(res)?.role ?? null;
   }
 
+  /** Czy nowy sposób logowania czeka na potwierdzenie hasłem konta. */
+  async linkPending(userId: string): Promise<boolean> {
+    const res = await this.db
+      .from('identity_links')
+      .select('identity_id')
+      .eq('user_id', userId)
+      .is('confirmed_at', null)
+      .limit(1);
+    return (Store.check(res) ?? []).length > 0;
+  }
+
+  async avatarUrl(userId: string): Promise<string | null> {
+    const res = await this.db.from('profiles').select('avatar_url').eq('id', userId).maybeSingle();
+    return (Store.check(res)?.avatar_url as string | null | undefined) ?? null;
+  }
+
+  /** Ustawia zdjęcie tylko wtedy, gdy użytkownik nie ma jeszcze własnego. */
+  async setAvatarIfEmpty(userId: string, url: string): Promise<boolean> {
+    const res = await this.db
+      .from('profiles')
+      .update({ avatar_url: url })
+      .eq('id', userId)
+      .is('avatar_url', null)
+      .select('id');
+    return (Store.check(res) ?? []).length > 0;
+  }
+
   /** Dom, którym użytkownik może zarządzać (podany lub pierwszy, w którym jest adminem). */
   async adminHome(userId: string, homeId?: string): Promise<string> {
     if (homeId) {

@@ -1749,7 +1749,7 @@ abstract class AppLocalizations {
   /// No description provided for @googleUnavailableDemo.
   ///
   /// In pl, this message translates to:
-  /// **'Logowanie przez Google działa po podłączeniu serwera kont (Supabase).'**
+  /// **'Logowanie przez Google, Facebooka i Microsoft działa po podłączeniu serwera kont (Supabase).'**
   String get googleUnavailableDemo;
 
   /// No description provided for @twoFactorTitle.
@@ -1905,7 +1905,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPasswordYet.
   ///
   /// In pl, this message translates to:
-  /// **'Brak – logujesz się przez Google'**
+  /// **'Brak – logujesz się przez Google, Facebooka lub Microsoft'**
   String get noPasswordYet;
 
   /// No description provided for @setPasswordIntro.
@@ -2273,6 +2273,84 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Polityka prywatności'**
   String get privacyTitle;
+
+  /// No description provided for @continueWithFacebook.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kontynuuj z Facebookiem'**
+  String get continueWithFacebook;
+
+  /// No description provided for @continueWithMicrosoft.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kontynuuj z Microsoft'**
+  String get continueWithMicrosoft;
+
+  /// No description provided for @socialNoEmail.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta platforma nie udostępniła adresu e-mail, a konto w aplikacji jest przypisane do e-maila. Zaloguj się inną metodą albo dodaj e-mail w ustawieniach tej platformy.'**
+  String get socialNoEmail;
+
+  /// No description provided for @checkingAccount.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sprawdzanie konta…'**
+  String get checkingAccount;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz logowanie przez {provider}'**
+  String linkTitle(String provider);
+
+  /// No description provided for @linkPrompt.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto {email} już istnieje. Aby od teraz logować się do niego przez {provider}, podaj raz hasło do tego konta.'**
+  String linkPrompt(String email, String provider);
+
+  /// No description provided for @linkConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz i zaloguj'**
+  String get linkConfirm;
+
+  /// No description provided for @linkWrongPassword.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieprawidłowe hasło.'**
+  String get linkWrongPassword;
+
+  /// No description provided for @linkTooManyAttempts.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zbyt wiele prób. Spróbuj ponownie za 15 minut.'**
+  String get linkTooManyAttempts;
+
+  /// No description provided for @createPasswordTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustaw hasło do konta'**
+  String get createPasswordTitle;
+
+  /// No description provided for @createPasswordPrompt.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto {email} jest gotowe. Ustaw hasło — zalogujesz się nim także e-mailem, a przy łączeniu kolejnych platform potwierdzisz, że to Ty.'**
+  String createPasswordPrompt(String email);
+
+  /// No description provided for @createPasswordSave.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz hasło i przejdź dalej'**
+  String get createPasswordSave;
+
+  /// No description provided for @signInMethods.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sposoby logowania'**
+  String get signInMethods;
 }
 
 class _AppLocalizationsDelegate

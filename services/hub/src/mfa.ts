@@ -15,16 +15,30 @@ interface UserLike {
   factors?: FactorLike[] | null;
 }
 
+function claims(token: string): Record<string, unknown> {
+  const part = token.split('.')[1];
+  if (!part) return {};
+  try {
+    return JSON.parse(Buffer.from(part, 'base64url').toString('utf8')) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
 /** Poziom „aal” z tokenu (token jest już zweryfikowany przez Supabase). */
 export function tokenAal(token: string): string | undefined {
-  const part = token.split('.')[1];
-  if (!part) return undefined;
-  try {
-    const payload = JSON.parse(Buffer.from(part, 'base64url').toString('utf8')) as { aal?: unknown };
-    return typeof payload.aal === 'string' ? payload.aal : undefined;
-  } catch {
-    return undefined;
-  }
+  const aal = claims(token).aal;
+  return typeof aal === 'string' ? aal : undefined;
+}
+
+/**
+ * Czy sesja powstała z hasłem konta (amr: password). Sesja z Google /
+ * Facebook / Microsoft musi mieć potwierdzone połączenie z kontem — patrz
+ * migracja 20261201000000_account_linking.sql.
+ */
+export function tokenUsedPassword(token: string): boolean {
+  const amr = claims(token).amr;
+  return Array.isArray(amr) && amr.some((m) => (m as { method?: unknown })?.method === 'password');
 }
 
 /** Czy sesja spełnia wymagania 2FA danego konta. */

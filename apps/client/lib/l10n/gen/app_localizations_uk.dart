@@ -938,7 +938,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get googleUnavailableDemo =>
-      'Вхід через Google працює після підключення сервера облікових записів (Supabase).';
+      'Вхід через Google, Facebook і Microsoft працює після підключення сервера облікових записів (Supabase).';
 
   @override
   String get twoFactorTitle => 'Двоетапний вхід';
@@ -1025,7 +1025,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get setPassword => 'Встановити пароль';
 
   @override
-  String get noPasswordYet => 'Немає – ви входите через Google';
+  String get noPasswordYet =>
+      'Немає – ви входите через Google, Facebook або Microsoft';
 
   @override
   String get setPasswordIntro =>
@@ -1270,4 +1271,51 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get privacyTitle => 'Політика конфіденційності';
+
+  @override
+  String get continueWithFacebook => 'Продовжити з Facebook';
+
+  @override
+  String get continueWithMicrosoft => 'Продовжити з Microsoft';
+
+  @override
+  String get socialNoEmail =>
+      'Ця платформа не передала адресу e-mail, а обліковий запис у застосунку прив’язаний до e-mail. Увійдіть іншим способом або додайте e-mail у налаштуваннях платформи.';
+
+  @override
+  String get checkingAccount => 'Перевірка облікового запису…';
+
+  @override
+  String linkTitle(String provider) {
+    return 'Під’єднати вхід через $provider';
+  }
+
+  @override
+  String linkPrompt(String email, String provider) {
+    return 'Обліковий запис $email уже існує. Щоб надалі входити в нього через $provider, один раз введіть його пароль.';
+  }
+
+  @override
+  String get linkConfirm => 'Під’єднати й увійти';
+
+  @override
+  String get linkWrongPassword => 'Неправильний пароль.';
+
+  @override
+  String get linkTooManyAttempts =>
+      'Забагато спроб. Спробуйте ще раз через 15 хвилин.';
+
+  @override
+  String get createPasswordTitle => 'Встановіть пароль облікового запису';
+
+  @override
+  String createPasswordPrompt(String email) {
+    return 'Обліковий запис $email готовий. Встановіть пароль: ним можна входити й через e-mail, а під час під’єднання інших платформ він підтверджує, що це ви.';
+  }
+
+  @override
+  String get createPasswordSave => 'Зберегти пароль і продовжити';
+
+  @override
+  String get signInMethods => 'Способи входу';
 }
