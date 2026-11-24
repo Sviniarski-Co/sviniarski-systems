@@ -1,0 +1,13 @@
+# Strona firmy Sviniarski & Co. — statyczne pliki na Cloudflare Workers.
+#   cd sites && npx wrangler deploy
+name = "sviniarskico"
+compatibility_date = "2026-11-01"
+
+# Domena główna i www — wrangler sam tworzy rekordy DNS i certyfikaty.
+routes = [
+  { pattern = "sviniarskico.com", custom_domain = true },
+  { pattern = "www.sviniarskico.com", custom_domain = true },
+]
+
+[assets]
+directory = "./sviniarskico.com"
