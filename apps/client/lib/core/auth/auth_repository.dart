@@ -28,6 +28,64 @@ class AppUser {
 
 enum SignUpResult { signedIn, confirmEmail }
 
+/// Platformy „Zaloguj przez…”. Jedno konto = jeden e-mail; każda platforma
+/// z tym samym adresem prowadzi do tego samego konta.
+enum SocialProvider {
+  google('Google', 'assets/integrations/google.svg'),
+  facebook('Facebook', 'assets/integrations/facebook.svg'),
+  microsoft('Microsoft', 'assets/integrations/microsoft.svg');
+
+  const SocialProvider(this.label, this.logo);
+  final String label;
+  final String logo;
+
+  /// Nazwa platformy z identyfikatora Supabase (`azure` = Microsoft).
+  static String labelOf(String provider) => switch (provider) {
+        'google' => google.label,
+        'facebook' => facebook.label,
+        'azure' => microsoft.label,
+        'email' => 'E-mail',
+        '' => '',
+        _ => provider[0].toUpperCase() + provider.substring(1),
+      };
+}
+
+/// Krok po zalogowaniu, zanim aplikacja pokaże dom.
+enum AccountStepKind {
+  /// Sprawdzamy stan konta (ułamek sekundy).
+  checking,
+
+  /// Nowa platforma dołączona do konta z hasłem — potwierdź hasłem (raz).
+  confirmLink,
+
+  /// Konto założone przez platformę nie ma hasła — trzeba je ustawić.
+  createPassword,
+}
+
+@immutable
+class AccountStep {
+  const AccountStep(this.kind, {this.provider});
+  final AccountStepKind kind;
+
+  /// Platforma czekająca na połączenie (np. `facebook`).
+  final String? provider;
+}
+
+/// Hasło przy łączeniu kont jest błędne.
+class WrongLinkPasswordException implements Exception {
+  const WrongLinkPasswordException();
+}
+
+/// Za dużo błędnych prób — blokada na 15 minut.
+class TooManyAttemptsException implements Exception {
+  const TooManyAttemptsException();
+}
+
+/// Ustawienie hasła wymaga kodu z e-maila (sesja jest starsza niż doba).
+class ReauthenticationNeededException implements Exception {
+  const ReauthenticationNeededException();
+}
+
 class AuthException implements Exception {
   AuthException(this.message, {this.code});
   final String message;
@@ -84,9 +142,32 @@ abstract class AuthRepository extends ChangeNotifier {
   /// Wysyła ponownie e-mail z linkiem potwierdzającym założenie konta.
   Future<void> resendConfirmation(String email);
 
-  /// Logowanie kontem Google (OAuth). Na webie strona przechodzi do Google
-  /// i wraca; w aplikacjach mobilnych powrót przez sviniarski://login-callback.
-  Future<void> signInWithGoogle();
+  /// Logowanie przez Google / Facebooka / Microsoft (OAuth). Na webie strona
+  /// przechodzi do platformy i wraca; w aplikacjach mobilnych powrót przez
+  /// sviniarski://login-callback.
+  Future<void> signInWith(SocialProvider provider);
+
+  /// Błąd z powrotu od platformy (np. konto Facebook bez e-maila).
+  String? get socialError;
+
+  /// Co jeszcze trzeba zrobić po zalogowaniu (null = nic, wchodzimy do domu).
+  AccountStep? get accountStep;
+
+  /// E-mail bieżącej sesji — także przed pełnym zalogowaniem (ekrany kroków).
+  String? get sessionEmail;
+
+  /// Czy konto ma hasło.
+  bool get hasPassword;
+
+  /// Potwierdza połączenie nowej platformy hasłem konta.
+  Future<void> confirmLink(String password);
+
+  /// Ustawia hasło kontu założonemu przez platformę. Bez [emailCode] może
+  /// rzucić [ReauthenticationNeededException] — wtedy [sendPasswordCode].
+  Future<void> createPassword(String password, {String? emailCode});
+
+  /// Wysyła 6-cyfrowy kod na e-mail konta.
+  Future<void> sendPasswordCode();
 
   /// Drugi krok logowania: 6-cyfrowy kod z aplikacji uwierzytelniającej.
   Future<void> verifySecondFactor(String code);
@@ -137,11 +218,103 @@ final authUserIdProvider = Provider<String?>((ref) {
 /// (refresh token), więc można być zalogowanym na wielu naraz.
 class SupabaseAuthRepository extends AuthRepository {
   SupabaseAuthRepository(this._client) {
-    _sub = _client.auth.onAuthStateChange.listen((_) => notifyListeners());
+    _sub = _client.auth.onAuthStateChange.listen(
+      (state) {
+        if (state.event == sb.AuthChangeEvent.signedOut) _status = null;
+        _refreshStatus();
+        notifyListeners();
+      },
+      // Np. powrót od platformy z błędem (konto bez e-maila, anulowanie).
+      onError: (Object e) {
+        _socialError = e is sb.AuthException ? e.message : e.toString();
+        notifyListeners();
+      },
+    );
+    _refreshStatus();
   }
 
   final sb.SupabaseClient _client;
   late final StreamSubscription<sb.AuthState> _sub;
+
+  /// Stan konta z bazy (account_status) dla użytkownika [_statusUser].
+  Map<String, dynamic>? _status;
+  String? _statusUser;
+  bool _statusLoading = false;
+  String? _socialError;
+
+  @override
+  String? get socialError => _socialError;
+
+  @override
+  String? get sessionEmail => _client.auth.currentUser?.email;
+
+  @override
+  bool get hasPassword => _status?['has_password'] != false;
+
+  /// Wczytuje stan konta, gdy sesja jest i 2FA jest spełnione.
+  Future<void> _refreshStatus({bool force = false}) async {
+    final u = _client.auth.currentUser;
+    if (u == null || needsSecondFactor) return;
+    if (!force && (_statusLoading || (_status != null && _statusUser == u.id))) return;
+    _statusLoading = true;
+    try {
+      final res = await _client.rpc('account_status');
+      _status = Map<String, dynamic>.from(res as Map);
+    } catch (e) {
+      // Bez odpowiedzi nie blokujemy wejścia — i tak pilnuje tego baza (RLS).
+      debugPrint('account_status: $e');
+      _status = {'has_password': true, 'pending_link': null};
+    } finally {
+      _statusUser = u.id;
+      _statusLoading = false;
+      notifyListeners();
+    }
+  }
+
+  @override
+  AccountStep? get accountStep {
+    final u = _client.auth.currentUser;
+    if (u == null || needsSecondFactor) return null;
+    if (_status == null || _statusUser != u.id) return const AccountStep(AccountStepKind.checking);
+    final pending = _status!['pending_link'] as String?;
+    if (pending != null) return AccountStep(AccountStepKind.confirmLink, provider: pending);
+    if (_status!['has_password'] == false) return const AccountStep(AccountStepKind.createPassword);
+    return null;
+  }
+
+  @override
+  Future<void> confirmLink(String password) async {
+    final bool ok;
+    try {
+      ok = await _client.rpc('confirm_identity_link', params: {'p_password': password}) == true;
+    } on sb.PostgrestException catch (e) {
+      if (e.message.contains('too_many_attempts')) throw const TooManyAttemptsException();
+      throw AuthException(e.message);
+    }
+    if (!ok) throw const WrongLinkPasswordException();
+    await _refreshStatus(force: true);
+  }
+
+  @override
+  Future<void> createPassword(String password, {String? emailCode}) async {
+    try {
+      await _client.auth.updateUser(sb.UserAttributes(
+        password: password,
+        nonce: emailCode?.trim().isEmpty ?? true ? null : emailCode!.trim(),
+      ));
+    } on sb.AuthException catch (e) {
+      final code = e.code ?? '';
+      if (code.contains('reauthentication_needed')) throw const ReauthenticationNeededException();
+      if (code.contains('reauthentication') || code.contains('nonce') || code.contains('otp')) {
+        throw const InvalidCodeException();
+      }
+      throw AuthException(e.message, code: e.code);
+    }
+    await _refreshStatus(force: true);
+  }
+
+  @override
+  Future<void> sendPasswordCode() => _client.auth.reauthenticate();
 
   @override
   bool get isDemo => false;
@@ -170,9 +343,9 @@ class SupabaseAuthRepository extends AuthRepository {
   @override
   AppUser? get currentUser {
     final u = _client.auth.currentUser;
-    // Do czasu podania kodu 2FA aplikacja traktuje użytkownika jako
-    // niezalogowanego — żadne dane domu nie są wtedy pobierane.
-    if (u == null || needsSecondFactor) return null;
+    // Do czasu podania kodu 2FA (i kroków konta: połączenie, hasło) aplikacja
+    // traktuje użytkownika jako niezalogowanego — dane domu nie są pobierane.
+    if (u == null || needsSecondFactor || accountStep != null) return null;
     return AppUser(
       id: u.id,
       email: u.email ?? '',
@@ -203,11 +376,22 @@ class SupabaseAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<void> signInWithGoogle() async {
+  Future<void> signInWith(SocialProvider provider) async {
+    _socialError = null;
     try {
       await _client.auth.signInWithOAuth(
-        sb.OAuthProvider.google,
+        switch (provider) {
+          SocialProvider.google => sb.OAuthProvider.google,
+          SocialProvider.facebook => sb.OAuthProvider.facebook,
+          SocialProvider.microsoft => sb.OAuthProvider.azure,
+        },
         redirectTo: kIsWeb ? Uri.base.origin : _mobileRedirect,
+        // Bez e-maila nie da się dopasować konta — prosimy o niego wprost.
+        scopes: switch (provider) {
+          SocialProvider.facebook => 'email public_profile',
+          SocialProvider.microsoft => 'email openid profile',
+          SocialProvider.google => null,
+        },
         authScreenLaunchMode:
             kIsWeb ? sb.LaunchMode.platformDefault : sb.LaunchMode.externalApplication,
       );
@@ -237,6 +421,8 @@ class SupabaseAuthRepository extends AuthRepository {
       _rethrowCode(e);
     }
     notifyListeners();
+    // Po kodzie 2FA: czy jakaś platforma czeka na połączenie, czy jest hasło.
+    await _refreshStatus(force: true);
   }
 
   @override
@@ -354,7 +540,7 @@ class DemoAuthRepository extends AuthRepository {
   @override
   AppUser? get currentUser => _user;
 
-  // Tryb demo nie ma serwera logowania: Google i 2FA działają dopiero
+  // Tryb demo nie ma serwera logowania: platformy i 2FA działają dopiero
   // po podłączeniu Supabase.
   @override
   bool get needsSecondFactor => false;
@@ -363,7 +549,28 @@ class DemoAuthRepository extends AuthRepository {
   bool get twoFactorEnabled => false;
 
   @override
-  Future<void> signInWithGoogle() async => throw AuthException('demo');
+  Future<void> signInWith(SocialProvider provider) async => throw AuthException('demo');
+
+  @override
+  String? get socialError => null;
+
+  @override
+  AccountStep? get accountStep => null;
+
+  @override
+  String? get sessionEmail => _user?.email;
+
+  @override
+  bool get hasPassword => true;
+
+  @override
+  Future<void> confirmLink(String password) async {}
+
+  @override
+  Future<void> createPassword(String password, {String? emailCode}) async {}
+
+  @override
+  Future<void> sendPasswordCode() async {}
 
   @override
   Future<void> resendConfirmation(String email) async {}

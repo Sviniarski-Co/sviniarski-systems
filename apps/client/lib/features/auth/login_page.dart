@@ -105,7 +105,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  Future<void> _google() async {
+  Future<void> _social(SocialProvider provider) async {
     final l = AppLocalizations.of(context);
     final auth = ref.read(authRepositoryProvider);
     if (auth.isDemo) {
@@ -117,8 +117,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
     try {
-      // Na webie strona przechodzi do Google i po zgodzie wraca zalogowana.
-      await auth.signInWithGoogle();
+      // Na webie strona przechodzi do platformy i po zgodzie wraca zalogowana.
+      await auth.signInWith(provider);
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message.isEmpty ? l.authErrorGeneric : e.message);
     } catch (_) {
@@ -234,9 +234,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     return (v ?? '').length >= 8 ? null : l.passwordTooShort;
                   },
                 ),
-                if (_error != null) ...[
+                if ((_error ?? _socialErrorText(auth.socialError, l)) case final err?) ...[
                   const SizedBox(height: 14),
-                  _Notice(icon: Icons.error_outline, text: _error!, error: true),
+                  _Notice(icon: Icons.error_outline, text: err, error: true),
                 ],
                 if (_info != null) ...[
                   const SizedBox(height: 14),
@@ -275,11 +275,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _google,
-                  icon: SvgPicture.asset('assets/integrations/google.svg', width: 20, height: 20),
-                  label: Text(l.continueWithGoogle),
-                ),
+                for (final p in SocialProvider.values) ...[
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _social(p),
+                    icon: SvgPicture.asset(p.logo, width: 20, height: 20),
+                    label: Text(switch (p) {
+                      SocialProvider.google => l.continueWithGoogle,
+                      SocialProvider.facebook => l.continueWithFacebook,
+                      SocialProvider.microsoft => l.continueWithMicrosoft,
+                    }),
+                  ),
+                  if (p != SocialProvider.values.last) const SizedBox(height: 10),
+                ],
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: _busy
@@ -300,6 +307,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ),
     );
   }
+}
+
+/// Błąd z powrotu od platformy, po ludzku.
+String? _socialErrorText(String? raw, AppLocalizations l) {
+  if (raw == null || raw.isEmpty) return null;
+  final s = raw.toLowerCase();
+  if (s.contains('email')) return l.socialNoEmail;
+  if (s.contains('access_denied') || s.contains('cancel')) return null;
+  return l.authErrorGeneric;
 }
 
 class _Notice extends StatelessWidget {

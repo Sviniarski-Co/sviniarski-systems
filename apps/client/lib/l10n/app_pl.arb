@@ -486,7 +486,7 @@
   "syncedSettingsNote": "Wygląd, dostępność, język i wybrany dom zapisują się na Twoim koncie – na każdym urządzeniu są takie same.",
   "continueWithGoogle": "Kontynuuj z Google",
   "orDivider": "lub",
-  "googleUnavailableDemo": "Logowanie przez Google działa po podłączeniu serwera kont (Supabase).",
+  "googleUnavailableDemo": "Logowanie przez Google, Facebooka i Microsoft działa po podłączeniu serwera kont (Supabase).",
   "twoFactorTitle": "Logowanie dwuetapowe",
   "twoFactorPrompt": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej (np. Google Authenticator).",
   "twoFactorCode": "Kod z aplikacji",
@@ -512,7 +512,7 @@
   "twoFactorDemo": "Dostępne po podłączeniu serwera kont (Supabase).",
   "twoFactorDisableNeedsCode": "Aby potwierdzić, że to Ty, wpisz aktualny kod z aplikacji uwierzytelniającej.",
   "setPassword": "Ustaw hasło",
-  "noPasswordYet": "Brak – logujesz się przez Google",
+  "noPasswordYet": "Brak – logujesz się przez Google, Facebooka lub Microsoft",
   "setPasswordIntro": "Ustaw hasło, aby logować się także e-mailem. Dla bezpieczeństwa wyślemy kod na adres e-mail Twojego konta.",
   "sendEmailCode": "Wyślij kod",
   "emailCodeSent": "Wysłaliśmy kod na adres e-mail Twojego konta. Wpisz go poniżej razem z nowym hasłem.",
@@ -783,5 +783,42 @@
   "@termsOnlyInEnglish": {
     "description": "Notka na stronie regulaminu, gdy język nie ma własnego tłumaczenia (pusta dla pl/en)."
   },
-  "privacyTitle": "Polityka prywatności"
+  "privacyTitle": "Polityka prywatności",
+  "continueWithFacebook": "Kontynuuj z Facebookiem",
+  "continueWithMicrosoft": "Kontynuuj z Microsoft",
+  "socialNoEmail": "Ta platforma nie udostępniła adresu e-mail, a konto w aplikacji jest przypisane do e-maila. Zaloguj się inną metodą albo dodaj e-mail w ustawieniach tej platformy.",
+  "checkingAccount": "Sprawdzanie konta…",
+  "linkTitle": "Połącz logowanie przez {provider}",
+  "@linkTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "linkPrompt": "Konto {email} już istnieje. Aby od teraz logować się do niego przez {provider}, podaj raz hasło do tego konta.",
+  "@linkPrompt": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "linkConfirm": "Połącz i zaloguj",
+  "linkWrongPassword": "Nieprawidłowe hasło.",
+  "linkTooManyAttempts": "Zbyt wiele prób. Spróbuj ponownie za 15 minut.",
+  "createPasswordTitle": "Ustaw hasło do konta",
+  "createPasswordPrompt": "Konto {email} jest gotowe. Ustaw hasło — zalogujesz się nim także e-mailem, a przy łączeniu kolejnych platform potwierdzisz, że to Ty.",
+  "@createPasswordPrompt": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "createPasswordSave": "Zapisz hasło i przejdź dalej",
+  "signInMethods": "Sposoby logowania"
 }

@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../core/auth/auth_repository.dart';
 import '../../data/account_repository.dart';
@@ -196,6 +197,17 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             child: Text(_repo.hasPassword ? l.changePassword : l.setPassword),
           ),
         ),
+        if (!auth.isDemo)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.key_outlined),
+            title: Text(l.signInMethods),
+            // Jedno konto = jeden e-mail; tu widać, którymi platformami można wejść.
+            subtitle: Text({
+              for (final i in sb.Supabase.instance.client.auth.currentUser?.identities ?? const <sb.UserIdentity>[])
+                SocialProvider.labelOf(i.provider),
+            }.join(' · ')),
+          ),
         const SizedBox(height: 12),
         Text(l.syncedSettingsNote, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: 16),

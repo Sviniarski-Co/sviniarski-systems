@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/auth/auth_repository.dart';
 import '../core/config.dart';
+import 'hub_client.dart';
 
 /// Profil zalogowanego użytkownika — wspólny dla wszystkich jego urządzeń.
 @immutable
@@ -94,7 +95,7 @@ abstract class AccountRepository {
 
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   final auth = ref.watch(authRepositoryProvider);
-  final repo = auth.isDemo ? DemoAccountRepository(auth) : SupabaseAccountRepository(sb.Supabase.instance.client);
+  final repo = auth.isDemo ? DemoAccountRepository(auth) : SupabaseAccountRepository(sb.Supabase.instance.client, auth);
   ref.onDispose(repo.dispose);
   return repo;
 });
@@ -112,8 +113,27 @@ String _mime(String ext) => switch (ext.toLowerCase()) {
     };
 
 class SupabaseAccountRepository extends AccountRepository {
-  SupabaseAccountRepository(this._db);
+  SupabaseAccountRepository(this._db, this._auth)
+      : _hub = HubClient(baseUrl: AppConfig.hubUrl, accessToken: () => _db.auth.currentSession?.accessToken);
   final sb.SupabaseClient _db;
+  final AuthRepository _auth;
+  final HubClient _hub;
+
+  /// Konta, dla których już próbowaliśmy pobrać zdjęcie z platformy.
+  static final _avatarTried = <String>{};
+
+  /// Nowe konto z Google/Facebooka bez własnego zdjęcia: Hub kopiuje
+  /// zdjęcie z platformy do Storage. Profil odświeży się sam (Realtime).
+  void _importProviderAvatar(UserProfile? profile, sb.User user) {
+    if (profile == null || profile.avatarUrl != null || AppConfig.hubUrl.isEmpty) return;
+    bool hasPhoto(Map<String, dynamic>? m) => m?['avatar_url'] is String || m?['picture'] is String;
+    final any = hasPhoto(user.userMetadata) || (user.identities ?? []).any((i) => hasPhoto(i.identityData));
+    if (!any || !_avatarTried.add(user.id)) return;
+    _hub.post('/v1/me/avatar/import', const {}).catchError((Object e) {
+      debugPrint('avatar import: $e');
+      return <String, dynamic>{};
+    });
+  }
 
   sb.User get _user => _db.auth.currentUser!;
   static const _bucket = 'avatars';
@@ -131,7 +151,9 @@ class SupabaseAccountRepository extends AccountRepository {
     // Najpierw zwykły odczyt — profil jest widoczny od razu, nawet gdy
     // połączenie na żywo (Realtime) jeszcze się nie zestawiło albo zawiodło.
     try {
-      yield parse(await _db.from('profiles').select().eq('id', user.id).maybeSingle());
+      final first = parse(await _db.from('profiles').select().eq('id', user.id).maybeSingle());
+      _importProviderAvatar(first, user);
+      yield first;
     } catch (e) {
       debugPrint('profile: odczyt nie powiódł się: $e');
     }
@@ -209,8 +231,7 @@ class SupabaseAccountRepository extends AccountRepository {
   }
 
   @override
-  bool get hasPassword =>
-      _db.auth.currentUser?.identities?.any((i) => i.provider == 'email') ?? true;
+  bool get hasPassword => _auth.hasPassword;
 
   @override
   Future<void> sendPasswordCode() => _db.auth.reauthenticate();
