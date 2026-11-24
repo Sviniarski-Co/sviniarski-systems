@@ -201,6 +201,12 @@ The whole product skeleton already works: accounts with profiles and settings th
 - [ ] Voice control and spoken assistant replies
 - [ ] Domain, Cloudflare Tunnel and app store releases
 
+## License
+
+Copyright (c) 2026 Sviniarski & Co. All rights reserved.
+
+This is proprietary software. No part of it may be copied, modified, distributed or reused without prior written permission; see [LICENSE](LICENSE). The app connects to SUPLA and eWeLink only through their official APIs, after the user authorizes it. SUPLA, eWeLink and other trademarks belong to their owners and are used only to name the services the app works with; Sviniarski Systems is not affiliated with them.
+
 ---
 
 <div align="center">
