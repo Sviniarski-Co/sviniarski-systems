@@ -1,0 +1,8 @@
+name = "sviniarski-mail"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Sekrety (nie w repozytorium):
+#   npx wrangler secret put FORWARD_TO      # Twój Gmail, zweryfikowany w Email Routing
+#   npx wrangler secret put RESEND_API_KEY  # osobny klucz Resend, tylko „Sending access”

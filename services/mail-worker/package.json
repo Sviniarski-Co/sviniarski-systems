@@ -1,0 +1,19 @@
+{
+  "name": "@sviniarski/mail-worker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Cloudflare Email Worker for kontakt@sviniarskico.com: branded notification with the sender's message.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "preview": "node scripts/preview.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  },
+  "dependencies": {
+    "postal-mime": "^4.2.1"
+  }
+}
