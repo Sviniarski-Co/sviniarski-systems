@@ -76,6 +76,17 @@ export function formatDate(date) {
   });
 }
 
+/**
+ * Treść jako HTML z prawdziwymi `<br>` — Gmail ignoruje `white-space: pre-wrap`,
+ * więc same znaki nowej linii by znikały. Spacje na początku linii też zostają.
+ */
+export function bodyHtml(text) {
+  return escapeHtml(String(text ?? '').replace(/\r\n?/g, '\n'))
+    .split('\n')
+    .map((line) => line.replace(/^ +/, (s) => '&nbsp;'.repeat(s.length)).replace(/ {2}/g, ' &nbsp;'))
+    .join('<br>\n');
+}
+
 const formatSize = (bytes) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
@@ -164,7 +175,7 @@ export function renderNotificationHtml(m, { logo = COMPANY_LOGO_URL, year = new 
                   </table>
                 </td></tr>
               </table>
-              <div style="padding:20px 22px;background:${C.soft};border:1px solid ${C.border};border-radius:14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:${C.text};white-space:pre-wrap;word-break:break-word;">${escapeHtml(body)}</div>${attachmentsHtml}
+              <div style="padding:20px 22px;background:${C.soft};border:1px solid ${C.border};border-radius:14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:${C.text};word-break:break-word;">${bodyHtml(body)}</div>${attachmentsHtml}
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:30px auto 0;">
                 <tr>
                   <td align="center" bgcolor="${C.button}" style="border-radius:12px;">
