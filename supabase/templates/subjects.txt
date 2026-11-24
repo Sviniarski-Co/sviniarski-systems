@@ -1,17 +1,17 @@
 confirmation:
-{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Confirm your Sviniarski Systems account{{ else if eq $lang "de" }}Bestätigen Sie Ihr Konto bei Sviniarski Systems{{ else if eq $lang "uk" }}Підтвердьте свій акаунт у Sviniarski Systems{{ else }}Potwierdź swoje konto w Sviniarski Systems{{ end }}
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Confirm your account{{ else if eq $lang "de" }}Konto bestätigen{{ else if eq $lang "uk" }}Підтвердьте акаунт{{ else }}Potwierdź konto{{ end }} – Sviniarski Systems
 
 recovery:
-{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Set a new password – Sviniarski Systems{{ else if eq $lang "de" }}Neues Passwort festlegen – Sviniarski Systems{{ else if eq $lang "uk" }}Встановіть новий пароль – Sviniarski Systems{{ else }}Ustaw nowe hasło – Sviniarski Systems{{ end }}
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Set a new password{{ else if eq $lang "de" }}Neues Passwort festlegen{{ else if eq $lang "uk" }}Новий пароль{{ else }}Ustaw nowe hasło{{ end }} – Sviniarski Systems
 
 magic_link:
-{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Your sign-in link – Sviniarski Systems{{ else if eq $lang "de" }}Ihr Anmeldelink – Sviniarski Systems{{ else if eq $lang "uk" }}Ваше посилання для входу – Sviniarski Systems{{ else }}Twój link do logowania – Sviniarski Systems{{ end }}
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Your sign-in link{{ else if eq $lang "de" }}Ihr Anmeldelink{{ else if eq $lang "uk" }}Посилання для входу{{ else }}Link do logowania{{ end }} – Sviniarski Systems
 
 email_change:
-{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Confirm your new e-mail address – Sviniarski Systems{{ else if eq $lang "de" }}Bestätigen Sie Ihre neue E-Mail-Adresse – Sviniarski Systems{{ else if eq $lang "uk" }}Підтвердьте нову адресу e-mail – Sviniarski Systems{{ else }}Potwierdź nowy adres e-mail – Sviniarski Systems{{ end }}
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Confirm your new e-mail{{ else if eq $lang "de" }}Neue E-Mail bestätigen{{ else if eq $lang "uk" }}Підтвердьте e-mail{{ else }}Potwierdź nowy e-mail{{ end }} – Sviniarski Systems
 
 invite:
-{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Invitation to Sviniarski Systems{{ else if eq $lang "de" }}Einladung zu Sviniarski Systems{{ else if eq $lang "uk" }}Запрошення до Sviniarski Systems{{ else }}Zaproszenie do Sviniarski Systems{{ end }}
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Invitation{{ else if eq $lang "de" }}Einladung{{ else if eq $lang "uk" }}Запрошення{{ else }}Zaproszenie{{ end }} – Sviniarski Systems
 
 reauthentication:
-{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Verification code – Sviniarski Systems{{ else if eq $lang "de" }}Bestätigungscode – Sviniarski Systems{{ else if eq $lang "uk" }}Код підтвердження – Sviniarski Systems{{ else }}Kod weryfikacyjny – Sviniarski Systems{{ end }}
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Verification code{{ else if eq $lang "de" }}Bestätigungscode{{ else if eq $lang "uk" }}Код підтвердження{{ else }}Kod weryfikacyjny{{ end }} – Sviniarski Systems

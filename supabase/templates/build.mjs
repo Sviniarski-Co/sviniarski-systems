@@ -54,10 +54,10 @@ const common = {
 const messages = {
   confirmation: {
     subject: {
-      pl: 'Potwierdź swoje konto w Sviniarski Systems',
-      en: 'Confirm your Sviniarski Systems account',
-      de: 'Bestätigen Sie Ihr Konto bei Sviniarski Systems',
-      uk: 'Підтвердьте свій акаунт у Sviniarski Systems',
+      pl: 'Potwierdź konto',
+      en: 'Confirm your account',
+      de: 'Konto bestätigen',
+      uk: 'Підтвердьте акаунт',
     },
     url: '{{ .ConfirmationURL }}',
     preheader: {
@@ -83,10 +83,10 @@ const messages = {
   },
   recovery: {
     subject: {
-      pl: 'Ustaw nowe hasło – Sviniarski Systems',
-      en: 'Set a new password – Sviniarski Systems',
-      de: 'Neues Passwort festlegen – Sviniarski Systems',
-      uk: 'Встановіть новий пароль – Sviniarski Systems',
+      pl: 'Ustaw nowe hasło',
+      en: 'Set a new password',
+      de: 'Neues Passwort festlegen',
+      uk: 'Новий пароль',
     },
     url: '{{ .ConfirmationURL }}',
     preheader: {
@@ -112,10 +112,10 @@ const messages = {
   },
   magic_link: {
     subject: {
-      pl: 'Twój link do logowania – Sviniarski Systems',
-      en: 'Your sign-in link – Sviniarski Systems',
-      de: 'Ihr Anmeldelink – Sviniarski Systems',
-      uk: 'Ваше посилання для входу – Sviniarski Systems',
+      pl: 'Link do logowania',
+      en: 'Your sign-in link',
+      de: 'Ihr Anmeldelink',
+      uk: 'Посилання для входу',
     },
     url: '{{ .ConfirmationURL }}',
     preheader: {
@@ -141,10 +141,10 @@ const messages = {
   },
   email_change: {
     subject: {
-      pl: 'Potwierdź nowy adres e-mail – Sviniarski Systems',
-      en: 'Confirm your new e-mail address – Sviniarski Systems',
-      de: 'Bestätigen Sie Ihre neue E-Mail-Adresse – Sviniarski Systems',
-      uk: 'Підтвердьте нову адресу e-mail – Sviniarski Systems',
+      pl: 'Potwierdź nowy e-mail',
+      en: 'Confirm your new e-mail',
+      de: 'Neue E-Mail bestätigen',
+      uk: 'Підтвердьте e-mail',
     },
     url: '{{ .ConfirmationURL }}',
     preheader: {
@@ -170,10 +170,10 @@ const messages = {
   },
   invite: {
     subject: {
-      pl: 'Zaproszenie do Sviniarski Systems',
-      en: 'Invitation to Sviniarski Systems',
-      de: 'Einladung zu Sviniarski Systems',
-      uk: 'Запрошення до Sviniarski Systems',
+      pl: 'Zaproszenie',
+      en: 'Invitation',
+      de: 'Einladung',
+      uk: 'Запрошення',
     },
     url: '{{ .ConfirmationURL }}',
     preheader: {
@@ -199,10 +199,10 @@ const messages = {
   },
   reauthentication: {
     subject: {
-      pl: 'Kod weryfikacyjny – Sviniarski Systems',
-      en: 'Verification code – Sviniarski Systems',
-      de: 'Bestätigungscode – Sviniarski Systems',
-      uk: 'Код підтвердження – Sviniarski Systems',
+      pl: 'Kod weryfikacyjny',
+      en: 'Verification code',
+      de: 'Bestätigungscode',
+      uk: 'Код підтвердження',
     },
     code: '{{ .Token }}',
     preheader: {
@@ -372,7 +372,10 @@ if (previewIdx > 0) {
   for (const [name, msg] of Object.entries(messages)) {
     writeFileSync(join(here, `${name}.html`), build(msg, { logo: LOGO_URL, companyLogo: COMPANY_LOGO_URL }));
     // Temat też wybiera język konta (Go template w polu „Subject” w Supabase).
-    subjects.push(`${name}:\n{{ $lang := printf "%v" .Data.locale }}${choose(msg.subject)}\n`);
+    const subject = `{{ $lang := printf "%v" .Data.locale }}${choose(msg.subject)} – Sviniarski Systems`;
+    // Supabase przyjmuje temat do 255 znaków.
+    if ([...subject].length > 255) throw new Error(`temat ${name} za długi: ${[...subject].length}`);
+    subjects.push(`${name}:\n${subject}\n`);
   }
   writeFileSync(join(here, 'subjects.txt'), subjects.join('\n'));
   console.log('wygenerowano:', Object.keys(messages).map((n) => `${n}.html`).join(', '));
