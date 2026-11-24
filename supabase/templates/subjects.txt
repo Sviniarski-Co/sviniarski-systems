@@ -1,6 +1,17 @@
-confirmation: Potwierdź swoje konto w Sviniarski Systems
-recovery: Ustaw nowe hasło – Sviniarski Systems
-magic_link: Twój link do logowania – Sviniarski Systems
-email_change: Potwierdź nowy adres e-mail – Sviniarski Systems
-invite: Zaproszenie do Sviniarski Systems
-reauthentication: Kod weryfikacyjny – Sviniarski Systems
+confirmation:
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Confirm your Sviniarski Systems account{{ else if eq $lang "de" }}Bestätigen Sie Ihr Konto bei Sviniarski Systems{{ else if eq $lang "uk" }}Підтвердьте свій акаунт у Sviniarski Systems{{ else }}Potwierdź swoje konto w Sviniarski Systems{{ end }}
+
+recovery:
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Set a new password – Sviniarski Systems{{ else if eq $lang "de" }}Neues Passwort festlegen – Sviniarski Systems{{ else if eq $lang "uk" }}Встановіть новий пароль – Sviniarski Systems{{ else }}Ustaw nowe hasło – Sviniarski Systems{{ end }}
+
+magic_link:
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Your sign-in link – Sviniarski Systems{{ else if eq $lang "de" }}Ihr Anmeldelink – Sviniarski Systems{{ else if eq $lang "uk" }}Ваше посилання для входу – Sviniarski Systems{{ else }}Twój link do logowania – Sviniarski Systems{{ end }}
+
+email_change:
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Confirm your new e-mail address – Sviniarski Systems{{ else if eq $lang "de" }}Bestätigen Sie Ihre neue E-Mail-Adresse – Sviniarski Systems{{ else if eq $lang "uk" }}Підтвердьте нову адресу e-mail – Sviniarski Systems{{ else }}Potwierdź nowy adres e-mail – Sviniarski Systems{{ end }}
+
+invite:
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Invitation to Sviniarski Systems{{ else if eq $lang "de" }}Einladung zu Sviniarski Systems{{ else if eq $lang "uk" }}Запрошення до Sviniarski Systems{{ else }}Zaproszenie do Sviniarski Systems{{ end }}
+
+reauthentication:
+{{ $lang := printf "%v" .Data.locale }}{{ if eq $lang "en" }}Verification code – Sviniarski Systems{{ else if eq $lang "de" }}Bestätigungscode – Sviniarski Systems{{ else if eq $lang "uk" }}Код підтвердження – Sviniarski Systems{{ else }}Kod weryfikacyjny – Sviniarski Systems{{ end }}

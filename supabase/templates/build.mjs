@@ -53,7 +53,12 @@ const common = {
 
 const messages = {
   confirmation: {
-    subject: 'Potwierdź swoje konto w Sviniarski Systems',
+    subject: {
+      pl: 'Potwierdź swoje konto w Sviniarski Systems',
+      en: 'Confirm your Sviniarski Systems account',
+      de: 'Bestätigen Sie Ihr Konto bei Sviniarski Systems',
+      uk: 'Підтвердьте свій акаунт у Sviniarski Systems',
+    },
     url: '{{ .ConfirmationURL }}',
     preheader: {
       pl: 'Jeszcze jeden krok – potwierdź adres e-mail.',
@@ -77,7 +82,12 @@ const messages = {
     },
   },
   recovery: {
-    subject: 'Ustaw nowe hasło – Sviniarski Systems',
+    subject: {
+      pl: 'Ustaw nowe hasło – Sviniarski Systems',
+      en: 'Set a new password – Sviniarski Systems',
+      de: 'Neues Passwort festlegen – Sviniarski Systems',
+      uk: 'Встановіть новий пароль – Sviniarski Systems',
+    },
     url: '{{ .ConfirmationURL }}',
     preheader: {
       pl: 'Zmiana hasła do Twojego konta.',
@@ -101,7 +111,12 @@ const messages = {
     },
   },
   magic_link: {
-    subject: 'Twój link do logowania – Sviniarski Systems',
+    subject: {
+      pl: 'Twój link do logowania – Sviniarski Systems',
+      en: 'Your sign-in link – Sviniarski Systems',
+      de: 'Ihr Anmeldelink – Sviniarski Systems',
+      uk: 'Ваше посилання для входу – Sviniarski Systems',
+    },
     url: '{{ .ConfirmationURL }}',
     preheader: {
       pl: 'Zaloguj się jednym kliknięciem.',
@@ -125,7 +140,12 @@ const messages = {
     },
   },
   email_change: {
-    subject: 'Potwierdź nowy adres e-mail – Sviniarski Systems',
+    subject: {
+      pl: 'Potwierdź nowy adres e-mail – Sviniarski Systems',
+      en: 'Confirm your new e-mail address – Sviniarski Systems',
+      de: 'Bestätigen Sie Ihre neue E-Mail-Adresse – Sviniarski Systems',
+      uk: 'Підтвердьте нову адресу e-mail – Sviniarski Systems',
+    },
     url: '{{ .ConfirmationURL }}',
     preheader: {
       pl: 'Potwierdź zmianę adresu e-mail.',
@@ -149,7 +169,12 @@ const messages = {
     },
   },
   invite: {
-    subject: 'Zaproszenie do Sviniarski Systems',
+    subject: {
+      pl: 'Zaproszenie do Sviniarski Systems',
+      en: 'Invitation to Sviniarski Systems',
+      de: 'Einladung zu Sviniarski Systems',
+      uk: 'Запрошення до Sviniarski Systems',
+    },
     url: '{{ .ConfirmationURL }}',
     preheader: {
       pl: 'Ktoś zaprosił Cię do swojego domu.',
@@ -173,7 +198,12 @@ const messages = {
     },
   },
   reauthentication: {
-    subject: 'Kod weryfikacyjny – Sviniarski Systems',
+    subject: {
+      pl: 'Kod weryfikacyjny – Sviniarski Systems',
+      en: 'Verification code – Sviniarski Systems',
+      de: 'Bestätigungscode – Sviniarski Systems',
+      uk: 'Код підтвердження – Sviniarski Systems',
+    },
     code: '{{ .Token }}',
     preheader: {
       pl: 'Twój jednorazowy kod weryfikacyjny.',
@@ -341,8 +371,9 @@ if (previewIdx > 0) {
   const subjects = [];
   for (const [name, msg] of Object.entries(messages)) {
     writeFileSync(join(here, `${name}.html`), build(msg, { logo: LOGO_URL, companyLogo: COMPANY_LOGO_URL }));
-    subjects.push(`${name}: ${msg.subject}`);
+    // Temat też wybiera język konta (Go template w polu „Subject” w Supabase).
+    subjects.push(`${name}:\n{{ $lang := printf "%v" .Data.locale }}${choose(msg.subject)}\n`);
   }
-  writeFileSync(join(here, 'subjects.txt'), subjects.join('\n') + '\n');
+  writeFileSync(join(here, 'subjects.txt'), subjects.join('\n'));
   console.log('wygenerowano:', Object.keys(messages).map((n) => `${n}.html`).join(', '));
 }
