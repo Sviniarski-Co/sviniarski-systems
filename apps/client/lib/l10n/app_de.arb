@@ -360,5 +360,6 @@
   "termsAcceptPrefix": "Mit der Nutzung der App akzeptieren Sie die",
   "termsOnlyInEnglish": "Die Nutzungsbedingungen sind derzeit auf Englisch verfügbar. Maßgeblich ist die polnische Fassung.",
   "trademarkNotice": "Sviniarski Systems verbindet sich mit SUPLA und eWeLink ausschließlich über deren offizielle APIs, nachdem Sie dies autorisiert haben. SUPLA, eWeLink und andere Marken gehören ihren Inhabern; die App ist nicht mit ihnen verbunden.",
-  "openSourceLicenses": "Open-Source-Lizenzen"
+  "openSourceLicenses": "Open-Source-Lizenzen",
+  "privacyTitle": "Datenschutzerklärung"
 }

@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/brand_mark.dart';
 import 'terms_content.dart';
+
+/// Otwiera politykę prywatności na stronie firmy (nowa karta na webie).
+Future<void> openPrivacyPolicy() =>
+    launchUrl(Uri.parse(privacyPolicyUrl), webOnlyWindowName: '_blank');
 
 /// Regulamin – dostępny zawsze, także przed zalogowaniem (`/terms`).
 class TermsPage extends StatelessWidget {
@@ -95,19 +100,14 @@ class TermsAcceptNotice extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('${l.termsAcceptPrefix} ',
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-        InkWell(
-          onTap: () => TermsPage.open(context),
+    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    Widget link(String label, VoidCallback onTap) => InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(4),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
-              l.termsTitle,
+              label,
               style: text.bodySmall?.copyWith(
                 color: scheme.primary,
                 fontWeight: FontWeight.w600,
@@ -116,7 +116,15 @@ class TermsAcceptNotice extends StatelessWidget {
               ),
             ),
           ),
-        ),
+        );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('${l.termsAcceptPrefix} ', style: muted),
+        link(l.termsTitle, () => TermsPage.open(context)),
+        Text('  ·  ', style: muted),
+        link(l.privacyTitle, openPrivacyPolicy),
       ],
     );
   }

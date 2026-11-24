@@ -35,7 +35,8 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 
 - [x] Licencja zastrzeżona (`LICENSE`, „All rights reserved”) i regulamin w aplikacji (`/terms`, link na ekranie logowania i w Ustawieniach → O aplikacji).
 - [x] Skrzynka `kontakt@sviniarskico.com` — Cloudflare Email Routing → Gmail (filtr „nigdy do spamu”).
-- [ ] Polityka prywatności (w aplikacji i na stronie produktu).
+- [x] Polityka prywatności `sviniarskico.com/privacy` (PL/EN, wspólna dla firmy, sekcja Sviniarski Systems z danymi Google / Limited Use); link na stronie i w aplikacji.
+- [ ] Google: Search Console (weryfikacja domeny), Branding (strona główna, polityka, regulamin), „Publish app”.
 - [ ] Usuwanie konta z poziomu aplikacji (wymaga tego App Store i Google Play; teraz regulamin kieruje na e-mail).
 - [ ] Mail do zespołu SUPLA: publiczny klient OAuth i zgoda na logo.
 - [ ] eWeLink: konto deweloperskie, zapytanie do CoolKit (bd@coolkit.cn) o plan Enterprise i obsługiwane marki.

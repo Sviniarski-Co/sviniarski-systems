@@ -1264,4 +1264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open-source licenses';
+
+  @override
+  String get privacyTitle => 'Privacy Policy';
 }

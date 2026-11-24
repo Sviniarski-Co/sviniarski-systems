@@ -782,5 +782,6 @@
   "openSourceLicenses": "Licencje open source",
   "@termsOnlyInEnglish": {
     "description": "Notka na stronie regulaminu, gdy język nie ma własnego tłumaczenia (pusta dla pl/en)."
-  }
+  },
+  "privacyTitle": "Polityka prywatności"
 }

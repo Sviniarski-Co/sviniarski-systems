@@ -1267,4 +1267,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Ліцензії з відкритим кодом';
+
+  @override
+  String get privacyTitle => 'Політика конфіденційності';
 }
