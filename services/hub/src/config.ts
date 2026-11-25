@@ -29,6 +29,10 @@ const schema = z.object({
   /** Imou Open Platform (konto instalatora): open.imoulife.com → My App → App Information. */
   IMOU_APP_ID: z.string().optional(),
   IMOU_APP_SECRET: z.string().optional(),
+  /** Logowanie klientów kontem Imou: projekt OAuth w konsoli (strona logowania H5, Access/Secret Key). */
+  IMOU_OAUTH_URL: z.string().url().optional(),
+  IMOU_OAUTH_AK: z.string().optional(),
+  IMOU_OAUTH_SK: z.string().optional(),
 
   // Asystent AI — dowolne API zgodne z OpenAI (domyślnie Cloudflare Workers AI).
   CLOUDFLARE_ACCOUNT_ID: z.string().optional(),

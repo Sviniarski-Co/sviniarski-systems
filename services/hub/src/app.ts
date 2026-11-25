@@ -7,6 +7,7 @@ import { corsOriginsOf, parseConfig, type Config } from './config.ts';
 import { SuplaConnector } from './connectors/supla.ts';
 import { EwelinkConnector } from './connectors/ewelink.ts';
 import { HikvisionConnector, ImouConnector } from './connectors/imou.ts';
+import type { OAuthTokens, UnifiedDevice } from './connectors/types.ts';
 import { DemoConnector, demoDevices } from './connectors/demo.ts';
 import { canControl, commandSchema, runCommand } from './commands.ts';
 import { createChat, LlmError, type ChatFn } from './assistant/llm.ts';
@@ -313,7 +314,11 @@ export function createApp({ limiter }: AppOptions) {
       if (recent && Date.now() - recent.at < 1500) {
         url = recent.url;
       } else {
-        url = await imou.client.snapshotUrl(deviceId, channelId);
+        // Kamera z konta klienta (OAuth) → jego token; przypisana przez instalatora → konto instalatora.
+        const integration = await store.integration(device.integration_id);
+        const tokens = integration ? await services(c).sync.tokensFor(integration, integration.ciphertext) : null;
+        const client = tokens && ImouConnector.isOAuth(tokens) ? imou.userClient(tokens) : imou.client;
+        url = await client.snapshotUrl(deviceId, channelId);
         recentSnapshots.set(device.id, { url, at: Date.now() });
       }
     } catch (e) {
@@ -472,6 +477,109 @@ export function createApp({ limiter }: AppOptions) {
     await store.insertSamples(backfill);
     await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'demo' }, actor: userId });
     return c.json({ integrationId, devices: demoDevices.length });
+  });
+
+  // ───────── Imou: logowanie klienta jego kontem Imou ─────────
+
+  /**
+   * Zapisuje połączenie konta Imou klienta i od razu sprawdza, co działa
+   * z tokenem klienta (lista kamer, zdjęcie) — wynik trafia do logu.
+   */
+  async function finishImouOAuth(c: C, userId: string, homeId: string, tokens: OAuthTokens) {
+    const { store, vault } = services(c);
+    const { imou } = c.get('hub');
+    const integrationId = await store.saveIntegration({ homeId, provider: 'imou', userId, accountLabel: 'Imou', ciphertext: vault.encrypt(tokens) });
+    await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'imou' }, actor: userId });
+    let devices: UnifiedDevice[] = [];
+    let listError: string | undefined;
+    try {
+      devices = await imou.listDevices(tokens);
+      await store.syncDevices({ id: integrationId }, devices);
+    } catch (e) {
+      listError = (e as { code?: string }).code ?? (e instanceof Error ? e.message : 'error');
+      await store.setStatus(integrationId, 'error', `imou:${listError}`);
+    }
+    let snapshot = 'skipped';
+    const first = devices[0];
+    if (first) {
+      const [deviceId, channelId = '0'] = first.externalId.split(':');
+      try {
+        await imou.userClient(tokens).snapshotUrl(deviceId, channelId);
+        snapshot = 'ok';
+      } catch (e) {
+        snapshot = (e as { code?: string }).code ?? 'error';
+      }
+    }
+    log.info('imou oauth connected', { devices: devices.length, listError, snapshot });
+    return { integrationId, devices: devices.length, listError, snapshot };
+  }
+
+  /** Imou krok 1: adres strony logowania Imou (z konsoli projektu OAuth). */
+  app.get('/v1/integrations/imou/authorize', async (c) => {
+    const { store } = services(c);
+    const { imou, config } = c.get('hub');
+    if (!imou.isOAuthConfigured()) throw new HttpError(503, 'provider_not_configured');
+    const userId = await requireUser(c);
+    const homeId = await store.adminHome(userId, c.req.query('homeId'));
+    const state = signState(config.ENCRYPTION_KEY!, { userId, homeId, provider: 'imou', redirect: safeRedirect(c, c.req.query('redirect')) });
+    return c.json({ url: imou.authorizeUrl(state) });
+  });
+
+  /**
+   * Imou krok 2: powrót z logowania. Dokumentacja Imou nie mówi, czy wraca
+   * `state` ani czy to GET czy POST — obsługujemy oba. Bez `state` przekazujemy
+   * kod do aplikacji, która kończy połączenie jako zalogowany użytkownik.
+   */
+  app.on(['GET', 'POST'], '/v1/integrations/imou/callback', async (c) => {
+    const { config } = c.get('hub');
+    let code = c.req.query('code');
+    let stateRaw = c.req.query('state');
+    if (!code && c.req.method === 'POST') {
+      const type = c.req.header('content-type') ?? '';
+      const data = type.includes('json')
+        ? ((await c.req.json().catch(() => ({}))) as Record<string, unknown>)
+        : Object.fromEntries((await c.req.formData().catch(() => new FormData())).entries());
+      code = typeof data.code === 'string' ? data.code : undefined;
+      stateRaw = typeof data.state === 'string' ? data.state : stateRaw;
+    }
+    log.info('imou callback', { method: c.req.method, hasCode: Boolean(code), hasState: Boolean(stateRaw) });
+    const appOrigin = c.get('hub').corsOrigins[0] ?? 'https://systems.sviniarskico.com';
+    if (!code) return c.redirect(`${appOrigin}/?imou=cancelled#/advanced/integrations`);
+
+    if (stateRaw) {
+      try {
+        const state = verifyState(config.ENCRYPTION_KEY!, stateRaw);
+        const tokens = await c.get('hub').imou.exchangeCode(code);
+        const r = await finishImouOAuth(c, state.userId, state.homeId, tokens);
+        const back = new URL(state.redirect);
+        back.searchParams.set('integration', 'imou');
+        back.searchParams.set('status', r.listError ? 'error' : 'ok');
+        return c.redirect(back.toString());
+      } catch (e) {
+        log.warn('imou callback with state failed', { code: (e as { code?: string }).code });
+      }
+    }
+    // Bez `state`: aplikacja dokończy (POST /v1/integrations/imou/oauth).
+    if (c.req.method === 'POST') return c.json({ ok: true });
+    return c.redirect(`${appOrigin}/?imou_code=${encodeURIComponent(code)}#/advanced/integrations`);
+  });
+
+  /** Imou krok 3 (gdy Imou nie oddaje `state`): aplikacja przekazuje kod jako zalogowany użytkownik. */
+  app.post('/v1/integrations/imou/oauth', async (c) => {
+    const { store } = services(c);
+    const { imou } = c.get('hub');
+    if (!imou.isOAuthConfigured()) throw new HttpError(503, 'provider_not_configured');
+    const userId = await requireUser(c);
+    const input = z.object({ homeId: z.string().uuid().optional(), code: z.string().min(4).max(512) }).parse(await body(c));
+    const homeId = await store.adminHome(userId, input.homeId);
+    let tokens: OAuthTokens;
+    try {
+      tokens = await imou.exchangeCode(input.code);
+    } catch (e) {
+      log.warn('imou code exchange failed', { code: (e as { code?: string }).code });
+      throw new HttpError(400, 'imou_code_invalid');
+    }
+    return c.json(await finishImouOAuth(c, userId, homeId, tokens));
   });
 
   /** OAuth krok 1: adres strony zgody dostawcy. */
