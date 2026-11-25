@@ -338,6 +338,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Am einfachsten: im Konto anmelden und Zugriff bestätigen.';
 
   @override
+  String oauthSoon(String provider) {
+    return 'Die Anmeldung mit $provider ist bald verfügbar.';
+  }
+
+  @override
   String oauthUnavailable(String provider) {
     return 'Die Anmeldung mit $provider ist nach der App-Registrierung verfügbar. Nutzen Sie vorerst ein Token.';
   }

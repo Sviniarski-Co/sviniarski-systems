@@ -1,49 +1,260 @@
+import { createHmac, randomBytes } from 'node:crypto';
 import type { Config } from '../config.ts';
-import { NotImplementedError, type Connector, type OAuthTokens } from './types.ts';
+import type { Capability, Command, Connector, DeviceType, OAuthTokens, UnifiedDevice } from './types.ts';
 
 /**
- * eWeLink (CoolKit) Open API v2 + OAuth2.
- * Wymaga konta deweloperskiego na dev.ewelink.cc (APP ID + APP SECRET).
- * Stan na żywo przychodzi przez długotrwałe połączenie WebSocket — dlatego
- * Hub musi działać stale (własny serwer / VPS), a nie jako funkcja serverless.
+ * eWeLink (CoolKit) Open API v2 + OAuth 2.0.
+ * https://github.com/CoolKit-Technologies/eWeLink-API (en/OAuth2.0.md, en/APICenterV2.md)
  *
- * Do zrobienia w fazie 3: podpis HMAC żądań, wymiana kodu, lista „thing”,
- * mapowanie uiid (np. 1 = przełącznik, 15 = TH, 32 = POW) na UnifiedDevice,
- * WebSocket z aktualizacjami, opcjonalnie tryb LAN.
+ * - Strona zgody: c2ccdn.coolkit.cc/oauth/index.html, podpis
+ *   Base64(HMAC-SHA256(APP SECRET, "{clientId}_{seq}")).
+ * - Powrót: ?code (ważny 30 s) &region &state.
+ * - Wywołania przed zalogowaniem: "Authorization: Sign Base64(HMAC(APP SECRET, treść JSON))",
+ *   po zalogowaniu: "Bearer {at}". Token 30 dni, odświeżanie 60 dni.
+ * - Darmowy APPID: 50 000 wywołań / miesiąc / region, min. 500 ms między wywołaniami.
+ *   Na Workers nie ma stałego WebSocket, więc stan odświeżamy rzadko (patrz sync.ts)
+ *   i od razu po poleceniu.
  */
+
+export type EwelinkRegion = 'eu' | 'us' | 'as' | 'cn';
+
+export const EWELINK_HOSTS: Record<EwelinkRegion, string> = {
+  eu: 'https://eu-apia.coolkit.cc',
+  us: 'https://us-apia.coolkit.cc',
+  as: 'https://as-apia.coolkit.cc',
+  cn: 'https://cn-apia.coolkit.cn',
+};
+
+export class EwelinkError extends Error {
+  constructor(
+    readonly code: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export function ewelinkSign(secret: string, message: string) {
+  return createHmac('sha256', secret).update(Buffer.from(message, 'utf8')).digest('base64');
+}
+
+function region(value: unknown, fallback: EwelinkRegion): EwelinkRegion {
+  return typeof value === 'string' && value in EWELINK_HOSTS ? (value as EwelinkRegion) : fallback;
+}
+
+/** Liczba kanałów urządzeń wielokanałowych wg UIID (urządzenia często zgłaszają 4 „switches” niezależnie od modelu). */
+const CHANNELS_BY_UIID: Record<number, number> = {
+  2: 2, 7: 2, 29: 2, 82: 2, 113: 2, 126: 2, 161: 2,
+  3: 3, 8: 3, 30: 3, 83: 3, 114: 3, 162: 3,
+  4: 4, 9: 4, 31: 4, 84: 4, 141: 4, 163: 4,
+};
+
+/** Czujniki temperatury/wilgotności (TH10/16, THR316/320 itd.). */
+const TH_UIIDS = new Set([15, 181, 102, 1770]);
+
+export interface EwelinkThing {
+  deviceid?: string;
+  name?: string;
+  online?: boolean;
+  params?: Record<string, unknown>;
+  extra?: { uiid?: number; model?: string };
+}
+
+const num = (v: unknown): number | undefined => {
+  const n = typeof v === 'string' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
+};
+
+/** Urządzenie eWeLink → jedno lub kilka urządzeń w aplikacji (kanał = osobny przełącznik). */
+export function mapEwelinkThing(thing: EwelinkThing): UnifiedDevice[] {
+  if (!thing.deviceid) return [];
+  const p = thing.params ?? {};
+  const uiid = thing.extra?.uiid ?? 0;
+  const name = thing.name?.trim() || thing.deviceid;
+  const online = thing.online === true;
+
+  // Pomiary dołączane do stanu (TH: temperatura/wilgotność, POW: moc).
+  const measures: Record<string, unknown> = {};
+  const temp = num(p.currentTemperature ?? p.temperature);
+  const hum = num(p.currentHumidity ?? p.humidity);
+  const power = num(p.power);
+  if (temp !== undefined) measures.temperature = temp;
+  if (hum !== undefined) measures.humidity = hum;
+  if (power !== undefined) measures.power = power;
+  const measureCaps: Capability[] = [
+    ...(temp !== undefined ? (['temperature'] as const) : []),
+    ...(hum !== undefined ? (['humidity'] as const) : []),
+    ...(power !== undefined ? (['power'] as const) : []),
+  ];
+
+  const switches = Array.isArray(p.switches) ? (p.switches as Array<{ switch?: string; outlet?: number }>) : null;
+  if (switches && switches.length) {
+    const count = CHANNELS_BY_UIID[uiid] ?? (switches.length > 1 ? Math.min(switches.length, 4) : 1);
+    if (count === 1) {
+      const on = switches[0]?.switch === 'on';
+      return [{ externalId: thing.deviceid, name, type: 'switch', capabilities: ['on_off', ...measureCaps], online, state: { on, ...measures } }];
+    }
+    return Array.from({ length: count }, (_, i) => {
+      const s = switches.find((x) => x.outlet === i) ?? switches[i];
+      return {
+        externalId: `${thing.deviceid}:${i}`,
+        name: `${name} – ${i + 1}`,
+        type: 'switch' as DeviceType,
+        capabilities: ['on_off'] as Capability[],
+        online,
+        state: { on: s?.switch === 'on' },
+      };
+    });
+  }
+
+  if (typeof p.switch === 'string') {
+    return [{ externalId: thing.deviceid, name, type: 'switch', capabilities: ['on_off', ...measureCaps], online, state: { on: p.switch === 'on', ...measures } }];
+  }
+
+  if (TH_UIIDS.has(uiid) || measureCaps.length) {
+    const type: DeviceType = temp !== undefined ? 'thermometer' : hum !== undefined ? 'humidity' : 'energy_meter';
+    return [{ externalId: thing.deviceid, name, type, capabilities: measureCaps, online, state: measures }];
+  }
+
+  return [{ externalId: thing.deviceid, name, type: 'other', capabilities: [], online, state: { uiid } }];
+}
+
 export class EwelinkConnector implements Connector {
   readonly provider = 'ewelink' as const;
 
-  constructor(private readonly config: Config) {}
+  constructor(
+    private readonly config: Config,
+    // Owinięte w funkcję: na Workers goły `fetch` jako pole klasy → „Illegal invocation”.
+    private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init),
+  ) {}
 
   isConfigured() {
     return Boolean(this.config.EWELINK_APP_ID && this.config.EWELINK_APP_SECRET);
   }
 
-  // Adres strony zgody — do potwierdzenia z aktualną dokumentacją w fazie 3.
+  private get appId() {
+    return this.config.EWELINK_APP_ID ?? '';
+  }
+
+  private get secret() {
+    return this.config.EWELINK_APP_SECRET ?? '';
+  }
+
   authorizeUrl(state: string, redirectUri: string) {
+    const seq = String(Date.now());
     const url = new URL('https://c2ccdn.coolkit.cc/oauth/index.html');
-    url.searchParams.set('clientId', this.config.EWELINK_APP_ID ?? '');
+    url.searchParams.set('clientId', this.appId);
+    url.searchParams.set('seq', seq);
+    url.searchParams.set('authorization', ewelinkSign(this.secret, `${this.appId}_${seq}`));
     url.searchParams.set('redirectUrl', redirectUri);
     url.searchParams.set('grantType', 'authorization_code');
     url.searchParams.set('state', state);
+    url.searchParams.set('nonce', randomBytes(6).toString('base64').replace(/[^a-zA-Z0-9]/g, 'x').slice(0, 8));
+    url.searchParams.set('showQRCode', 'false');
     return url.toString();
   }
 
-  async exchangeCode(_code: string, _redirectUri: string): Promise<OAuthTokens> {
-    throw new NotImplementedError('eWeLink: wymiana kodu OAuth');
+  private host(tokens?: OAuthTokens, regionHint?: string) {
+    return EWELINK_HOSTS[region(regionHint ?? tokens?.extra?.region, this.config.EWELINK_REGION)];
   }
 
-  async refresh(_tokens: OAuthTokens): Promise<OAuthTokens> {
-    throw new NotImplementedError('eWeLink: odświeżanie tokenu');
+  private async call<T>(
+    host: string,
+    method: 'GET' | 'POST',
+    path: string,
+    auth: { bearer: string } | 'sign',
+    body?: unknown,
+  ): Promise<T> {
+    const raw = body === undefined ? undefined : JSON.stringify(body);
+    const res = await this.fetchImpl(`${host}${path}`, {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        'x-ck-appid': this.appId,
+        authorization: auth === 'sign' ? `Sign ${ewelinkSign(this.secret, raw ?? '')}` : `Bearer ${auth.bearer}`,
+      },
+      body: raw,
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: number; msg?: string; data?: T };
+    if (!res.ok || (json.error ?? 0) !== 0) {
+      throw new EwelinkError(json.error ?? res.status, `ewelink ${path}: ${json.error ?? res.status} ${json.msg ?? ''}`.trim());
+    }
+    return json.data as T;
   }
 
-  async listDevices() {
-    throw new NotImplementedError('eWeLink: lista urządzeń');
-    return [];
+  async exchangeCode(code: string, redirectUri: string, extra?: Record<string, string | undefined>): Promise<OAuthTokens> {
+    const reg = region(extra?.region, this.config.EWELINK_REGION);
+    const data = await this.call<{ accessToken: string; refreshToken: string; atExpiredTime?: number }>(
+      EWELINK_HOSTS[reg],
+      'POST',
+      '/v2/user/oauth/token',
+      'sign',
+      { code, redirectUrl: redirectUri, grantType: 'authorization_code' },
+    );
+    return {
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      expiresAt: data.atExpiredTime ?? Date.now() + 30 * 86_400_000,
+      extra: { region: reg },
+    };
   }
 
-  async execute() {
-    throw new NotImplementedError('eWeLink: sterowanie');
+  /** Odświeża token na 3 dni przed wygaśnięciem (ważny 30 dni). */
+  async refresh(tokens: OAuthTokens): Promise<OAuthTokens> {
+    if (!tokens.refreshToken || !tokens.expiresAt || tokens.expiresAt - Date.now() > 3 * 86_400_000) return tokens;
+    const data = await this.call<{ at: string; rt: string }>(this.host(tokens), 'POST', '/v2/user/refresh', { bearer: tokens.accessToken }, { rt: tokens.refreshToken });
+    return { ...tokens, accessToken: data.at, refreshToken: data.rt, expiresAt: Date.now() + 30 * 86_400_000 };
+  }
+
+  async listDevices(tokens: OAuthTokens): Promise<UnifiedDevice[]> {
+    const things: EwelinkThing[] = [];
+    // Stronicowanie po 30 (większe strony potrafią kończyć się błędem 500).
+    for (let begin = -9999999, page = 0; page < 10; page++) {
+      const q = new URLSearchParams({ lang: 'en', num: '30', beginIndex: String(begin) });
+      const data = await this.call<{ thingList?: Array<{ itemType?: number; itemData?: EwelinkThing; index?: number }>; total?: number }>(
+        this.host(tokens),
+        'GET',
+        `/v2/device/thing?${q}`,
+        { bearer: tokens.accessToken },
+      );
+      const list = data?.thingList ?? [];
+      for (const item of list) if ((item.itemType === 1 || item.itemType === 2) && item.itemData) things.push(item.itemData);
+      if (list.length < 30) break;
+      const last = list[list.length - 1]?.index;
+      if (typeof last !== 'number') break;
+      begin = last;
+    }
+    return things.flatMap(mapEwelinkThing);
+  }
+
+  async execute(tokens: OAuthTokens, externalId: string, command: Command): Promise<void> {
+    const [id, outletText] = externalId.split(':');
+    const outlet = outletText === undefined ? undefined : Number(outletText);
+    let on: boolean;
+    switch (command.kind) {
+      case 'turn_on':
+        on = true;
+        break;
+      case 'turn_off':
+        on = false;
+        break;
+      case 'toggle':
+        on = !(await this.isOn(tokens, id, outlet));
+        break;
+      default:
+        throw new EwelinkError(400, `ewelink: unsupported command ${command.kind}`);
+    }
+    const value = on ? 'on' : 'off';
+    const params = outlet === undefined ? { switch: value } : { switches: [{ switch: value, outlet }] };
+    await this.call(this.host(tokens), 'POST', '/v2/device/thing/status', { bearer: tokens.accessToken }, { type: 1, id, params });
+  }
+
+  private async isOn(tokens: OAuthTokens, id: string, outlet?: number) {
+    const q = new URLSearchParams({ type: '1', id, params: outlet === undefined ? 'switch' : 'switches' });
+    const data = await this.call<{ params?: Record<string, unknown> }>(this.host(tokens), 'GET', `/v2/device/thing/status?${q}`, { bearer: tokens.accessToken });
+    const p = data?.params ?? {};
+    if (outlet === undefined) return p.switch === 'on';
+    const list = Array.isArray(p.switches) ? (p.switches as Array<{ switch?: string; outlet?: number }>) : [];
+    return list.find((s) => s.outlet === outlet)?.switch === 'on';
   }
 }

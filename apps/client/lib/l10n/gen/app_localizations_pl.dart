@@ -339,6 +339,11 @@ class AppLocalizationsPl extends AppLocalizations {
       'Najwygodniej: zaloguj się na swoje konto i zatwierdź dostęp.';
 
   @override
+  String oauthSoon(String provider) {
+    return 'Logowanie przez $provider będzie dostępne wkrótce.';
+  }
+
+  @override
   String oauthUnavailable(String provider) {
     return 'Logowanie przez $provider będzie dostępne po zarejestrowaniu aplikacji. Na razie użyj tokenu poniżej.';
   }

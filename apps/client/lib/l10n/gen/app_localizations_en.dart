@@ -337,6 +337,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Easiest: sign in to your account and approve access.';
 
   @override
+  String oauthSoon(String provider) {
+    return 'Sign-in with $provider will be available soon.';
+  }
+
+  @override
   String oauthUnavailable(String provider) {
     return 'Sign-in with $provider will be available once the app is registered. For now, use a token below.';
   }

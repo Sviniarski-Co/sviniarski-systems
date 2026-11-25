@@ -669,7 +669,7 @@ export function createApp({ limiter }: AppOptions) {
       return c.redirect(back.toString());
     }
     try {
-      const tokens = await connectors[provider].exchangeCode(code, redirectUri(c, provider));
+      const tokens = await connectors[provider].exchangeCode(code, redirectUri(c, provider), { region: c.req.query('region') });
       const integrationId = await store.saveIntegration({
         homeId: state.homeId,
         provider,

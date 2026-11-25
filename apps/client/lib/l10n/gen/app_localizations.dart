@@ -678,6 +678,12 @@ abstract class AppLocalizations {
   /// **'Najwygodniej: zaloguj się na swoje konto i zatwierdź dostęp.'**
   String get connectOAuthHint;
 
+  /// No description provided for @oauthSoon.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie przez {provider} będzie dostępne wkrótce.'**
+  String oauthSoon(String provider);
+
   /// No description provided for @oauthUnavailable.
   ///
   /// In pl, this message translates to:

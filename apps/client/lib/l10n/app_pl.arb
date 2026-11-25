@@ -159,6 +159,14 @@
     }
   },
   "connectOAuthHint": "Najwygodniej: zaloguj się na swoje konto i zatwierdź dostęp.",
+  "oauthSoon": "Logowanie przez {provider} będzie dostępne wkrótce.",
+  "@oauthSoon": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "oauthUnavailable": "Logowanie przez {provider} będzie dostępne po zarejestrowaniu aplikacji. Na razie użyj tokenu poniżej.",
   "@oauthUnavailable": {
     "placeholders": {
