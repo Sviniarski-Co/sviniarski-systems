@@ -455,6 +455,7 @@
   "cameraNoImage": "Не вдалося отримати зображення.",
   "cameraImage": "Зображення з камери",
   "cameraLive": "НАЖИВО",
+  "cameraWatchLive": "Дивитися наживо",
   "cameraRefresh": "Оновити зображення",
   "cameraShow": "Показати зображення з камери",
   "previewCamera": "Камера перегляду",

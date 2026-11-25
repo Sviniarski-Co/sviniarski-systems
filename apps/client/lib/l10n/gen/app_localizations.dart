@@ -2832,6 +2832,12 @@ abstract class AppLocalizations {
   /// **'NA ŻYWO'**
   String get cameraLive;
 
+  /// No description provided for @cameraWatchLive.
+  ///
+  /// In pl, this message translates to:
+  /// **'Oglądaj na żywo'**
+  String get cameraWatchLive;
+
   /// No description provided for @cameraRefresh.
   ///
   /// In pl, this message translates to:

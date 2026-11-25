@@ -1600,6 +1600,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get cameraLive => 'НАЖИВО';
 
   @override
+  String get cameraWatchLive => 'Дивитися наживо';
+
+  @override
   String get cameraRefresh => 'Оновити зображення';
 
   @override

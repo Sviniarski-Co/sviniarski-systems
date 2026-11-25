@@ -131,6 +131,7 @@ class DeviceTile extends ConsumerWidget {
           CameraView(
             key: ValueKey(peekAt),
             cameraId: d.cameraId!,
+            autoplay: true,
             refreshEvery: const Duration(milliseconds: 2500),
             stopAfter: const Duration(seconds: 30),
             onFinished: () => ref.read(cameraPeekProvider.notifier).hide(d.id),

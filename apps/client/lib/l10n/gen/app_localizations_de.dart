@@ -1606,6 +1606,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cameraLive => 'LIVE';
 
   @override
+  String get cameraWatchLive => 'Live ansehen';
+
+  @override
   String get cameraRefresh => 'Bild aktualisieren';
 
   @override

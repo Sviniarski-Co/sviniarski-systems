@@ -1600,6 +1600,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get cameraLive => 'NA ŻYWO';
 
   @override
+  String get cameraWatchLive => 'Oglądaj na żywo';
+
+  @override
   String get cameraRefresh => 'Odśwież obraz';
 
   @override

@@ -66,11 +66,17 @@ class DeviceControls extends StatelessWidget {
         );
 
     switch (d.type) {
-      // Kafelek: zdjęcie na żądanie. Szczegóły: podgląd odświeżany co 2 s przez 3 min.
+      // Kafelek: ▶ na żądanie. Szczegóły: na żywo od razu (HD), przez 5 min.
       case DeviceType.camera:
         return large
-            ? CameraView(cameraId: d.id, refreshEvery: const Duration(seconds: 2), stopAfter: const Duration(minutes: 3))
-            : CameraView(cameraId: d.id);
+            ? CameraView(
+                cameraId: d.id,
+                autoplay: true,
+                controls: true,
+                refreshEvery: const Duration(seconds: 2),
+                stopAfter: const Duration(minutes: 5),
+              )
+            : CameraView(cameraId: d.id, refreshEvery: const Duration(seconds: 3));
 
       case DeviceType.light:
       case DeviceType.socket:
