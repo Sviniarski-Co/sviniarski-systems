@@ -143,8 +143,9 @@ abstract class HomeRepository {
   /// Aktualne zdjęcie z kamery (JPEG) — przez Hub.
   Future<Uint8List> cameraSnapshot(String cameraDeviceId);
 
-  /// Adres strumienia na żywo (HLS) z kamery — przez Hub.
-  Future<String> cameraLive(String cameraDeviceId, {bool hd = false});
+  /// Adresy strumienia na żywo (HLS) z kamery — przez Hub; pierwszy
+  /// preferowany, kolejne zapasowe.
+  Future<List<String>> cameraLive(String cameraDeviceId, {bool hd = false});
 
   /// Dokończenie logowania kontem Imou (kod z powrotu); zwraca wynik testu.
   Future<Map<String, dynamic>> completeImouOAuth(String homeId, String code);
@@ -602,11 +603,12 @@ class SupabaseHomeRepository extends HomeRepository {
   Future<Uint8List> cameraSnapshot(String cameraDeviceId) => _hub.getBytes('/v1/devices/$cameraDeviceId/snapshot');
 
   @override
-  Future<String> cameraLive(String cameraDeviceId, {bool hd = false}) async {
+  Future<List<String>> cameraLive(String cameraDeviceId, {bool hd = false}) async {
     final res = await _hub.get('/v1/devices/$cameraDeviceId/live', {'quality': hd ? 'hd' : 'sd'});
     final hls = res['hls'];
     if (hls is! String || hls.isEmpty) throw HubException(502, 'live_failed');
-    return hls;
+    final alts = (res['alts'] as List?)?.whereType<String>() ?? const <String>[];
+    return [hls, ...alts];
   }
 
   @override

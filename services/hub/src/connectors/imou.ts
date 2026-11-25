@@ -87,17 +87,21 @@ export function mapImouChannel(d: ImouDevice, c: ImouChannel): UnifiedDevice {
 export function pickHls(
   streams: Array<{ hls?: string; coverUrl?: string; streamId?: number }>,
   streamId: number,
-): { hls: string; cover?: string } | null {
+): { hls: string; cover?: string; alts: string[] } | null {
   const withHls = streams.filter((s) => typeof s.hls === 'string' && s.hls.length > 0);
-  const ordered = [...withHls.filter((s) => s.streamId === streamId), ...withHls.filter((s) => s.streamId !== streamId)];
-  const https = ordered.find((s) => s.hls!.startsWith('https://'));
-  const chosen = https ?? ordered[0];
-  if (!chosen) return null;
+  // Najpierw wybrana jakość, potem pozostałe; w każdej grupie najpierw HTTPS.
+  const https = (s: { hls?: string }) => (s.hls!.startsWith('https://') ? 0 : 1);
+  const ordered = [
+    ...withHls.filter((s) => s.streamId === streamId).sort((a, b) => https(a) - https(b)),
+    ...withHls.filter((s) => s.streamId !== streamId).sort((a, b) => https(a) - https(b)),
+  ];
   // Brak wariantu HTTPS: ten sam adres po HTTPS z ?proto=https (format z dokumentacji Imou).
-  const hls = chosen.hls!.startsWith('https://')
-    ? chosen.hls!
-    : `${chosen.hls!.replace(/^http:\/\//, 'https://')}${chosen.hls!.includes('?') ? '&' : '?'}proto=https`;
-  return { hls, cover: chosen.coverUrl };
+  const normalize = (u: string) =>
+    u.startsWith('https://') ? u : `${u.replace(/^http:\/\//, 'https://')}${u.includes('?') ? '&' : '?'}proto=https`;
+  const urls = [...new Set(ordered.map((s) => normalize(s.hls!)))];
+  if (!urls.length) return null;
+  // Zapasowe adresy (np. SD, gdy HD jest w H.265, którego przeglądarka nie odtworzy).
+  return { hls: urls[0], cover: ordered[0].coverUrl, alts: urls.slice(1) };
 }
 
 /** Token aplikacji (3 dni) — współdzielony między izolatami przez Cache API Cloudflare. */
@@ -243,7 +247,7 @@ export class ImouClient {
    * a gdy już istnieje (LV1001) — odczytuje go (getLiveStreamInfo).
    * streamId: 0 = HD, 1 = SD. Zwraca adres HTTPS (przeglądarka nie odtworzy HTTP z HTTPS).
    */
-  async liveStream(deviceId: string, channelId: string, streamId: 0 | 1 = 1): Promise<{ hls: string; cover?: string }> {
+  async liveStream(deviceId: string, channelId: string, streamId: 0 | 1 = 1): Promise<{ hls: string; cover?: string; alts: string[] }> {
     type Stream = { hls?: string; coverUrl?: string; streamId?: number };
     let streams: Stream[] = [];
     try {

@@ -301,7 +301,7 @@ export function createApp({ limiter }: AppOptions) {
   });
 
   /** Adresy strumieni na żywo — krótki bufor, żeby nie tworzyć ich przy każdym otwarciu. */
-  const liveCache = new Map<string, { hls: string; cover?: string; at: number }>();
+  const liveCache = new Map<string, { hls: string; cover?: string; alts: string[]; at: number }>();
 
   /**
    * Podgląd na żywo (HLS) — tylko dla domowników. Adres strumienia daje
@@ -318,7 +318,7 @@ export function createApp({ limiter }: AppOptions) {
     const streamId = c.req.query('quality') === 'hd' ? 0 : 1;
     const key = `${device.id}:${streamId}`;
     const hit = liveCache.get(key);
-    if (hit && Date.now() - hit.at < 10 * 60_000) return c.json({ hls: hit.hls, cover: hit.cover });
+    if (hit && Date.now() - hit.at < 10 * 60_000) return c.json({ hls: hit.hls, cover: hit.cover, alts: hit.alts });
 
     const [deviceId, channelId = '0'] = device.external_id.split(':');
     try {

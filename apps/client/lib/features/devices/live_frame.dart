@@ -4,7 +4,8 @@ import 'live_frame_stub.dart' if (dart.library.js_interop) 'live_frame_web.dart'
 
 /// Odtwarzacz strumienia HLS. Na webie: osadzona strona `live.html`
 /// (hls.js). Na pozostałych platformach na razie zastępczy komunikat.
-Widget liveFrame(String hlsUrl, {required String errorText, bool controls = false}) =>
-    impl.liveFrame(hlsUrl, errorText: errorText, controls: controls);
+/// [sources]: adresy próbowane po kolei, gdy poprzedni nie działa.
+Widget liveFrame(List<String> sources, {required String errorText, bool controls = false}) =>
+    impl.liveFrame(sources, errorText: errorText, controls: controls);
 
 bool get liveFrameSupported => impl.liveFrameSupported;
