@@ -21,6 +21,7 @@ enum DeviceType {
   energyMeter('energy_meter', Icons.bolt_outlined, Icons.bolt),
   counter('counter', Icons.speed_outlined, Icons.speed),
   sensor('sensor', Icons.sensors_outlined, Icons.sensors),
+  camera('camera', Icons.videocam_outlined, Icons.videocam),
   other('other', Icons.devices_other_outlined, Icons.devices_other);
 
   const DeviceType(this.dbName, this.icon, this.activeIcon);
@@ -129,6 +130,7 @@ class Device {
     this.isFavorite = false,
     this.online = true,
     this.state = const {},
+    this.cameraId,
   });
 
   final String id;
@@ -141,6 +143,9 @@ class Device {
   final String? roomId;
   final bool isFavorite;
   final bool online;
+
+  /// Kamera podglądu (np. brama → kamera na wjazd).
+  final String? cameraId;
 
   /// Np. {'on': true, 'brightness': 70, 'position': 40, 'temperature': 21.5}
   final Map<String, Object?> state;
@@ -199,6 +204,7 @@ class Device {
         isFavorite: j['is_favorite'] as bool? ?? false,
         online: j['online'] as bool? ?? false,
         state: Map<String, Object?>.from(j['state'] as Map? ?? const {}),
+        cameraId: j['camera_id'] as String?,
       );
 
   Device copyWith({
@@ -208,6 +214,8 @@ class Device {
     String? roomId,
     bool clearRoom = false,
     bool? isFavorite,
+    String? cameraId,
+    bool clearCamera = false,
   }) =>
       Device(
         id: id,
@@ -221,6 +229,7 @@ class Device {
         isFavorite: isFavorite ?? this.isFavorite,
         online: online ?? this.online,
         state: state ?? this.state,
+        cameraId: clearCamera ? null : (cameraId ?? this.cameraId),
       );
 
   /// Przewidywany stan po poleceniu – aplikacja pokazuje go od razu,

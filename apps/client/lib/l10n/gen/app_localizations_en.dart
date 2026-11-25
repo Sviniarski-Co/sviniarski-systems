@@ -1580,4 +1580,96 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get integrationHikvisionDesc =>
       'Hikvision cameras and recorders (Hik-Connect): live view and a snapshot while you operate the gate.';
+
+  @override
+  String get cameraOffline => 'The camera is offline.';
+
+  @override
+  String get cameraNoImage => 'Could not get an image.';
+
+  @override
+  String get cameraImage => 'Camera image';
+
+  @override
+  String get cameraLive => 'LIVE';
+
+  @override
+  String get cameraRefresh => 'Refresh image';
+
+  @override
+  String get cameraShow => 'Show camera image';
+
+  @override
+  String get previewCamera => 'Preview camera';
+
+  @override
+  String get previewCameraHint =>
+      'After a command (e.g. open the gate) the tile shows this camera for 30 s.';
+
+  @override
+  String get previewCameraNone => 'No camera';
+
+  @override
+  String get imouNotConfigured =>
+      'The Imou account is not configured in the Hub.';
+
+  @override
+  String camerasAssigned(int count) {
+    return 'Cameras assigned: $count';
+  }
+
+  @override
+  String get assignCamerasTitle => 'Cameras in this home';
+
+  @override
+  String get assignCamerasHint =>
+      'Select the cameras from your installer account that household members should see.';
+
+  @override
+  String get noInstallerCameras =>
+      'There are no cameras on the installer account. Add them in the maker’s app (e.g. Imou Life).';
+
+  @override
+  String get assignCameras => 'Assign cameras';
+
+  @override
+  String get changeCameras => 'Change cameras';
+
+  @override
+  String get camerasByInstaller =>
+      'Cameras are connected by your Sviniarski installer.';
+
+  @override
+  String get connectImouAccount => 'Connect Imou account';
+
+  @override
+  String get imouLoginUnavailable => 'Signing in with Imou is not enabled yet.';
+
+  @override
+  String get imouConnectTitle => 'Imou account';
+
+  @override
+  String imouConnectedResult(int count, String snapshot) {
+    return 'Connected. Cameras: $count. $snapshot';
+  }
+
+  @override
+  String get imouSnapshotOk => 'Camera images work.';
+
+  @override
+  String imouSnapshotFailed(String code) {
+    return 'Imou does not provide images for this connection (code $code).';
+  }
+
+  @override
+  String imouConnectedNoList(String code) {
+    return 'Connected, but Imou did not allow listing cameras (code $code).';
+  }
+
+  @override
+  String get imouCodeInvalid =>
+      'The Imou sign-in expired or was interrupted. Try again.';
+
+  @override
+  String get ok => 'OK';
 }

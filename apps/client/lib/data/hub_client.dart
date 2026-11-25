@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -50,6 +51,24 @@ class HubClient {
       throw HubException(res.statusCode, body['error'] as String? ?? 'error');
     }
     return body;
+  }
+
+  /// Odpowiedź binarna (np. zdjęcie z kamery).
+  Future<Uint8List> getBytes(String path) async {
+    final http.Response res;
+    try {
+      res = await _http.get(_uri(path), headers: _headers());
+    } catch (_) {
+      throw HubException(0, 'hub_unreachable');
+    }
+    if (res.statusCode >= 400) {
+      String code = 'error';
+      try {
+        code = (jsonDecode(res.body) as Map<String, dynamic>)['error'] as String? ?? code;
+      } catch (_) {}
+      throw HubException(res.statusCode, code);
+    }
+    return res.bodyBytes;
   }
 
   Future<Map<String, dynamic>> get(String path, [Map<String, String>? q]) =>

@@ -16,6 +16,7 @@ export interface IntegrationRow {
   home_id: string;
   provider: Provider;
   status: string;
+  last_sync_at?: string | null;
 }
 
 export interface DeviceRow {
@@ -58,6 +59,19 @@ export class Store {
       .eq('user_id', userId)
       .maybeSingle();
     return Store.check(res)?.role ?? null;
+  }
+
+  /** Administrator platformy (instalator Sviniarski) — przypisuje kamery domom. */
+  async isPlatformAdmin(userId: string): Promise<boolean> {
+    const res = await this.db.from('platform_admins').select('user_id').eq('user_id', userId).maybeSingle();
+    return Boolean(Store.check(res));
+  }
+
+  /** Usuwa urządzenia integracji, których nie ma na liście (np. odpięte kamery). */
+  async deleteDevicesExcept(integrationId: string, keepExternalIds: string[]) {
+    let q = this.db.from('devices').delete().eq('integration_id', integrationId);
+    if (keepExternalIds.length) q = q.not('external_id', 'in', `(${keepExternalIds.map((x) => `"${x}"`).join(',')})`);
+    Store.check(await q);
   }
 
   /** Czy nowy sposób logowania czeka na potwierdzenie hasłem konta. */
@@ -175,7 +189,7 @@ export class Store {
     filter: (q: any) => any,
   ): Promise<Array<IntegrationRow & { ciphertext: string }>> {
     const res = await filter(
-      this.db.from('integrations').select('id, home_id, provider, status, integration_credentials(ciphertext)'),
+      this.db.from('integrations').select('id, home_id, provider, status, last_sync_at, integration_credentials(ciphertext)'),
     );
     return ((Store.check(res) ?? []) as Record<string, unknown>[]).flatMap((r) => {
       const cred = r.integration_credentials as { ciphertext: string } | { ciphertext: string }[] | null;

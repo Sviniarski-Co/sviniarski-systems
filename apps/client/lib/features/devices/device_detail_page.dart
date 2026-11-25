@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/device_control.dart';
 import '../../data/home_context.dart';
+import '../../data/home_repository.dart';
 import '../../domain/device.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
+import 'camera_view.dart';
 import 'device_charts.dart';
 import 'device_controls.dart';
 import '../shared/labels.dart';
@@ -23,6 +25,8 @@ class DeviceDetailPage extends ConsumerWidget {
     final d = devices.where((x) => x.id == deviceId).firstOrNull;
     final rooms = {for (final r in ref.watch(roomsProvider)) r.id: r.name};
     final canControl = ref.watch(currentRoleProvider)?.canControl ?? true;
+    final canManage = ref.watch(currentRoleProvider)?.canManage ?? false;
+    final cameras = devices.where((x) => x.type == DeviceType.camera).toList();
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -109,6 +113,23 @@ class DeviceDetailPage extends ConsumerWidget {
         if (d.type == DeviceType.counter) card(l.readingsTitle, _CounterSummary(device: d)),
         if (d.type == DeviceType.other && d.raw.isNotEmpty) card(l.rawState, _RawState(raw: d.raw)),
         if (d.type.hasHistory) DeviceCharts(device: d, card: card),
+        // Kamera podglądu: po poleceniu na kafelku widać obraz (np. brama na wjeździe).
+        if (d.type != DeviceType.camera && cameras.isNotEmpty && canManage)
+          card(
+            l.previewCamera,
+            DropdownButtonFormField<String?>(
+              initialValue: cameras.any((c) => c.id == d.cameraId) ? d.cameraId : null,
+              isExpanded: true,
+              decoration: InputDecoration(helperText: l.previewCameraHint),
+              items: [
+                DropdownMenuItem<String?>(value: null, child: Text(l.previewCameraNone)),
+                for (final c in cameras) DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (id) => guarded(context, () => ref.read(homeRepositoryProvider).setDeviceCamera(d.id, id)),
+            ),
+          ),
+        if (d.type != DeviceType.camera && d.cameraId != null && cameras.any((c) => c.id == d.cameraId))
+          card(l.cameraImage, CameraView(cameraId: d.cameraId!)),
       ],
     );
   }

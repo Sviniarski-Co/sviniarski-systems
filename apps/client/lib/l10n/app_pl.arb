@@ -996,5 +996,62 @@
     }
   },
   "integrationImouDesc": "Kamery i rejestratory Imou: podgląd na żywo i zdjęcie na kafelku bramy czy garażu.",
-  "integrationHikvisionDesc": "Kamery i rejestratory Hikvision (Hik-Connect): podgląd na żywo i zdjęcie przy sterowaniu bramą."
+  "integrationHikvisionDesc": "Kamery i rejestratory Hikvision (Hik-Connect): podgląd na żywo i zdjęcie przy sterowaniu bramą.",
+  "cameraOffline": "Kamera jest offline.",
+  "cameraNoImage": "Nie udało się pobrać obrazu.",
+  "cameraImage": "Obraz z kamery",
+  "cameraLive": "NA ŻYWO",
+  "cameraRefresh": "Odśwież obraz",
+  "cameraShow": "Pokaż obraz z kamery",
+  "previewCamera": "Kamera podglądu",
+  "previewCameraHint": "Po poleceniu (np. otwórz bramę) na kafelku przez 30 s widać obraz z tej kamery.",
+  "previewCameraNone": "Bez kamery",
+  "imouNotConfigured": "Konto Imou nie jest skonfigurowane w Hubie.",
+  "camerasAssigned": "Przypisano kamery: {count}",
+  "@camerasAssigned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignCamerasTitle": "Kamery w tym domu",
+  "assignCamerasHint": "Zaznacz kamery z Twojego konta instalatora, które mają być widoczne dla domowników.",
+  "noInstallerCameras": "Na koncie instalatora nie ma kamer. Dodaj je w aplikacji producenta (np. Imou Life).",
+  "assignCameras": "Przypisz kamery",
+  "changeCameras": "Zmień kamery",
+  "camerasByInstaller": "Kamery podłącza instalator Sviniarski.",
+  "connectImouAccount": "Połącz konto Imou",
+  "imouLoginUnavailable": "Logowanie kontem Imou jeszcze nie jest włączone.",
+  "imouConnectTitle": "Konto Imou",
+  "imouConnectedResult": "Połączono. Kamery: {count}. {snapshot}",
+  "@imouConnectedResult": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
+  "imouSnapshotOk": "Obraz z kamer działa.",
+  "imouSnapshotFailed": "Imou nie udostępnia obrazu dla tego połączenia (kod {code}).",
+  "@imouSnapshotFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "imouConnectedNoList": "Połączono, ale Imou nie pozwoliło pobrać listy kamer (kod {code}).",
+  "@imouConnectedNoList": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "imouCodeInvalid": "Logowanie Imou wygasło albo zostało przerwane. Spróbuj jeszcze raz.",
+  "ok": "OK"
 }

@@ -15,7 +15,7 @@ test('health bez konfiguracji: tryb diagnostyczny', async () => {
   assert.equal(body.status, 'ok');
   assert.equal(body.ready, false);
   // Pusta zmienna (SUPLA_CLIENT_ID=) to brak konfiguracji, nie błąd.
-  assert.deepEqual(body.oauth, { supla: false, ewelink: false, demo: true });
+  assert.deepEqual(body.oauth, { supla: false, ewelink: false, imou: false, demo: true });
 });
 
 test('CORS: tylko aplikacja z listy', async () => {

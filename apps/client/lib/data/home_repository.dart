@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show immutable;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
@@ -126,6 +129,25 @@ abstract class HomeRepository {
   Future<Uri?> oauthUrl(IntegrationProvider provider,
       {required String homeId, required String redirect});
   Future<void> disconnect(String homeId, IntegrationProvider provider);
+
+  // Kamery (model instalatora)
+  /// Czy zalogowany użytkownik jest administratorem platformy (instalatorem).
+  Future<bool> isPlatformAdmin();
+
+  /// Kamery Imou na koncie instalatora (tylko administrator platformy).
+  Future<List<InstallerCamera>> imouCameras();
+
+  /// Przypisuje kamery Imou do domu (pusta lista = odpięcie).
+  Future<int> assignImouCameras(String homeId, List<InstallerCamera> cameras);
+
+  /// Aktualne zdjęcie z kamery (JPEG) — przez Hub.
+  Future<Uint8List> cameraSnapshot(String cameraDeviceId);
+
+  /// Dokończenie logowania kontem Imou (kod z powrotu); zwraca wynik testu.
+  Future<Map<String, dynamic>> completeImouOAuth(String homeId, String code);
+
+  /// Kamera podglądu dla urządzenia (null = bez kamery).
+  Future<void> setDeviceCamera(String deviceId, String? cameraId);
 
   void dispose() {}
 }
@@ -539,4 +561,70 @@ class SupabaseHomeRepository extends HomeRepository {
   @override
   Future<void> disconnect(String homeId, IntegrationProvider provider) =>
       _hub.delete('/v1/integrations/${provider.name}?homeId=$homeId');
+
+  // ───────── Kamery ─────────
+
+  bool? _platformAdmin;
+
+  @override
+  Future<bool> isPlatformAdmin() async {
+    if (_platformAdmin != null) return _platformAdmin!;
+    try {
+      final me = await _hub.get('/v1/me');
+      return _platformAdmin = me['platformAdmin'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<List<InstallerCamera>> imouCameras() async {
+    final res = await _hub.get('/v1/admin/imou/cameras');
+    return [
+      for (final c in (res['cameras'] as List? ?? const []))
+        InstallerCamera.fromJson(Map<String, dynamic>.from(c as Map)),
+    ];
+  }
+
+  @override
+  Future<int> assignImouCameras(String homeId, List<InstallerCamera> cameras) async {
+    final res = await _hub.post('/v1/integrations/imou/cameras', {
+      'homeId': homeId,
+      'cameras': [for (final c in cameras) {'deviceId': c.deviceId, 'channelId': c.channelId}],
+    });
+    return (res['cameras'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<Uint8List> cameraSnapshot(String cameraDeviceId) => _hub.getBytes('/v1/devices/$cameraDeviceId/snapshot');
+
+  @override
+  Future<Map<String, dynamic>> completeImouOAuth(String homeId, String code) =>
+      _hub.post('/v1/integrations/imou/oauth', {'homeId': homeId, 'code': code});
+
+  @override
+  Future<void> setDeviceCamera(String deviceId, String? cameraId) =>
+      _db.from('devices').update({'camera_id': cameraId}).eq('id', deviceId);
+}
+
+/// Kamera na koncie instalatora (do przypisania domowi).
+@immutable
+class InstallerCamera {
+  const InstallerCamera({required this.deviceId, required this.channelId, required this.name, this.model, this.online = true});
+  final String deviceId;
+  final String channelId;
+  final String name;
+  final String? model;
+  final bool online;
+
+  /// Tak samo jak `external_id` urządzenia w bazie.
+  String get externalId => '$deviceId:$channelId';
+
+  factory InstallerCamera.fromJson(Map<String, dynamic> j) => InstallerCamera(
+        deviceId: j['deviceId'] as String,
+        channelId: '${j['channelId'] ?? '0'}',
+        name: j['name'] as String? ?? j['deviceId'] as String,
+        model: j['model'] as String?,
+        online: j['online'] != false,
+      );
 }

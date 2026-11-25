@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/device.dart';
 import '../../l10n/gen/app_localizations.dart';
+import 'camera_view.dart';
 
 String fmtNum(double v, {int digits = 1}) =>
     v.toStringAsFixed(digits).replaceAll('.', ',');
@@ -65,6 +66,12 @@ class DeviceControls extends StatelessWidget {
         );
 
     switch (d.type) {
+      // Kafelek: zdjęcie na żądanie. Szczegóły: podgląd odświeżany co 2 s przez 3 min.
+      case DeviceType.camera:
+        return large
+            ? CameraView(cameraId: d.id, refreshEvery: const Duration(seconds: 2), stopAfter: const Duration(minutes: 3))
+            : CameraView(cameraId: d.id);
+
       case DeviceType.light:
       case DeviceType.socket:
       case DeviceType.switchRelay:

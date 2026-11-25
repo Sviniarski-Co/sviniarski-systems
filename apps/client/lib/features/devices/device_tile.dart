@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../shared/labels.dart';
+import 'camera_view.dart';
 import 'device_controls.dart';
 import '../integrations/provider_logo.dart';
 
@@ -28,6 +29,8 @@ class DeviceTile extends ConsumerWidget {
     final active = _isActive(d);
 
     Future<void> send(DeviceCommand c) async {
+      // Brama/garaż z kamerą: od razu widać, co się dzieje.
+      if (d.cameraId != null) ref.read(cameraPeekProvider.notifier).show(d.id);
       try {
         await ref.read(deviceControlProvider).send(d, c);
       } catch (_) {
@@ -37,6 +40,7 @@ class DeviceTile extends ConsumerWidget {
       }
     }
 
+    final peekAt = d.cameraId == null ? null : ref.watch(cameraPeekProvider)[d.id];
     final role = ref.watch(currentRoleProvider);
     final canControl = role?.canControl ?? true;
     final canManage = role?.canManage ?? false;
@@ -93,6 +97,21 @@ class DeviceTile extends ConsumerWidget {
             ],
           ),
         ),
+        if (d.cameraId != null)
+          SizedBox(
+            width: 32,
+            height: 28,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: l.cameraShow,
+              iconSize: 20,
+              onPressed: () {
+                final peek = ref.read(cameraPeekProvider.notifier);
+                peekAt == null ? peek.show(d.id) : peek.hide(d.id);
+              },
+              icon: Icon(peekAt == null ? Icons.videocam_outlined : Icons.videocam_off_outlined),
+            ),
+          ),
         if (d.isFavorite)
           Padding(
             padding: const EdgeInsets.only(left: 4, top: 2),
@@ -108,6 +127,16 @@ class DeviceTile extends ConsumerWidget {
       children: [
         header,
         const SizedBox(height: 12),
+        if (peekAt != null) ...[
+          CameraView(
+            key: ValueKey(peekAt),
+            cameraId: d.cameraId!,
+            refreshEvery: const Duration(milliseconds: 2500),
+            stopAfter: const Duration(seconds: 30),
+            onFinished: () => ref.read(cameraPeekProvider.notifier).hide(d.id),
+          ),
+          const SizedBox(height: 12),
+        ],
         IgnorePointer(
           ignoring: !canControl,
           child: DeviceControls(device: d, send: send),
@@ -270,6 +299,7 @@ class DeviceGrid extends StatelessWidget {
         DeviceType.thermostat => 165,
         DeviceType.thermometer || DeviceType.humidity => 120,
         DeviceType.sensor => 95,
+        DeviceType.camera => 250,
         _ => 110,
       };
 

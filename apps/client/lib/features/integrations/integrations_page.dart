@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import '../shell/section_tabs.dart';
 import '../shared/labels.dart';
+import 'camera_assign_dialog.dart';
 import 'connect_dialog.dart';
 import 'provider_logo.dart';
 
@@ -22,7 +23,7 @@ class IntegrationsPage extends StatelessWidget {
       tabs: const SectionTabs.advanced(),
       title: l.integrationsTitle,
       subtitle: l.integrationsSubtitle,
-      children: const [IntegrationGrid()],
+      children: const [ImouReturnHandler(), IntegrationGrid()],
     );
   }
 }
@@ -73,6 +74,7 @@ class IntegrationCard extends ConsumerWidget {
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
     final provider = info.provider;
     final canManage = ref.watch(currentRoleProvider)?.canManage ?? false;
+    final isInstaller = ref.watch(platformAdminProvider).value ?? false;
     final color = hc ? scheme.primary : provider.color;
 
     final (statusLabel, statusColor) = switch (info.status) {
@@ -150,6 +152,34 @@ class IntegrationCard extends ConsumerWidget {
               Text(info.lastError!, style: text.bodySmall?.copyWith(color: scheme.error)),
             ],
             const SizedBox(height: 18),
+            // Imou: klient łączy swoje konto Imou; instalator może też przypisać kamery ze swojego konta.
+            if (provider == IntegrationProvider.imou)
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (isInstaller && canManage)
+                    OutlinedButton.icon(
+                      onPressed: () => showImouAssignDialog(context, info.homeId.isEmpty ? (ref.read(currentHomeProvider)?.id ?? '') : info.homeId),
+                      icon: const Icon(Icons.videocam),
+                      label: Text(info.isConnected ? l.changeCameras : l.assignCameras),
+                    ),
+                  if (info.isConnected)
+                    OutlinedButton.icon(
+                      onPressed: canManage ? disconnect : null,
+                      icon: const Icon(Icons.link_off),
+                      label: Text(l.disconnect),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: !canManage ? null : () => connectImou(context, ref),
+                      icon: const Icon(Icons.link),
+                      label: Text(l.connectImouAccount),
+                    ),
+                ],
+              )
+            else
             Align(
               alignment: Alignment.centerRight,
               child: info.isConnected

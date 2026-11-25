@@ -2807,6 +2807,162 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Kamery i rejestratory Hikvision (Hik-Connect): podgląd na żywo i zdjęcie przy sterowaniu bramą.'**
   String get integrationHikvisionDesc;
+
+  /// No description provided for @cameraOffline.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kamera jest offline.'**
+  String get cameraOffline;
+
+  /// No description provided for @cameraNoImage.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się pobrać obrazu.'**
+  String get cameraNoImage;
+
+  /// No description provided for @cameraImage.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obraz z kamery'**
+  String get cameraImage;
+
+  /// No description provided for @cameraLive.
+  ///
+  /// In pl, this message translates to:
+  /// **'NA ŻYWO'**
+  String get cameraLive;
+
+  /// No description provided for @cameraRefresh.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odśwież obraz'**
+  String get cameraRefresh;
+
+  /// No description provided for @cameraShow.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pokaż obraz z kamery'**
+  String get cameraShow;
+
+  /// No description provided for @previewCamera.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kamera podglądu'**
+  String get previewCamera;
+
+  /// No description provided for @previewCameraHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Po poleceniu (np. otwórz bramę) na kafelku przez 30 s widać obraz z tej kamery.'**
+  String get previewCameraHint;
+
+  /// No description provided for @previewCameraNone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bez kamery'**
+  String get previewCameraNone;
+
+  /// No description provided for @imouNotConfigured.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto Imou nie jest skonfigurowane w Hubie.'**
+  String get imouNotConfigured;
+
+  /// No description provided for @camerasAssigned.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przypisano kamery: {count}'**
+  String camerasAssigned(int count);
+
+  /// No description provided for @assignCamerasTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kamery w tym domu'**
+  String get assignCamerasTitle;
+
+  /// No description provided for @assignCamerasHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaznacz kamery z Twojego konta instalatora, które mają być widoczne dla domowników.'**
+  String get assignCamerasHint;
+
+  /// No description provided for @noInstallerCameras.
+  ///
+  /// In pl, this message translates to:
+  /// **'Na koncie instalatora nie ma kamer. Dodaj je w aplikacji producenta (np. Imou Life).'**
+  String get noInstallerCameras;
+
+  /// No description provided for @assignCameras.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przypisz kamery'**
+  String get assignCameras;
+
+  /// No description provided for @changeCameras.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień kamery'**
+  String get changeCameras;
+
+  /// No description provided for @camerasByInstaller.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kamery podłącza instalator Sviniarski.'**
+  String get camerasByInstaller;
+
+  /// No description provided for @connectImouAccount.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz konto Imou'**
+  String get connectImouAccount;
+
+  /// No description provided for @imouLoginUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie kontem Imou jeszcze nie jest włączone.'**
+  String get imouLoginUnavailable;
+
+  /// No description provided for @imouConnectTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto Imou'**
+  String get imouConnectTitle;
+
+  /// No description provided for @imouConnectedResult.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączono. Kamery: {count}. {snapshot}'**
+  String imouConnectedResult(int count, String snapshot);
+
+  /// No description provided for @imouSnapshotOk.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obraz z kamer działa.'**
+  String get imouSnapshotOk;
+
+  /// No description provided for @imouSnapshotFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Imou nie udostępnia obrazu dla tego połączenia (kod {code}).'**
+  String imouSnapshotFailed(String code);
+
+  /// No description provided for @imouConnectedNoList.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączono, ale Imou nie pozwoliło pobrać listy kamer (kod {code}).'**
+  String imouConnectedNoList(String code);
+
+  /// No description provided for @imouCodeInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie Imou wygasło albo zostało przerwane. Spróbuj jeszcze raz.'**
+  String get imouCodeInvalid;
+
+  /// No description provided for @ok.
+  ///
+  /// In pl, this message translates to:
+  /// **'OK'**
+  String get ok;
 }
 
 class _AppLocalizationsDelegate
