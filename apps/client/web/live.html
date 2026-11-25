@@ -20,28 +20,56 @@
   <script>
     (function () {
       var params = new URLSearchParams(location.hash.slice(1));
-      var src = params.get('src');
+      // Adresy po kolei: preferowany, potem zapasowe (np. SD, gdy HD jest w H.265).
+      var sources = params.getAll('src').filter(function (s) { return /^https:\/\//.test(s); });
       var video = document.getElementById('v');
       var msg = document.getElementById('msg');
-      function fail(text) { msg.textContent = text || 'Brak obrazu'; msg.style.display = 'flex'; }
-      if (!src || !/^https:\/\//.test(src)) return fail();
-      if (params.get('controls') === '1') video.controls = true;
-      if (window.Hls && Hls.isSupported()) {
-        var hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 2 });
-        hls.loadSource(src);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.ERROR, function (_, data) {
-          if (data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) setTimeout(function () { hls.startLoad(); }, 1500);
-            else fail(params.get('err'));
-          }
-        });
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = src; // Safari / iPhone: HLS natywnie
-      } else {
-        fail(params.get('err'));
+      var reasons = [];
+      function fail() {
+        msg.textContent = (params.get('err') || 'Brak obrazu') + (reasons.length ? ' (' + reasons.join(', ') + ')' : '');
+        msg.style.display = 'flex';
       }
-      video.play().catch(function () {});
+      if (!sources.length) return fail();
+      if (params.get('controls') === '1') video.controls = true;
+
+      var index = 0, hls = null;
+      function next(reason) {
+        if (reason) reasons.push(reason);
+        if (hls) { hls.destroy(); hls = null; }
+        if (index >= sources.length) return fail();
+        play(sources[index++]);
+      }
+      function play(src) {
+        if (window.Hls && Hls.isSupported()) {
+          var networkRetries = 0, mediaRecovered = false, started = false;
+          hls = new Hls({ liveSyncDurationCount: 2 });
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          // Nic nie gra po 15 s → następny adres.
+          var watchdog = setTimeout(function () { if (!started) next('timeout'); }, 15000);
+          video.onplaying = function () { started = true; clearTimeout(watchdog); };
+          hls.on(Hls.Events.ERROR, function (_, data) {
+            if (!data.fatal) return;
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries++ < 3) {
+              setTimeout(function () { if (hls) hls.startLoad(); }, 1500);
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+              mediaRecovered = true;
+              hls.recoverMediaError();
+            } else {
+              clearTimeout(watchdog);
+              next(data.details);
+            }
+          });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src; // Safari / iPhone: HLS natywnie
+          video.onerror = function () { next('native'); };
+        } else {
+          reasons.push('no-hls');
+          return fail();
+        }
+        video.play().catch(function () {});
+      }
+      next();
     })();
   </script>
 </body>

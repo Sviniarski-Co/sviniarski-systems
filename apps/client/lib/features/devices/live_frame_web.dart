@@ -6,11 +6,11 @@ import 'package:web/web.dart' as web;
 final _registered = <String>{};
 
 /// Osadzona strona odtwarzacza (`web/live.html`) — adres strumienia w fragmencie.
-Widget liveFrame(String hlsUrl, {required String errorText, bool controls = false}) {
-  final viewType = 'sviniarski-live-${hlsUrl.hashCode}-$controls';
+Widget liveFrame(List<String> sources, {required String errorText, bool controls = false}) {
+  final viewType = 'sviniarski-live-${Object.hashAll(sources)}-$controls';
   if (_registered.add(viewType)) {
     ui_web.platformViewRegistry.registerViewFactory(viewType, (int _) {
-      final fragment = Uri(queryParameters: {'src': hlsUrl, 'err': errorText, if (controls) 'controls': '1'}).query;
+      final fragment = Uri(queryParameters: {'src': sources, 'err': errorText, if (controls) 'controls': '1'}).query;
       return web.HTMLIFrameElement()
         ..src = 'live.html#$fragment'
         ..style.border = '0'

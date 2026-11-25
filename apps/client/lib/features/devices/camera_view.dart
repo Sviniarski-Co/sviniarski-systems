@@ -37,7 +37,7 @@ class CameraView extends ConsumerStatefulWidget {
 
 class _CameraViewState extends ConsumerState<CameraView> {
   Uint8List? _image;
-  String? _hls;
+  List<String>? _hls;
   bool _loading = false;
   bool _active = false;
   String? _error;
@@ -93,8 +93,8 @@ class _CameraViewState extends ConsumerState<CameraView> {
     final l = AppLocalizations.of(context);
     var fallback = false;
     try {
-      final url = await ref.read(homeRepositoryProvider).cameraLive(widget.cameraId, hd: widget.controls);
-      if (mounted) setState(() => _hls = url);
+      final urls = await ref.read(homeRepositoryProvider).cameraLive(widget.cameraId, hd: widget.controls);
+      if (mounted) setState(() => _hls = urls);
     } on HubException catch (e) {
       if (e.code == 'camera_offline') {
         if (mounted) setState(() => _error = l.cameraOffline);

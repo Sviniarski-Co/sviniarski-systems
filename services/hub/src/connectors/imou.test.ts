@@ -57,9 +57,14 @@ test('HLS: wybór jakości i adresu HTTPS', () => {
     { streamId: 0, hls: 'https://cdn/live/a/0.m3u8?proto=https' },
     { streamId: 1, hls: 'http://cdn/live/a/1.m3u8', coverUrl: 'https://cdn/c.jpg' },
   ];
-  assert.equal(pickHls(streams, 0)?.hls, 'https://cdn/live/a/0.m3u8?proto=https');
+  // HD najpierw; zapasowo SD (bez duplikatu tego samego adresu HD).
+  assert.deepEqual(pickHls(streams, 0), {
+    hls: 'https://cdn/live/a/0.m3u8?proto=https',
+    cover: undefined,
+    alts: ['https://cdn/live/a/1.m3u8?proto=https'],
+  });
   // SD bez wariantu HTTPS → ten sam adres po HTTPS z ?proto=https
-  assert.deepEqual(pickHls(streams.slice(2), 1), { hls: 'https://cdn/live/a/1.m3u8?proto=https', cover: 'https://cdn/c.jpg' });
+  assert.deepEqual(pickHls(streams.slice(2), 1), { hls: 'https://cdn/live/a/1.m3u8?proto=https', cover: 'https://cdn/c.jpg', alts: [] });
   assert.equal(pickHls([], 1), null);
 });
 
