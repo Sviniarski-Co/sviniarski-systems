@@ -44,6 +44,8 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
     super.dispose();
   }
 
+  bool get _tokenMode => widget.provider == IntegrationProvider.supla;
+
   String get _homeId => ref.read(currentHomeProvider)?.id ?? '';
 
   /// Adres powrotu po OAuth: na webie bieżąca strona, w aplikacjach własny schemat.
@@ -127,41 +129,44 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
                 ),
                 if (_oauthAvailable == false) ...[
                   const SizedBox(height: 8),
-                  Text(l.oauthUnavailable(name),
+                  Text(_tokenMode ? l.oauthUnavailable(name) : l.oauthSoon(name),
                       style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(l.orUseToken, style: text.bodySmall),
-                    ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // 2. Token osobisty
-                TextFormField(
-                  controller: _token,
-                  enabled: !_busy,
-                  minLines: 1,
-                  maxLines: 3,
-                  autofocus: false,
-                  decoration: InputDecoration(
-                    labelText: l.tokenLabel,
-                    prefixIcon: const Icon(Icons.key),
+                // Token osobisty — tylko Supla (eWeLink łączy się wyłącznie przez logowanie).
+                if (_tokenMode) ...[
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(l.orUseToken, style: text.bodySmall),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
                   ),
-                  validator: (v) {
-                    final t = v?.trim() ?? '';
-                    return t.contains('.') && t.length >= 20 ? null : l.tokenInvalid;
-                  },
-                  onFieldSubmitted: (_) => _connectToken(),
-                ),
-                const SizedBox(height: 8),
-                Text(l.suplaTokenHelp,
-                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  const SizedBox(height: 16),
+                  // 2. Token osobisty
+                  TextFormField(
+                    controller: _token,
+                    enabled: !_busy,
+                    minLines: 1,
+                    maxLines: 3,
+                    autofocus: false,
+                    decoration: InputDecoration(
+                      labelText: l.tokenLabel,
+                      prefixIcon: const Icon(Icons.key),
+                    ),
+                    validator: (v) {
+                      final t = v?.trim() ?? '';
+                      return t.contains('.') && t.length >= 20 ? null : l.tokenInvalid;
+                    },
+                    onFieldSubmitted: (_) => _connectToken(),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l.suplaTokenHelp,
+                      style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ],
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Semantics(
@@ -179,13 +184,14 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l.cancel),
         ),
-        FilledButton(
-          onPressed: _busy ? null : _connectToken,
-          child: _busy
-              ? const SizedBox(
-                  width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(l.connect),
-        ),
+        if (_tokenMode)
+          FilledButton(
+            onPressed: _busy ? null : _connectToken,
+            child: _busy
+                ? const SizedBox(
+                    width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(l.connect),
+          ),
       ],
     );
   }

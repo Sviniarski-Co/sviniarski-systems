@@ -80,7 +80,8 @@ export interface Connector {
   isConfigured(): boolean;
   /** Adres, na który przekierowujemy użytkownika, aby wyraził zgodę. */
   authorizeUrl(state: string, redirectUri: string): string;
-  exchangeCode(code: string, redirectUri: string): Promise<OAuthTokens>;
+  /** [extra]: dodatkowe parametry powrotu, np. `region` w eWeLink. */
+  exchangeCode(code: string, redirectUri: string, extra?: Record<string, string | undefined>): Promise<OAuthTokens>;
   refresh(tokens: OAuthTokens): Promise<OAuthTokens>;
   listDevices(tokens: OAuthTokens): Promise<UnifiedDevice[]>;
   execute(tokens: OAuthTokens, externalId: string, command: Command): Promise<void>;

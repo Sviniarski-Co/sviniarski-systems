@@ -96,6 +96,7 @@
   "connectTitle": "{provider} verbinden",
   "connectOAuth": "Mit {provider} anmelden",
   "connectOAuthHint": "Am einfachsten: im Konto anmelden und Zugriff bestätigen.",
+  "oauthSoon": "Die Anmeldung mit {provider} ist bald verfügbar.",
   "oauthUnavailable": "Die Anmeldung mit {provider} ist nach der App-Registrierung verfügbar. Nutzen Sie vorerst ein Token.",
   "orUseToken": "oder ein persönliches Token einfügen",
   "tokenLabel": "Zugriffstoken",

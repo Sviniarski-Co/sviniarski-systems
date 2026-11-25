@@ -24,7 +24,12 @@ export class SyncService {
    * Kamery zmieniają się rzadko (nazwa, online), a każde zapytanie do Imou
    * zjada darmowy limit (30 tys./mies.) — synchronizujemy je co 10 minut.
    */
-  static readonly slowProviders: Partial<Record<Provider, number>> = { imou: 10 * 60_000, hikvision: 10 * 60_000 };
+  static readonly slowProviders: Partial<Record<Provider, number>> = {
+    imou: 10 * 60_000,
+    hikvision: 10 * 60_000,
+    // eWeLink: darmowy limit 50 000 wywołań / miesiąc → co 3 min (+ od razu po poleceniu).
+    ewelink: 3 * 60_000,
+  };
 
   async syncAll(now = Date.now()) {
     const list = (await this.store.activeIntegrations()).filter((i) => {

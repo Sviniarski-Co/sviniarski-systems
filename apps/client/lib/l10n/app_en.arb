@@ -96,6 +96,7 @@
   "connectTitle": "Connect {provider}",
   "connectOAuth": "Sign in with {provider}",
   "connectOAuthHint": "Easiest: sign in to your account and approve access.",
+  "oauthSoon": "Sign-in with {provider} will be available soon.",
   "oauthUnavailable": "Sign-in with {provider} will be available once the app is registered. For now, use a token below.",
   "orUseToken": "or paste a personal access token",
   "tokenLabel": "Access token",

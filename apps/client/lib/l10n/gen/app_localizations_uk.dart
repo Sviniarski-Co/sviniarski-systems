@@ -340,6 +340,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Найпростіше: увійдіть в акаунт і підтвердьте доступ.';
 
   @override
+  String oauthSoon(String provider) {
+    return 'Вхід через $provider скоро буде доступний.';
+  }
+
+  @override
   String oauthUnavailable(String provider) {
     return 'Вхід через $provider стане доступним після реєстрації застосунку. Поки що використайте токен нижче.';
   }
