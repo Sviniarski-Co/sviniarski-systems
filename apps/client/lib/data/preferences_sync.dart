@@ -58,7 +58,14 @@ final preferencesSyncProvider = Provider<void>((ref) {
     loadedFor = profile.id;
     final prefs = profile.preferences;
     if (prefs.isEmpty) {
-      // Pierwsze logowanie: obecne ustawienia urządzenia stają się ustawieniami konta.
+      // Nowe konto: wygląd domyślny (tryb jasny, standardowa dostępność),
+      // a nie to, co zostało na urządzeniu po poprzednim użytkowniku.
+      // Język zostaje — użytkownik wybrał go już na ekranie logowania.
+      final current = ref.read(settingsProvider);
+      ref.read(settingsProvider.notifier).applyJson({
+        ...const AppSettings().toJson(),
+        'locale': current.locale?.languageCode,
+      });
       save();
       syncEmailLanguage();
       return;

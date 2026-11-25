@@ -23,12 +23,20 @@ void main() {
     expect(back.locale, const Locale('de'));
   });
 
+  test('nowe konto: tryb jasny i standardowa dostępność', () {
+    const s = AppSettings();
+    expect(s.themeMode, AppThemeMode.light);
+    expect(s.textScale, 1.0);
+    expect(s.highContrast || s.underlineLinks || s.reduceMotion, isFalse);
+  });
+
   test('ustawienia: błędne dane z konta nie psują aplikacji', () {
     final back = AppSettings.fromJson(
       {'theme': 'neon', 'textScale': 9.0, 'accent': 42},
       const AppSettings(textScale: 1.15),
     );
-    expect(back.themeMode, AppThemeMode.system);
+    // Nieznany motyw = domyślny (tryb jasny).
+    expect(back.themeMode, AppThemeMode.light);
     expect(back.textScale, AppSettings.maxScale);
     expect(back.accent, AccentColor.copper);
     expect(back.locale, isNull);
