@@ -467,5 +467,14 @@
   "noInstallerCameras": "В обліковому записі інсталятора немає камер. Додайте їх у застосунку виробника (напр. Imou Life).",
   "assignCameras": "Призначити камери",
   "changeCameras": "Змінити камери",
-  "camerasByInstaller": "Камери підключає інсталятор Sviniarski."
+  "camerasByInstaller": "Камери підключає інсталятор Sviniarski.",
+  "connectImouAccount": "Під’єднати обліковий запис Imou",
+  "imouLoginUnavailable": "Вхід через Imou ще не ввімкнено.",
+  "imouConnectTitle": "Обліковий запис Imou",
+  "imouConnectedResult": "Під’єднано. Камер: {count}. {snapshot}",
+  "imouSnapshotOk": "Зображення з камер працюють.",
+  "imouSnapshotFailed": "Imou не надає зображення для цього підключення (код {code}).",
+  "imouConnectedNoList": "Під’єднано, але Imou не дозволив отримати список камер (код {code}).",
+  "imouCodeInvalid": "Вхід Imou минув або був перерваний. Спробуйте ще раз.",
+  "ok": "OK"
 }

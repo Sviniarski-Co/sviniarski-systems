@@ -1642,4 +1642,38 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get camerasByInstaller => 'Камери підключає інсталятор Sviniarski.';
+
+  @override
+  String get connectImouAccount => 'Під’єднати обліковий запис Imou';
+
+  @override
+  String get imouLoginUnavailable => 'Вхід через Imou ще не ввімкнено.';
+
+  @override
+  String get imouConnectTitle => 'Обліковий запис Imou';
+
+  @override
+  String imouConnectedResult(int count, String snapshot) {
+    return 'Під’єднано. Камер: $count. $snapshot';
+  }
+
+  @override
+  String get imouSnapshotOk => 'Зображення з камер працюють.';
+
+  @override
+  String imouSnapshotFailed(String code) {
+    return 'Imou не надає зображення для цього підключення (код $code).';
+  }
+
+  @override
+  String imouConnectedNoList(String code) {
+    return 'Під’єднано, але Imou не дозволив отримати список камер (код $code).';
+  }
+
+  @override
+  String get imouCodeInvalid =>
+      'Вхід Imou минув або був перерваний. Спробуйте ще раз.';
+
+  @override
+  String get ok => 'OK';
 }

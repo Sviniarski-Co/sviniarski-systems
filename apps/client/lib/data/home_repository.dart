@@ -143,6 +143,9 @@ abstract class HomeRepository {
   /// Aktualne zdjęcie z kamery (JPEG) — przez Hub.
   Future<Uint8List> cameraSnapshot(String cameraDeviceId);
 
+  /// Dokończenie logowania kontem Imou (kod z powrotu); zwraca wynik testu.
+  Future<Map<String, dynamic>> completeImouOAuth(String homeId, String code);
+
   /// Kamera podglądu dla urządzenia (null = bez kamery).
   Future<void> setDeviceCamera(String deviceId, String? cameraId);
 
@@ -594,6 +597,10 @@ class SupabaseHomeRepository extends HomeRepository {
 
   @override
   Future<Uint8List> cameraSnapshot(String cameraDeviceId) => _hub.getBytes('/v1/devices/$cameraDeviceId/snapshot');
+
+  @override
+  Future<Map<String, dynamic>> completeImouOAuth(String homeId, String code) =>
+      _hub.post('/v1/integrations/imou/oauth', {'homeId': homeId, 'code': code});
 
   @override
   Future<void> setDeviceCamera(String deviceId, String? cameraId) =>

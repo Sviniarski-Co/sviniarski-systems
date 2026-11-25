@@ -343,6 +343,9 @@ class DemoHomeRepository extends HomeRepository {
   Future<Uint8List> cameraSnapshot(String cameraDeviceId) async => throw HubException(501, 'snapshot_unsupported');
 
   @override
+  Future<Map<String, dynamic>> completeImouOAuth(String homeId, String code) async => const {};
+
+  @override
   Future<void> setDeviceCamera(String deviceId, String? cameraId) async {
     final d = _devices[deviceId];
     if (d != null) {

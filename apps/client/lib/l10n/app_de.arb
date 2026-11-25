@@ -467,5 +467,14 @@
   "noInstallerCameras": "Im Installateurkonto sind keine Kameras. Füge sie in der Hersteller-App hinzu (z. B. Imou Life).",
   "assignCameras": "Kameras zuweisen",
   "changeCameras": "Kameras ändern",
-  "camerasByInstaller": "Kameras verbindet dein Sviniarski-Installateur."
+  "camerasByInstaller": "Kameras verbindet dein Sviniarski-Installateur.",
+  "connectImouAccount": "Imou-Konto verbinden",
+  "imouLoginUnavailable": "Die Anmeldung mit Imou ist noch nicht aktiviert.",
+  "imouConnectTitle": "Imou-Konto",
+  "imouConnectedResult": "Verbunden. Kameras: {count}. {snapshot}",
+  "imouSnapshotOk": "Kamerabilder funktionieren.",
+  "imouSnapshotFailed": "Imou liefert für diese Verbindung keine Bilder (Code {code}).",
+  "imouConnectedNoList": "Verbunden, aber Imou erlaubt keine Kameraliste (Code {code}).",
+  "imouCodeInvalid": "Die Imou-Anmeldung ist abgelaufen oder wurde unterbrochen. Versuche es erneut.",
+  "ok": "OK"
 }

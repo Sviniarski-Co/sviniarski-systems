@@ -2909,6 +2909,60 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Kamery podłącza instalator Sviniarski.'**
   String get camerasByInstaller;
+
+  /// No description provided for @connectImouAccount.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz konto Imou'**
+  String get connectImouAccount;
+
+  /// No description provided for @imouLoginUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie kontem Imou jeszcze nie jest włączone.'**
+  String get imouLoginUnavailable;
+
+  /// No description provided for @imouConnectTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto Imou'**
+  String get imouConnectTitle;
+
+  /// No description provided for @imouConnectedResult.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączono. Kamery: {count}. {snapshot}'**
+  String imouConnectedResult(int count, String snapshot);
+
+  /// No description provided for @imouSnapshotOk.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obraz z kamer działa.'**
+  String get imouSnapshotOk;
+
+  /// No description provided for @imouSnapshotFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Imou nie udostępnia obrazu dla tego połączenia (kod {code}).'**
+  String imouSnapshotFailed(String code);
+
+  /// No description provided for @imouConnectedNoList.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączono, ale Imou nie pozwoliło pobrać listy kamer (kod {code}).'**
+  String imouConnectedNoList(String code);
+
+  /// No description provided for @imouCodeInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie Imou wygasło albo zostało przerwane. Spróbuj jeszcze raz.'**
+  String get imouCodeInvalid;
+
+  /// No description provided for @ok.
+  ///
+  /// In pl, this message translates to:
+  /// **'OK'**
+  String get ok;
 }
 
 class _AppLocalizationsDelegate

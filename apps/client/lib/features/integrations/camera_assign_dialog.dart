@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/auth/auth_repository.dart';
 import '../../data/home_context.dart';
@@ -14,6 +16,73 @@ final platformAdminProvider = FutureProvider<bool>((ref) {
   ref.watch(authUserIdProvider);
   return ref.watch(homeRepositoryProvider).isPlatformAdmin();
 });
+
+/// Klient łączy swoje konto Imou: strona logowania Imou, potem powrót do aplikacji.
+Future<void> connectImou(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
+  final homeId = ref.read(currentHomeProvider)?.id ?? '';
+  final redirect = kIsWeb
+      ? Uri.base.replace(fragment: '/advanced/integrations', queryParameters: {}).toString()
+      : 'sviniarski://integrations';
+  try {
+    final url = await ref.read(homeRepositoryProvider).oauthUrl(IntegrationProvider.imou, homeId: homeId, redirect: redirect);
+    if (url != null) await launchUrl(url, webOnlyWindowName: '_self');
+  } on HubException catch (e) {
+    if (context.mounted) {
+      showSnack(context, e.code == 'provider_not_configured' ? l.imouLoginUnavailable : l.genericError, icon: Icons.schedule);
+    }
+  }
+}
+
+/// Po powrocie z logowania Imou (adres z `imou_code`) kończy połączenie.
+class ImouReturnHandler extends ConsumerStatefulWidget {
+  const ImouReturnHandler({super.key});
+
+  @override
+  ConsumerState<ImouReturnHandler> createState() => _ImouReturnHandlerState();
+}
+
+class _ImouReturnHandlerState extends ConsumerState<ImouReturnHandler> {
+  static String? _handled;
+
+  @override
+  void initState() {
+    super.initState();
+    final code = kIsWeb ? Uri.base.queryParameters['imou_code'] : null;
+    if (code == null || code == _handled) return;
+    _handled = code;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _finish(code));
+  }
+
+  Future<void> _finish(String code) async {
+    final l = AppLocalizations.of(context);
+    final homeId = ref.read(currentHomeProvider)?.id ?? '';
+    String message;
+    try {
+      final r = await ref.read(homeRepositoryProvider).completeImouOAuth(homeId, code);
+      final devices = (r['devices'] as num?)?.toInt() ?? 0;
+      message = r['listError'] != null
+          ? l.imouConnectedNoList('${r['listError']}')
+          : l.imouConnectedResult(devices, r['snapshot'] == 'ok' ? l.imouSnapshotOk : l.imouSnapshotFailed('${r['snapshot']}'));
+    } on HubException catch (e) {
+      message = e.code == 'imou_code_invalid' ? l.imouCodeInvalid : l.genericError;
+    } catch (_) {
+      message = l.genericError;
+    }
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.imouConnectTitle),
+        content: Text(message),
+        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(l.ok))],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
 
 /// Instalator wybiera kamery ze swojego konta Imou dla bieżącego domu.
 Future<void> showImouAssignDialog(BuildContext context, String homeId) =>

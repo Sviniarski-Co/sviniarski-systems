@@ -1642,4 +1642,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get camerasByInstaller => 'Kamery podłącza instalator Sviniarski.';
+
+  @override
+  String get connectImouAccount => 'Połącz konto Imou';
+
+  @override
+  String get imouLoginUnavailable =>
+      'Logowanie kontem Imou jeszcze nie jest włączone.';
+
+  @override
+  String get imouConnectTitle => 'Konto Imou';
+
+  @override
+  String imouConnectedResult(int count, String snapshot) {
+    return 'Połączono. Kamery: $count. $snapshot';
+  }
+
+  @override
+  String get imouSnapshotOk => 'Obraz z kamer działa.';
+
+  @override
+  String imouSnapshotFailed(String code) {
+    return 'Imou nie udostępnia obrazu dla tego połączenia (kod $code).';
+  }
+
+  @override
+  String imouConnectedNoList(String code) {
+    return 'Połączono, ale Imou nie pozwoliło pobrać listy kamer (kod $code).';
+  }
+
+  @override
+  String get imouCodeInvalid =>
+      'Logowanie Imou wygasło albo zostało przerwane. Spróbuj jeszcze raz.';
+
+  @override
+  String get ok => 'OK';
 }

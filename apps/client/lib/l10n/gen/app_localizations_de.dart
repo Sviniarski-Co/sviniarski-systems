@@ -1650,4 +1650,39 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get camerasByInstaller =>
       'Kameras verbindet dein Sviniarski-Installateur.';
+
+  @override
+  String get connectImouAccount => 'Imou-Konto verbinden';
+
+  @override
+  String get imouLoginUnavailable =>
+      'Die Anmeldung mit Imou ist noch nicht aktiviert.';
+
+  @override
+  String get imouConnectTitle => 'Imou-Konto';
+
+  @override
+  String imouConnectedResult(int count, String snapshot) {
+    return 'Verbunden. Kameras: $count. $snapshot';
+  }
+
+  @override
+  String get imouSnapshotOk => 'Kamerabilder funktionieren.';
+
+  @override
+  String imouSnapshotFailed(String code) {
+    return 'Imou liefert für diese Verbindung keine Bilder (Code $code).';
+  }
+
+  @override
+  String imouConnectedNoList(String code) {
+    return 'Verbunden, aber Imou erlaubt keine Kameraliste (Code $code).';
+  }
+
+  @override
+  String get imouCodeInvalid =>
+      'Die Imou-Anmeldung ist abgelaufen oder wurde unterbrochen. Versuche es erneut.';
+
+  @override
+  String get ok => 'OK';
 }

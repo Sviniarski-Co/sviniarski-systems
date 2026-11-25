@@ -1020,5 +1020,38 @@
   "noInstallerCameras": "Na koncie instalatora nie ma kamer. Dodaj je w aplikacji producenta (np. Imou Life).",
   "assignCameras": "Przypisz kamery",
   "changeCameras": "Zmień kamery",
-  "camerasByInstaller": "Kamery podłącza instalator Sviniarski."
+  "camerasByInstaller": "Kamery podłącza instalator Sviniarski.",
+  "connectImouAccount": "Połącz konto Imou",
+  "imouLoginUnavailable": "Logowanie kontem Imou jeszcze nie jest włączone.",
+  "imouConnectTitle": "Konto Imou",
+  "imouConnectedResult": "Połączono. Kamery: {count}. {snapshot}",
+  "@imouConnectedResult": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "snapshot": {
+        "type": "String"
+      }
+    }
+  },
+  "imouSnapshotOk": "Obraz z kamer działa.",
+  "imouSnapshotFailed": "Imou nie udostępnia obrazu dla tego połączenia (kod {code}).",
+  "@imouSnapshotFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "imouConnectedNoList": "Połączono, ale Imou nie pozwoliło pobrać listy kamer (kod {code}).",
+  "@imouConnectedNoList": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "imouCodeInvalid": "Logowanie Imou wygasło albo zostało przerwane. Spróbuj jeszcze raz.",
+  "ok": "OK"
 }
