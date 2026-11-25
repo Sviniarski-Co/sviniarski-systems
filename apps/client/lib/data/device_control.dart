@@ -32,7 +32,10 @@ class _PendingNotifier extends Notifier<Map<String, Device>> {
 final visibleDevicesProvider = Provider<AsyncValue<List<Device>>>((ref) {
   final base = ref.watch(devicesProvider);
   final pending = ref.watch(_pendingProvider);
-  return base.whenData((list) => [for (final d in list) pending[d.id] ?? d]);
+  return base.whenData((list) => [
+        for (final d in list)
+          if (!d.isHiddenChannel) pending[d.id] ?? d,
+      ]);
 });
 
 final deviceControlProvider = Provider<DeviceControl>(DeviceControl.new);

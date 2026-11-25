@@ -273,10 +273,10 @@ export class Store {
       this.db.from('rooms').select('id, name').eq('home_id', homeId).order('sort_order'),
       this.db.from('scenes').select('id, name').eq('home_id', homeId).order('sort_order'),
     ]);
+    type Row = { id: string; name: string; type: string; online: boolean; room_id: string | null; state: Record<string, unknown> };
     return {
-      devices: (Store.check(devices) ?? []) as Array<{
-        id: string; name: string; type: string; online: boolean; room_id: string | null; state: Record<string, unknown>;
-      }>,
+      // Przyciski Supli (Action Trigger) nie są do sterowania — asystent ich nie widzi.
+      devices: ((Store.check(devices) ?? []) as Row[]).filter((d) => d.state?.kind !== 'action_trigger'),
       rooms: (Store.check(rooms) ?? []) as Array<{ id: string; name: string }>,
       scenes: (Store.check(scenes) ?? []) as Array<{ id: string; name: string }>,
     };

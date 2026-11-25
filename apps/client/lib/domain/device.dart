@@ -157,6 +157,10 @@ class Device {
 
   /// Rodzaj urządzenia / czujnika (np. 'garage', 'window', 'gas').
   String? get kind => state['kind'] as String?;
+
+  /// Kanały bez sterowania, których nie pokazujemy na liście urządzeń —
+  /// np. przyciski Supli (Action Trigger), które same uruchamiają akcje.
+  bool get isHiddenChannel => kind == 'action_trigger';
   String? get unit => state['unit'] as String?;
   double? get value => _d('value');
   bool get hasSensor => state['hasSensor'] == true;
