@@ -51,7 +51,9 @@ export class SuplaConnector implements Connector {
 
   constructor(
     private readonly config: Config,
-    private readonly fetchImpl: typeof fetch = fetch,
+    // Owinięte w funkcję: na Cloudflare Workers `this.fetchImpl(...)` z gołym
+    // `fetch` kończy się błędem „Illegal invocation” (zły `this`).
+    private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init),
   ) {}
 
   isConfigured() {

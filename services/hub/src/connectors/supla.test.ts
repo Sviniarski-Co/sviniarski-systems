@@ -82,6 +82,21 @@ test('komendy → akcje Supli', () => {
   });
 });
 
+test('domyślny fetch działa jak na Cloudflare Workers (bez „Illegal invocation”)', async () => {
+  const original = globalThis.fetch;
+  // Workers rzuca błąd, gdy fetch dostaje inny `this` niż globalny.
+  globalThis.fetch = function (this: unknown) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    return Promise.resolve(Response.json([]));
+  } as typeof fetch;
+  try {
+    const c = new SuplaConnector({} as Config);
+    assert.deepEqual(await c.listDevices(c.fromPersonalToken(exampleToken)), []);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test('listDevices i execute wołają właściwe adresy', async () => {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const fakeFetch = (async (url: string, init?: RequestInit) => {
