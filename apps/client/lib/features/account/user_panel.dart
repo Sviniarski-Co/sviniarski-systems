@@ -9,10 +9,9 @@ import '../../data/account_repository.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'user_avatar.dart';
 
-/// Panel użytkownika: zdjęcie, nick i zębatka ustawień profilu.
+/// Panel użytkownika: zdjęcie i nick. Ustawienia są w menu (zębatka).
 ///
-/// * [Axis.vertical] — na dole bocznego menu: duże zdjęcie, pod nim nick,
-///   pod nim zębatka.
+/// * [Axis.vertical] — na dole bocznego menu: duże zdjęcie, pod nim nick.
 /// * [Axis.horizontal] — gdy bocznego menu nie ma (telefon): w górnym pasku
 ///   obok ustawień dostępności, wszystko w jednym rzędzie.
 ///
@@ -42,9 +41,6 @@ class UserPanel extends ConsumerWidget {
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
     void open() => context.go(AppDestination.settings.path);
 
-    final gear = Icon(Icons.tune,
-        size: axis == Axis.vertical ? 22 : 20, color: scheme.onSurfaceVariant);
-
     final Widget content;
     if (axis == Axis.vertical) {
       content = Padding(
@@ -66,8 +62,6 @@ class UserPanel extends ConsumerWidget {
               style: (large ? text.titleMedium : text.labelLarge)
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
-            gear,
           ],
         ),
       );
@@ -88,8 +82,6 @@ class UserPanel extends ConsumerWidget {
                 style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            const SizedBox(width: 6),
-            gear,
           ],
         ),
       );

@@ -36,7 +36,7 @@ enum AppDestination {
   integrations('/advanced/integrations', Icons.hub_outlined, Icons.hub),
   automations('/advanced/automations', Icons.bolt_outlined, Icons.bolt),
   history('/history', Icons.history_outlined, Icons.history),
-  settings('/settings', Icons.tune_outlined, Icons.tune);
+  settings('/settings', Icons.settings_outlined, Icons.settings);
 
   const AppDestination(this.path, this.icon, this.selectedIcon);
   final String path;
