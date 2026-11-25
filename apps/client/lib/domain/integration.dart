@@ -7,6 +7,9 @@ import '../l10n/gen/app_localizations.dart';
 enum IntegrationProvider {
   supla('Supla', Color(0xFF1F9A55), Icons.bolt, available: true),
   ewelink('eWeLink', Color(0xFF1E88E5), Icons.power, available: false),
+  // Kamery i rejestratory — w przygotowaniu (konektory w Hubie).
+  imou('Imou', Color(0xFF2B2B2B), Icons.videocam_outlined, available: false),
+  hikvision('Hikvision', Color(0xFFD71820), Icons.videocam_outlined, available: false),
   demo('Demo', Color(0xFF6B4FBB), Icons.science_outlined, available: true);
 
   const IntegrationProvider(this.displayName, this.color, this.icon,
@@ -21,6 +24,8 @@ enum IntegrationProvider {
   String description(AppLocalizations l) => switch (this) {
         supla => l.integrationSuplaDesc,
         ewelink => l.integrationEwelinkDesc,
+        imou => l.integrationImouDesc,
+        hikvision => l.integrationHikvisionDesc,
         demo => l.integrationDemoDesc,
       };
 }

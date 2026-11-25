@@ -443,6 +443,8 @@ class _HeroPanel extends StatelessWidget {
                   for (final (name, provider) in const [
                     ('Supla', IntegrationProvider.supla),
                     ('eWeLink', IntegrationProvider.ewelink),
+                    ('Imou', IntegrationProvider.imou),
+                    ('Hikvision', IntegrationProvider.hikvision),
                     ('AI', null),
                   ])
                     Column(

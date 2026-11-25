@@ -13,6 +13,8 @@ class ProviderLogo extends StatelessWidget {
 
   static const _suplaAsset = 'assets/integrations/supla.svg';
   static const _ewelinkAsset = 'assets/integrations/ewelink.png';
+  static const _imouAsset = 'assets/integrations/imou.svg';
+  static const _hikvisionAsset = 'assets/integrations/hikvision.svg';
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,17 @@ class ProviderLogo extends StatelessWidget {
           _ewelinkAsset,
           fit: BoxFit.cover,
           filterQuality: FilterQuality.medium,
+        ),
+      // Imou i Hikvision: znak na białym tle (logo z Simple Icons / Dashboard Icons).
+      IntegrationProvider.imou || IntegrationProvider.hikvision => ColoredBox(
+          color: Colors.white,
+          child: Padding(
+            padding: EdgeInsets.all(size * (provider == IntegrationProvider.imou ? 0.12 : 0.2)),
+            child: SvgPicture.asset(
+              provider == IntegrationProvider.imou ? _imouAsset : _hikvisionAsset,
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
       IntegrationProvider.demo => ColoredBox(
           color: provider.color,

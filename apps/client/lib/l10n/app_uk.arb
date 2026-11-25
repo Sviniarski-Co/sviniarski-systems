@@ -448,5 +448,7 @@
   "historyAutomationUpdated": "Змінено автоматизацію «{name}»",
   "historyAutomationDeleted": "Видалено автоматизацію «{name}»",
   "historyAutomationEnabled": "Увімкнено автоматизацію «{name}»",
-  "historyAutomationDisabled": "Вимкнено автоматизацію «{name}»"
+  "historyAutomationDisabled": "Вимкнено автоматизацію «{name}»",
+  "integrationImouDesc": "Камери та реєстратори Imou: перегляд наживо й знімок на плитці брами чи гаража.",
+  "integrationHikvisionDesc": "Камери та реєстратори Hikvision (Hik-Connect): перегляд наживо й знімок під час керування брамою."
 }

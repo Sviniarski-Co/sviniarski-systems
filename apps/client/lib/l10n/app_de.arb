@@ -448,5 +448,7 @@
   "historyAutomationUpdated": "Automation „{name}“ geändert",
   "historyAutomationDeleted": "Automation „{name}“ gelöscht",
   "historyAutomationEnabled": "Automation „{name}“ aktiviert",
-  "historyAutomationDisabled": "Automation „{name}“ deaktiviert"
+  "historyAutomationDisabled": "Automation „{name}“ deaktiviert",
+  "integrationImouDesc": "Imou-Kameras und Rekorder: Livebild und Schnappschuss auf der Tor- oder Garagenkachel.",
+  "integrationHikvisionDesc": "Hikvision-Kameras und Rekorder (Hik-Connect): Livebild und Schnappschuss beim Steuern des Tors."
 }

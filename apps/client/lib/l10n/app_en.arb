@@ -448,5 +448,7 @@
   "historyAutomationUpdated": "Automation “{name}” changed",
   "historyAutomationDeleted": "Automation “{name}” deleted",
   "historyAutomationEnabled": "Automation “{name}” turned on",
-  "historyAutomationDisabled": "Automation “{name}” turned off"
+  "historyAutomationDisabled": "Automation “{name}” turned off",
+  "integrationImouDesc": "Imou cameras and recorders: live view and a snapshot on the gate or garage tile.",
+  "integrationHikvisionDesc": "Hikvision cameras and recorders (Hik-Connect): live view and a snapshot while you operate the gate."
 }

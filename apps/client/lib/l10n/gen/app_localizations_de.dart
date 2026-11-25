@@ -1584,4 +1584,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String historyAutomationDisabled(String name) {
     return 'Automation „$name“ deaktiviert';
   }
+
+  @override
+  String get integrationImouDesc =>
+      'Imou-Kameras und Rekorder: Livebild und Schnappschuss auf der Tor- oder Garagenkachel.';
+
+  @override
+  String get integrationHikvisionDesc =>
+      'Hikvision-Kameras und Rekorder (Hik-Connect): Livebild und Schnappschuss beim Steuern des Tors.';
 }

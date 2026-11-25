@@ -1572,4 +1572,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyAutomationDisabled(String name) {
     return 'Automation “$name” turned off';
   }
+
+  @override
+  String get integrationImouDesc =>
+      'Imou cameras and recorders: live view and a snapshot on the gate or garage tile.';
+
+  @override
+  String get integrationHikvisionDesc =>
+      'Hikvision cameras and recorders (Hik-Connect): live view and a snapshot while you operate the gate.';
 }
