@@ -1,0 +1,130 @@
+# Testy przy każdym pushu i pull requeście; wdrożenie na Cloudflare po pushu
+# na main — tylko tych części, które się zmieniły:
+#   apps/client/**          → aplikacja (Cloudflare Pages: systems.sviniarskico.com)
+#   services/hub/**         → Hub (Workers: hub.sviniarskico.com)
+#   sites/**                → strona firmy (Workers: sviniarskico.com)
+#   services/mail-worker/** → poczta kontakt@ (Email Worker)
+# Ręcznie (Actions → Deploy → Run workflow) wdraża wszystko.
+#
+# Wymaga: sekretu CLOUDFLARE_API_TOKEN oraz zmiennych CLOUDFLARE_ACCOUNT_ID,
+# SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, HUB_URL (Settings → Secrets and variables → Actions).
+# Migracje bazy (supabase/migrations) uruchamia się ręcznie w SQL Editorze.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      client: ${{ steps.f.outputs.client }}
+      hub: ${{ steps.f.outputs.hub }}
+      site: ${{ steps.f.outputs.site }}
+      mail: ${{ steps.f.outputs.mail }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            client: ['apps/client/**']
+            hub: ['services/hub/**']
+            site: ['sites/**']
+            mail: ['services/mail-worker/**']
+
+  hub:
+    needs: changes
+    if: needs.changes.outputs.hub == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services/hub/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Deploy Hub
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+  client:
+    needs: changes
+    if: needs.changes.outputs.client == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build web
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: >
+          flutter build web --release
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          --dart-define=HUB_URL=${{ vars.HUB_URL }}
+      - name: Deploy app (Cloudflare Pages)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npx --yes wrangler@4 pages deploy build/web --project-name sviniarski-systems --branch main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+  mail:
+    needs: changes
+    if: needs.changes.outputs.mail == 'true' || needs.changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services/mail-worker/package-lock.json
+      - run: npm ci
+        working-directory: services/mail-worker
+      - run: npm test
+        working-directory: services/mail-worker
+      - name: Deploy mail worker
+        if: (needs.changes.outputs.mail == 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: services/mail-worker
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # Strona firmy używa Wranglera z services/mail-worker (jedna wersja w repo).
+      - name: Deploy company site
+        if: (needs.changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: sites
+        run: npx --prefix ../services/mail-worker wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

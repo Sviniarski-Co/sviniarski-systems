@@ -443,5 +443,10 @@
   "voiceSpeak": "Befehl sprechen",
   "voiceStop": "Zuhören beenden",
   "voiceRepliesOn": "Antworten vorlesen",
-  "voiceRepliesOff": "Antworten nicht vorlesen"
+  "voiceRepliesOff": "Antworten nicht vorlesen",
+  "historyAutomationCreated": "Automation „{name}“ erstellt",
+  "historyAutomationUpdated": "Automation „{name}“ geändert",
+  "historyAutomationDeleted": "Automation „{name}“ gelöscht",
+  "historyAutomationEnabled": "Automation „{name}“ aktiviert",
+  "historyAutomationDisabled": "Automation „{name}“ deaktiviert"
 }

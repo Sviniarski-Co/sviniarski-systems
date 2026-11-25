@@ -24,7 +24,7 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Usługa Windows `Cloudflared` (stary tunel) odinstalowana z komputera.
 - [x] Tunel `sviniarski-hub` usunięty w Cloudflare (Networking → Tunnels).
 - [x] Aplikacja webowa na Cloudflare Pages → `https://systems.sviniarskico.com` (na razie ręczny upload `apps/client/build/web`).
-- [ ] Automatyczne wdrażanie aplikacji: GitHub Actions → `flutter build web` → Cloudflare Pages (zamiast ręcznego uploadu).
+- [x] Automatyczne wdrażanie: GitHub Actions (`.github/workflows/deploy.yml`) — testy przy każdym pushu, wdrożenie zmienionych części po pushu na `main` (aplikacja, Hub, strona, poczta). Migracje SQL nadal ręcznie.
 - [x] Strona firmy `sviniarskico.com` i `www` — Cloudflare Workers (statyczne pliki), wdrożenie: `cd sites && npx wrangler deploy`.
 - [x] Maile na `kontakt@` jako estetyczne powiadomienie (`services/mail-worker`, Email Routing → Worker `sviniarski-mail`).
 - [ ] Polityka prywatności (`sviniarskico.com/privacy`) → publikacja logowania Google dla wszystkich.

@@ -443,5 +443,10 @@
   "voiceSpeak": "Speak a command",
   "voiceStop": "Stop listening",
   "voiceRepliesOn": "Read replies aloud",
-  "voiceRepliesOff": "Stop reading replies"
+  "voiceRepliesOff": "Stop reading replies",
+  "historyAutomationCreated": "Automation “{name}” created",
+  "historyAutomationUpdated": "Automation “{name}” changed",
+  "historyAutomationDeleted": "Automation “{name}” deleted",
+  "historyAutomationEnabled": "Automation “{name}” turned on",
+  "historyAutomationDisabled": "Automation “{name}” turned off"
 }

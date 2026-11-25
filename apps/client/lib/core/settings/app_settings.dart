@@ -6,12 +6,14 @@ import '../theme/brand.dart';
 
 enum AppThemeMode { system, light, dark, black }
 
-/// Ustawienia wyglądu i dostępności. Zapisywane lokalnie na urządzeniu
-/// (każde urządzenie może mieć inny rozmiar tekstu czy kontrast).
+/// Ustawienia wyglądu i dostępności. Należą do konta: zapisują się w profilu
+/// i wracają po zalogowaniu na dowolnym urządzeniu (preferences_sync.dart).
+/// Na urządzeniu zostaje kopia, żeby ekran logowania wyglądał jak ostatnio.
+/// Nowe konto startuje w trybie jasnym.
 @immutable
 class AppSettings {
   const AppSettings({
-    this.themeMode = AppThemeMode.system,
+    this.themeMode = AppThemeMode.light,
     this.accent = AccentColor.copper,
     this.textScale = 1.0,
     this.underlineLinks = false,
@@ -106,7 +108,7 @@ class SettingsController extends Notifier<AppSettings> {
     final localeCode = p.getString(_kLocale);
     return AppSettings(
       themeMode: AppThemeMode.values.asNameMap()[p.getString(_kTheme)] ??
-          AppThemeMode.system,
+          AppThemeMode.light,
       accent: AccentColor.values.asNameMap()[p.getString(_kAccent)] ??
           AccentColor.copper,
       textScale: p.getDouble(_kScale) ?? 1.0,

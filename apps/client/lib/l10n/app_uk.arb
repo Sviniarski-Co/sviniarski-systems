@@ -443,5 +443,10 @@
   "voiceSpeak": "Скажіть команду",
   "voiceStop": "Припинити слухати",
   "voiceRepliesOn": "Читати відповіді вголос",
-  "voiceRepliesOff": "Не читати відповіді"
+  "voiceRepliesOff": "Не читати відповіді",
+  "historyAutomationCreated": "Створено автоматизацію «{name}»",
+  "historyAutomationUpdated": "Змінено автоматизацію «{name}»",
+  "historyAutomationDeleted": "Видалено автоматизацію «{name}»",
+  "historyAutomationEnabled": "Увімкнено автоматизацію «{name}»",
+  "historyAutomationDisabled": "Вимкнено автоматизацію «{name}»"
 }

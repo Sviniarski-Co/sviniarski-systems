@@ -55,6 +55,16 @@ String describeActivity(AppLocalizations l, ActivityEvent e, Map<String, Device>
     case 'automation_run':
       final failed = (e.payload['failed'] as num?)?.toInt() ?? 0;
       return failed == 0 ? l.historyAutomationRun(name) : l.historyAutomationPartial(name, failed);
+    case 'automation_created':
+      return l.historyAutomationCreated(name);
+    case 'automation_updated':
+      return l.historyAutomationUpdated(name);
+    case 'automation_deleted':
+      return l.historyAutomationDeleted(name);
+    case 'automation_enabled':
+      return l.historyAutomationEnabled(name);
+    case 'automation_disabled':
+      return l.historyAutomationDisabled(name);
     case 'state_changed':
       return '$device: ${_stateLabel(l, e.str('key') ?? '', e.payload['value'] == true)}';
     case 'online_changed':
@@ -111,8 +121,12 @@ IconData activityIcon(ActivityEvent e, Map<String, Device> devices) {
       return e.payload['value'] == true ? Icons.wifi : Icons.wifi_off;
     case 'scene_run' || 'scene_created' || 'scene_updated' || 'scene_deleted':
       return Icons.auto_awesome_outlined;
-    case 'automation_run':
+    case 'automation_run' || 'automation_created' || 'automation_updated' || 'automation_deleted':
       return Icons.bolt_outlined;
+    case 'automation_enabled':
+      return Icons.toggle_on_outlined;
+    case 'automation_disabled':
+      return Icons.toggle_off_outlined;
     case 'room_created' || 'room_renamed' || 'room_deleted':
       return Icons.meeting_room_outlined;
     case 'device_renamed' || 'device_moved':
