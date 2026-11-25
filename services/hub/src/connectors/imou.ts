@@ -81,6 +81,9 @@ export class ImouClient {
     private readonly userToken?: string,
   ) {}
 
+  /** Opcjonalny zapis diagnostyki odpowiedzi (do logów Huba). */
+  onDiagnostics?: (info: Record<string, unknown>) => void;
+
   private async call<T>(method: string, params: Record<string, unknown>): Promise<T> {
     const time = Math.floor(Date.now() / 1000);
     const nonce = randomUUID();
@@ -158,6 +161,14 @@ export class ImouClient {
         pageSize: 50,
         source: 'bindAndShare',
       });
+      // Diagnostyka (bez danych prywatnych): jakie pola i ile urządzeń zwraca Imou.
+      if (page === 1) {
+        this.onDiagnostics?.({
+          keys: Object.keys((data ?? {}) as object),
+          count: Array.isArray(data?.deviceList) ? data.deviceList.length : -1,
+          deviceKeys: Object.keys((data?.deviceList?.[0] ?? {}) as object).slice(0, 25),
+        });
+      }
       const list = data?.deviceList ?? [];
       for (const d of list) {
         const channels = d.channelList?.length ? d.channelList : [{ channelId: '0', channelName: d.deviceName }];

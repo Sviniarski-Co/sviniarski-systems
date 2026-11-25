@@ -246,6 +246,7 @@ export function createApp({ limiter }: AppOptions) {
     const { imou } = c.get('hub');
     if (!imou.isConfigured()) throw new HttpError(503, 'provider_not_configured');
     try {
+      imou.client.onDiagnostics = (info) => log.info('imou device list', info);
       return c.json({ cameras: await imou.client.listCameras() });
     } catch (e) {
       log.warn('imou list failed', { code: (e as { code?: string }).code, message: e instanceof Error ? e.message : String(e) });
