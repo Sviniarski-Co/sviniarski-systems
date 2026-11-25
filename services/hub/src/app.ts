@@ -22,6 +22,14 @@ import { demoBackfill } from './sampler.ts';
 import { mfaSatisfied, tokenUsedPassword } from './mfa.ts';
 import { avatarCandidates, downloadAvatar } from './avatar.ts';
 
+/** Typ obrazu po pierwszych bajtach (JPEG / PNG / WebP); null = to nie obraz. */
+export function imageType(b: Uint8Array): string | null {
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45) return 'image/webp';
+  return null;
+}
+
 /**
  * Zależności Huba — budowane raz na izolat z konfiguracji (env), i to
  * leniwie: klient Supabase, sejf i konektory powstają przy pierwszym użyciu.
@@ -327,16 +335,22 @@ export function createApp({ limiter }: AppOptions) {
       log.warn('imou snapshot failed', { code });
       throw new HttpError(code === 'DV1007' || code === 'DV1020' ? 409 : 502, code === 'DV1007' || code === 'DV1020' ? 'camera_offline' : 'snapshot_failed');
     }
-    // Plik bywa dostępny chwilę po zrobieniu zdjęcia — kilka krótkich prób.
-    for (let attempt = 0; attempt < 4; attempt++) {
+    // Imou wgrywa zdjęcie kilka sekund po wywołaniu — próbujemy do ~8 s.
+    // Typ rozpoznajemy po zawartości (serwer plików bywa „octet-stream”).
+    let last: { status?: number; type?: string; bytes?: number } = {};
+    for (let attempt = 0; attempt < 8; attempt++) {
       const img = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
-      if (img?.ok && (img.headers.get('content-type') ?? '').startsWith('image/')) {
-        return new Response(img.body, {
-          headers: { 'content-type': img.headers.get('content-type')!, 'cache-control': 'no-store' },
-        });
+      if (img?.ok) {
+        const bytes = new Uint8Array(await img.arrayBuffer());
+        const type = imageType(bytes);
+        if (type) return new Response(bytes, { headers: { 'content-type': type, 'cache-control': 'no-store' } });
+        last = { status: img.status, type: img.headers.get('content-type') ?? '', bytes: bytes.length };
+      } else {
+        last = { status: img?.status, type: img?.headers.get('content-type') ?? '' };
       }
-      await new Promise((r) => setTimeout(r, 600));
+      await new Promise((r) => setTimeout(r, 1000));
     }
+    log.warn('imou snapshot file not ready', last);
     throw new HttpError(504, 'snapshot_not_ready');
   });
 
