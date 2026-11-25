@@ -129,7 +129,7 @@ class DeviceDetailPage extends ConsumerWidget {
             ),
           ),
         if (d.type != DeviceType.camera && d.cameraId != null && cameras.any((c) => c.id == d.cameraId))
-          card(l.cameraImage, CameraView(cameraId: d.cameraId!)),
+          card(l.cameraImage, CameraView(cameraId: d.cameraId!, autoplay: true, controls: true, refreshEvery: const Duration(seconds: 2))),
       ],
     );
   }

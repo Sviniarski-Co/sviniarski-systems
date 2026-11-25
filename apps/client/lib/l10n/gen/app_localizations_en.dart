@@ -1594,6 +1594,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraLive => 'LIVE';
 
   @override
+  String get cameraWatchLive => 'Watch live';
+
+  @override
   String get cameraRefresh => 'Refresh image';
 
   @override

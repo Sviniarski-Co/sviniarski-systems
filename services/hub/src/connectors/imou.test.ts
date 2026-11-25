@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assignedCameras, ImouClient, ImouError, imouOAuthToken, imouSign, mapImouChannel } from './imou.ts';
+import { assignedCameras, ImouClient, ImouError, imouOAuthToken, imouSign, mapImouChannel, pickHls } from './imou.ts';
 
 test('podpis zgodny z przykładem z dokumentacji Imou', () => {
   // https://open.imoulife.com/book/05-api/01.conventions/02.sign.html
@@ -49,6 +49,18 @@ test('kamera dwuobiektywowa: nazwy z nazwą kamery, numer kanału liczbą lub te
   // Zapis przypisania: kanał „1” jako tekst musi pasować do liczby 1 od Imou.
   const chosen = await client.channels([{ deviceId: 'D0F7', channelId: '1' }]);
   assert.deepEqual(chosen.map((d) => [d.externalId, d.name]), [['D0F7:1', 'Przód – Fixed Lens']]);
+});
+
+test('HLS: wybór jakości i adresu HTTPS', () => {
+  const streams = [
+    { streamId: 0, hls: 'http://cdn/live/a/0.m3u8' },
+    { streamId: 0, hls: 'https://cdn/live/a/0.m3u8?proto=https' },
+    { streamId: 1, hls: 'http://cdn/live/a/1.m3u8', coverUrl: 'https://cdn/c.jpg' },
+  ];
+  assert.equal(pickHls(streams, 0)?.hls, 'https://cdn/live/a/0.m3u8?proto=https');
+  // SD bez wariantu HTTPS → ten sam adres po HTTPS z ?proto=https
+  assert.deepEqual(pickHls(streams.slice(2), 1), { hls: 'https://cdn/live/a/1.m3u8?proto=https', cover: 'https://cdn/c.jpg' });
+  assert.equal(pickHls([], 1), null);
 });
 
 test('kanał kamery → urządzenie „camera”', () => {

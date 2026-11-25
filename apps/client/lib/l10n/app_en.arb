@@ -455,6 +455,7 @@
   "cameraNoImage": "Could not get an image.",
   "cameraImage": "Camera image",
   "cameraLive": "LIVE",
+  "cameraWatchLive": "Watch live",
   "cameraRefresh": "Refresh image",
   "cameraShow": "Show camera image",
   "previewCamera": "Preview camera",

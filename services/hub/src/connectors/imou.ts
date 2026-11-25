@@ -80,6 +80,26 @@ export function mapImouChannel(d: ImouDevice, c: ImouChannel): UnifiedDevice {
   };
 }
 
+/**
+ * Wybór adresu HLS: żądana jakość, najlepiej HTTPS (strona jest po HTTPS).
+ * Imou podaje obok siebie warianty http://…m3u8 i https://…m3u8?proto=https.
+ */
+export function pickHls(
+  streams: Array<{ hls?: string; coverUrl?: string; streamId?: number }>,
+  streamId: number,
+): { hls: string; cover?: string } | null {
+  const withHls = streams.filter((s) => typeof s.hls === 'string' && s.hls.length > 0);
+  const ordered = [...withHls.filter((s) => s.streamId === streamId), ...withHls.filter((s) => s.streamId !== streamId)];
+  const https = ordered.find((s) => s.hls!.startsWith('https://'));
+  const chosen = https ?? ordered[0];
+  if (!chosen) return null;
+  // Brak wariantu HTTPS: ten sam adres po HTTPS z ?proto=https (format z dokumentacji Imou).
+  const hls = chosen.hls!.startsWith('https://')
+    ? chosen.hls!
+    : `${chosen.hls!.replace(/^http:\/\//, 'https://')}${chosen.hls!.includes('?') ? '&' : '?'}proto=https`;
+  return { hls, cover: chosen.coverUrl };
+}
+
 /** Token aplikacji (3 dni) — współdzielony między izolatami przez Cache API Cloudflare. */
 const memoryToken = new Map<string, { value: string; expiresAt: number }>();
 
@@ -216,6 +236,32 @@ export class ImouClient {
       }
     }
     return out;
+  }
+
+  /**
+   * Strumień na żywo (HLS) z kanału kamery: tworzy adres (bindDeviceLive),
+   * a gdy już istnieje (LV1001) — odczytuje go (getLiveStreamInfo).
+   * streamId: 0 = HD, 1 = SD. Zwraca adres HTTPS (przeglądarka nie odtworzy HTTP z HTTPS).
+   */
+  async liveStream(deviceId: string, channelId: string, streamId: 0 | 1 = 1): Promise<{ hls: string; cover?: string }> {
+    type Stream = { hls?: string; coverUrl?: string; streamId?: number };
+    let streams: Stream[] = [];
+    try {
+      const data = await this.withToken<{ streams?: Stream[] }>('bindDeviceLive', { deviceId, channelId, streamId });
+      streams = data?.streams ?? [];
+    } catch (e) {
+      if (!(e instanceof ImouError && e.code === 'LV1001')) throw e;
+    }
+    // Pełna lista (z wariantem HTTPS) jest w getLiveStreamInfo.
+    try {
+      const info = await this.withToken<{ streams?: Stream[] }>('getLiveStreamInfo', { deviceId, channelId });
+      if (info?.streams?.length) streams = info.streams;
+    } catch (e) {
+      if (!streams.length) throw e;
+    }
+    const pick = pickHls(streams, streamId);
+    if (!pick) throw new ImouError('NO_HLS', 'live_without_hls');
+    return pick;
   }
 
   /** Aktualne zdjęcie z kamery — adres pliku (ważny 7 dni). */

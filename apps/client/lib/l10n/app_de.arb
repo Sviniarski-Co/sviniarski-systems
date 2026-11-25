@@ -455,6 +455,7 @@
   "cameraNoImage": "Bild konnte nicht geladen werden.",
   "cameraImage": "Kamerabild",
   "cameraLive": "LIVE",
+  "cameraWatchLive": "Live ansehen",
   "cameraRefresh": "Bild aktualisieren",
   "cameraShow": "Kamerabild anzeigen",
   "previewCamera": "Vorschaukamera",

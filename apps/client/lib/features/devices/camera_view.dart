@@ -7,19 +7,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/home_repository.dart';
 import '../../data/hub_client.dart';
 import '../../l10n/gen/app_localizations.dart';
+import 'live_frame.dart';
 
-/// Obraz z kamery: zdjęcie pobierane przez Hub, opcjonalnie odświeżane
-/// co [refreshEvery] (np. podczas otwierania bramy), przez [stopAfter].
+/// Obraz z kamery. Na webie: podgląd na żywo (HLS przez Hub) — od razu
+/// przy [autoplay], inaczej po naciśnięciu ▶. Gdy strumień jest niedostępny
+/// (aplikacje natywne, błąd), zdjęcie odświeżane co [refreshEvery].
+/// Po [stopAfter] podgląd się zatrzymuje (oszczędność transferu).
 class CameraView extends ConsumerStatefulWidget {
   const CameraView({
     super.key,
     required this.cameraId,
+    this.autoplay = false,
+    this.controls = false,
     this.refreshEvery,
-    this.stopAfter = const Duration(seconds: 30),
+    this.stopAfter = const Duration(minutes: 3),
     this.onFinished,
   });
 
   final String cameraId;
+  final bool autoplay;
+  final bool controls;
   final Duration? refreshEvery;
   final Duration stopAfter;
   final VoidCallback? onFinished;
@@ -30,7 +37,9 @@ class CameraView extends ConsumerStatefulWidget {
 
 class _CameraViewState extends ConsumerState<CameraView> {
   Uint8List? _image;
+  String? _hls;
   bool _loading = false;
+  bool _active = false;
   String? _error;
   Timer? _timer;
   Timer? _stop;
@@ -38,18 +47,11 @@ class _CameraViewState extends ConsumerState<CameraView> {
   @override
   void initState() {
     super.initState();
-    // Pierwsze zdjęcie po zbudowaniu (tłumaczenia są wtedy dostępne).
+    // Start po zbudowaniu (tłumaczenia są wtedy dostępne).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _load();
+      if (!mounted) return;
+      if (widget.autoplay || !liveFrameSupported) _start();
     });
-    if (widget.refreshEvery != null) {
-      _timer = Timer.periodic(widget.refreshEvery!, (_) => _load());
-      _stop = Timer(widget.stopAfter, () {
-        _timer?.cancel();
-        widget.onFinished?.call();
-        if (mounted) setState(() {});
-      });
-    }
   }
 
   @override
@@ -59,7 +61,55 @@ class _CameraViewState extends ConsumerState<CameraView> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  void _start() {
+    _stop?.cancel();
+    setState(() {
+      _active = true;
+      _error = null;
+      _hls = null;
+    });
+    _stop = Timer(widget.stopAfter, _finish);
+    if (liveFrameSupported) {
+      _loadLive();
+    } else {
+      _startSnapshots();
+    }
+  }
+
+  void _finish() {
+    _timer?.cancel();
+    widget.onFinished?.call();
+    if (mounted) setState(() => _active = false);
+  }
+
+  void _startSnapshots() {
+    _loadSnapshot();
+    _timer?.cancel();
+    if (widget.refreshEvery != null) _timer = Timer.periodic(widget.refreshEvery!, (_) => _loadSnapshot());
+  }
+
+  Future<void> _loadLive() async {
+    setState(() => _loading = true);
+    final l = AppLocalizations.of(context);
+    var fallback = false;
+    try {
+      final url = await ref.read(homeRepositoryProvider).cameraLive(widget.cameraId, hd: widget.controls);
+      if (mounted) setState(() => _hls = url);
+    } on HubException catch (e) {
+      if (e.code == 'camera_offline') {
+        if (mounted) setState(() => _error = l.cameraOffline);
+      } else {
+        fallback = true; // brak strumienia → zdjęcia
+      }
+    } catch (_) {
+      fallback = true;
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+    if (fallback && mounted && _active) _startSnapshots();
+  }
+
+  Future<void> _loadSnapshot() async {
     if (_loading) return;
     setState(() => _loading = true);
     final l = AppLocalizations.of(context);
@@ -84,7 +134,24 @@ class _CameraViewState extends ConsumerState<CameraView> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final live = _timer?.isActive ?? false;
+    final playing = _active && _hls != null && _error == null;
+    final Widget content;
+    if (playing) {
+      content = liveFrame(_hls!, errorText: l.cameraNoImage, controls: widget.controls);
+    } else if (_image != null) {
+      content = Image.memory(_image!, fit: BoxFit.cover, gaplessPlayback: true);
+    } else if (_error != null) {
+      content = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+        ),
+      );
+    } else {
+      content = const Center(child: Icon(Icons.videocam_outlined, color: Colors.white38, size: 40));
+    }
+    final canPlay = liveFrameSupported && !_active && !_loading;
+    final snapshotMode = _active && !playing && _hls == null && !_loading;
     return Semantics(
       image: true,
       label: l.cameraImage,
@@ -95,43 +162,50 @@ class _CameraViewState extends ConsumerState<CameraView> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ColoredBox(color: Colors.black),
-              if (_image != null)
-                Image.memory(_image!, fit: BoxFit.cover, gaplessPlayback: true)
-              else if (_error != null)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
-                  ),
-                )
-              else
-                const Center(child: Icon(Icons.videocam_outlined, color: Colors.white38, size: 40)),
-              if (live)
+              const ColoredBox(color: Colors.black),
+              content,
+              if (playing)
                 Positioned(
                   left: 8,
                   top: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: scheme.error, borderRadius: BorderRadius.circular(999)),
-                    child: Text(l.cameraLive, style: TextStyle(color: scheme.onError, fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(color: scheme.error, borderRadius: BorderRadius.circular(999)),
+                      child: Text(
+                        l.cameraLive,
+                        style: TextStyle(color: scheme.onError, fontSize: 11, fontWeight: FontWeight.w700),
+                      ),
+                    ),
                   ),
                 ),
-              Positioned(
-                right: 4,
-                bottom: 4,
-                child: _loading
-                    ? const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-                      )
-                    : IconButton(
-                        tooltip: l.cameraRefresh,
-                        onPressed: _load,
-                        icon: const Icon(Icons.refresh, color: Colors.white),
-                        style: IconButton.styleFrom(backgroundColor: Colors.black45),
-                      ),
-              ),
+              if (canPlay)
+                Center(
+                  child: FilledButton.icon(
+                    onPressed: _start,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(l.cameraWatchLive),
+                  ),
+                ),
+              if (_loading)
+                const Center(
+                  child: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  ),
+                )
+              else if (snapshotMode || (!liveFrameSupported && !_active))
+                Positioned(
+                  right: 4,
+                  bottom: 4,
+                  child: IconButton(
+                    tooltip: l.cameraRefresh,
+                    onPressed: _active ? _loadSnapshot : _start,
+                    icon: const Icon(Icons.refresh, color: Colors.white),
+                    style: IconButton.styleFrom(backgroundColor: Colors.black45),
+                  ),
+                ),
             ],
           ),
         ),

@@ -300,6 +300,41 @@ export function createApp({ limiter }: AppOptions) {
     return c.json({ integrationId, cameras: devices.length });
   });
 
+  /** Adresy strumieni na żywo — krótki bufor, żeby nie tworzyć ich przy każdym otwarciu. */
+  const liveCache = new Map<string, { hls: string; cover?: string; at: number }>();
+
+  /**
+   * Podgląd na żywo (HLS) — tylko dla domowników. Adres strumienia daje
+   * dostęp do obrazu, więc wydajemy go wyłącznie osobom z tego domu.
+   */
+  app.get('/v1/devices/:id/live', async (c) => {
+    const { store } = services(c);
+    const { imou } = c.get('hub');
+    const userId = await requireUser(c);
+    const device = await store.device(c.req.param('id'));
+    if (!device || device.type !== 'camera') throw new HttpError(404, 'device_not_found');
+    if (!(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
+    if (device.provider !== 'imou') throw new HttpError(501, 'live_unsupported');
+    const streamId = c.req.query('quality') === 'hd' ? 0 : 1;
+    const key = `${device.id}:${streamId}`;
+    const hit = liveCache.get(key);
+    if (hit && Date.now() - hit.at < 10 * 60_000) return c.json({ hls: hit.hls, cover: hit.cover });
+
+    const [deviceId, channelId = '0'] = device.external_id.split(':');
+    try {
+      const integration = await store.integration(device.integration_id);
+      const tokens = integration ? await services(c).sync.tokensFor(integration, integration.ciphertext) : null;
+      const client = tokens && ImouConnector.isOAuth(tokens) ? imou.userClient(tokens) : imou.client;
+      const live = await client.liveStream(deviceId, channelId, streamId as 0 | 1);
+      liveCache.set(key, { ...live, at: Date.now() });
+      return c.json(live);
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      log.warn('imou live failed', { code, message: e instanceof Error ? e.message : String(e) });
+      throw new HttpError(code === 'DV1007' || code === 'DV1020' ? 409 : 502, code === 'DV1007' || code === 'DV1020' ? 'camera_offline' : `live_failed_${code ?? 'unknown'}`);
+    }
+  });
+
   /** Ostatnie zdjęcie z kamery (krótki bufor: Imou pozwala na 1 zdjęcie/s). */
   const recentSnapshots = new Map<string, { url: string; at: number }>();
 
