@@ -1578,4 +1578,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String historyAutomationDisabled(String name) {
     return 'Wyłączono automatyzację „$name”';
   }
+
+  @override
+  String get integrationImouDesc =>
+      'Kamery i rejestratory Imou: podgląd na żywo i zdjęcie na kafelku bramy czy garażu.';
+
+  @override
+  String get integrationHikvisionDesc =>
+      'Kamery i rejestratory Hikvision (Hik-Connect): podgląd na żywo i zdjęcie przy sterowaniu bramą.';
 }

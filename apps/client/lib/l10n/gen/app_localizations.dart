@@ -2795,6 +2795,18 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wyłączono automatyzację „{name}”'**
   String historyAutomationDisabled(String name);
+
+  /// No description provided for @integrationImouDesc.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kamery i rejestratory Imou: podgląd na żywo i zdjęcie na kafelku bramy czy garażu.'**
+  String get integrationImouDesc;
+
+  /// No description provided for @integrationHikvisionDesc.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kamery i rejestratory Hikvision (Hik-Connect): podgląd na żywo i zdjęcie przy sterowaniu bramą.'**
+  String get integrationHikvisionDesc;
 }
 
 class _AppLocalizationsDelegate

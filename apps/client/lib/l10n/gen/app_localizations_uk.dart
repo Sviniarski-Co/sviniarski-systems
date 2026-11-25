@@ -1578,4 +1578,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String historyAutomationDisabled(String name) {
     return 'Вимкнено автоматизацію «$name»';
   }
+
+  @override
+  String get integrationImouDesc =>
+      'Камери та реєстратори Imou: перегляд наживо й знімок на плитці брами чи гаража.';
+
+  @override
+  String get integrationHikvisionDesc =>
+      'Камери та реєстратори Hikvision (Hik-Connect): перегляд наживо й знімок під час керування брамою.';
 }
