@@ -303,14 +303,21 @@ export function createApp({ limiter }: AppOptions) {
     let tokens;
     try {
       tokens = supla.fromPersonalToken(input.token);
-    } catch {
+    } catch (e) {
+      log.warn('supla token format rejected', { message: e instanceof Error ? e.message : String(e) });
       throw new HttpError(400, 'invalid_token');
     }
     // Sprawdzamy token od razu — lepiej odrzucić go teraz niż zapisać zły.
     let devices;
     try {
       devices = await supla.listDevices(tokens);
-    } catch {
+    } catch (e) {
+      // Bez tokenu w logu: tylko serwer, kod i komunikat Supli.
+      log.warn('supla rejected token', {
+        server: String(tokens.extra?.apiUrl ?? ''),
+        status: (e as { status?: number }).status,
+        message: e instanceof Error ? e.message : String(e),
+      });
       throw new HttpError(400, 'supla_rejected_token');
     }
 
