@@ -954,5 +954,45 @@
   "voiceSpeak": "Powiedz polecenie",
   "voiceStop": "Przestań słuchać",
   "voiceRepliesOn": "Czytaj odpowiedzi na głos",
-  "voiceRepliesOff": "Nie czytaj odpowiedzi"
+  "voiceRepliesOff": "Nie czytaj odpowiedzi",
+  "historyAutomationCreated": "Utworzono automatyzację „{name}”",
+  "@historyAutomationCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAutomationUpdated": "Zmieniono automatyzację „{name}”",
+  "@historyAutomationUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAutomationDeleted": "Usunięto automatyzację „{name}”",
+  "@historyAutomationDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAutomationEnabled": "Włączono automatyzację „{name}”",
+  "@historyAutomationEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAutomationDisabled": "Wyłączono automatyzację „{name}”",
+  "@historyAutomationDisabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

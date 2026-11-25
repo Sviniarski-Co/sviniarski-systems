@@ -2765,6 +2765,36 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nie czytaj odpowiedzi'**
   String get voiceRepliesOff;
+
+  /// No description provided for @historyAutomationCreated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utworzono automatyzację „{name}”'**
+  String historyAutomationCreated(String name);
+
+  /// No description provided for @historyAutomationUpdated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono automatyzację „{name}”'**
+  String historyAutomationUpdated(String name);
+
+  /// No description provided for @historyAutomationDeleted.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunięto automatyzację „{name}”'**
+  String historyAutomationDeleted(String name);
+
+  /// No description provided for @historyAutomationEnabled.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączono automatyzację „{name}”'**
+  String historyAutomationEnabled(String name);
+
+  /// No description provided for @historyAutomationDisabled.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączono automatyzację „{name}”'**
+  String historyAutomationDisabled(String name);
 }
 
 class _AppLocalizationsDelegate

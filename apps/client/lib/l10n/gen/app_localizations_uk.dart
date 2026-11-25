@@ -1553,4 +1553,29 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get voiceRepliesOff => 'Не читати відповіді';
+
+  @override
+  String historyAutomationCreated(String name) {
+    return 'Створено автоматизацію «$name»';
+  }
+
+  @override
+  String historyAutomationUpdated(String name) {
+    return 'Змінено автоматизацію «$name»';
+  }
+
+  @override
+  String historyAutomationDeleted(String name) {
+    return 'Видалено автоматизацію «$name»';
+  }
+
+  @override
+  String historyAutomationEnabled(String name) {
+    return 'Увімкнено автоматизацію «$name»';
+  }
+
+  @override
+  String historyAutomationDisabled(String name) {
+    return 'Вимкнено автоматизацію «$name»';
+  }
 }

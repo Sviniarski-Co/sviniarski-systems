@@ -1559,4 +1559,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get voiceRepliesOff => 'Antworten nicht vorlesen';
+
+  @override
+  String historyAutomationCreated(String name) {
+    return 'Automation „$name“ erstellt';
+  }
+
+  @override
+  String historyAutomationUpdated(String name) {
+    return 'Automation „$name“ geändert';
+  }
+
+  @override
+  String historyAutomationDeleted(String name) {
+    return 'Automation „$name“ gelöscht';
+  }
+
+  @override
+  String historyAutomationEnabled(String name) {
+    return 'Automation „$name“ aktiviert';
+  }
+
+  @override
+  String historyAutomationDisabled(String name) {
+    return 'Automation „$name“ deaktiviert';
+  }
 }

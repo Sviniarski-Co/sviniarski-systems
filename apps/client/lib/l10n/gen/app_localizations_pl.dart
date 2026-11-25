@@ -1553,4 +1553,29 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get voiceRepliesOff => 'Nie czytaj odpowiedzi';
+
+  @override
+  String historyAutomationCreated(String name) {
+    return 'Utworzono automatyzację „$name”';
+  }
+
+  @override
+  String historyAutomationUpdated(String name) {
+    return 'Zmieniono automatyzację „$name”';
+  }
+
+  @override
+  String historyAutomationDeleted(String name) {
+    return 'Usunięto automatyzację „$name”';
+  }
+
+  @override
+  String historyAutomationEnabled(String name) {
+    return 'Włączono automatyzację „$name”';
+  }
+
+  @override
+  String historyAutomationDisabled(String name) {
+    return 'Wyłączono automatyzację „$name”';
+  }
 }
