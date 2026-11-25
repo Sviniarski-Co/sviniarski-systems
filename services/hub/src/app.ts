@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { corsOriginsOf, parseConfig, type Config } from './config.ts';
 import { SuplaConnector } from './connectors/supla.ts';
 import { EwelinkConnector } from './connectors/ewelink.ts';
+import { HikvisionConnector, ImouConnector } from './connectors/imou.ts';
 import { DemoConnector, demoDevices } from './connectors/demo.ts';
 import { canControl, commandSchema, runCommand } from './commands.ts';
 import { createChat, LlmError, type ChatFn } from './assistant/llm.ts';
@@ -48,10 +49,16 @@ export class Hub {
     return this.once('supla', () => new SuplaConnector(this.config));
   }
 
+  get imou(): ImouConnector {
+    return this.once('imou', () => new ImouConnector(this.config));
+  }
+
   get connectors(): Record<Provider, Connector> {
     return this.once('connectors', () => ({
       supla: this.supla,
       ewelink: new EwelinkConnector(this.config),
+      imou: this.imou,
+      hikvision: new HikvisionConnector(),
       demo: new DemoConnector(),
     }));
   }
@@ -174,10 +181,10 @@ export function createApp({ limiter }: AppOptions) {
   const requireUser = async (c: C): Promise<string> => (await requireAuthUser(c)).id;
 
   function providerParam(value: string): Provider {
-    if (value !== 'supla' && value !== 'ewelink' && value !== 'demo') {
+    if (!['supla', 'ewelink', 'imou', 'hikvision', 'demo'].includes(value)) {
       throw new HttpError(404, 'unknown_provider');
     }
-    return value;
+    return value as Provider;
   }
 
   /** Adres powrotu po OAuth musi wskazywać na naszą aplikację. */
@@ -209,6 +216,7 @@ export function createApp({ limiter }: AppOptions) {
       oauth: {
         supla: Boolean(hub.config.SUPLA_CLIENT_ID && hub.config.SUPLA_CLIENT_SECRET),
         ewelink: Boolean(hub.config.EWELINK_APP_ID && hub.config.EWELINK_APP_SECRET),
+        imou: Boolean(hub.config.IMOU_APP_ID && hub.config.IMOU_APP_SECRET),
         demo: true,
       },
       ai: Boolean(hub.config.AI_BASE_URL || (hub.config.CLOUDFLARE_ACCOUNT_ID && hub.config.CLOUDFLARE_AI_TOKEN)),
@@ -216,7 +224,115 @@ export function createApp({ limiter }: AppOptions) {
     });
   });
 
-  app.get('/v1/me', async (c) => c.json({ userId: await requireUser(c) }));
+  app.get('/v1/me', async (c) => {
+    const { store } = services(c);
+    const userId = await requireUser(c);
+    return c.json({ userId, platformAdmin: await store.isPlatformAdmin(userId) });
+  });
+
+  // ───────────────────────── Kamery (model instalatora) ─────────────────────────
+
+  async function requirePlatformAdmin(c: C) {
+    const { store } = services(c);
+    const userId = await requireUser(c);
+    if (!(await store.isPlatformAdmin(userId))) throw new HttpError(403, 'forbidden');
+    return userId;
+  }
+
+  /** Wszystkie kamery na koncie instalatora (Imou) — tylko dla administratora platformy. */
+  app.get('/v1/admin/imou/cameras', async (c) => {
+    await requirePlatformAdmin(c);
+    const { imou } = c.get('hub');
+    if (!imou.isConfigured()) throw new HttpError(503, 'provider_not_configured');
+    try {
+      return c.json({ cameras: await imou.client.listCameras() });
+    } catch (e) {
+      log.warn('imou list failed', { code: (e as { code?: string }).code, message: e instanceof Error ? e.message : String(e) });
+      throw new HttpError(502, 'imou_failed');
+    }
+  });
+
+  /**
+   * Przypisanie kamer do domu (administrator platformy, który jest też
+   * administratorem tego domu). Pusta lista = odpięcie wszystkich kamer.
+   */
+  app.post('/v1/integrations/imou/cameras', async (c) => {
+    const { store, vault } = services(c);
+    const { imou } = c.get('hub');
+    const userId = await requirePlatformAdmin(c);
+    const input = z
+      .object({
+        homeId: z.string().uuid(),
+        cameras: z.array(z.object({ deviceId: z.string().min(1).max(64), channelId: z.string().max(8).default('0') })).max(64),
+      })
+      .parse(await body(c));
+    const homeId = await store.adminHome(userId, input.homeId);
+    if (!imou.isConfigured()) throw new HttpError(503, 'provider_not_configured');
+
+    const tokens = { accessToken: 'imou', extra: { cameras: input.cameras } };
+    let devices;
+    try {
+      devices = await imou.listDevices(tokens);
+    } catch (e) {
+      log.warn('imou assign failed', { code: (e as { code?: string }).code, message: e instanceof Error ? e.message : String(e) });
+      throw new HttpError(502, 'imou_failed');
+    }
+    const integrationId = await store.saveIntegration({
+      homeId,
+      provider: 'imou',
+      userId,
+      accountLabel: 'Imou',
+      ciphertext: vault.encrypt(tokens),
+    });
+    await store.syncDevices({ id: integrationId }, devices);
+    await store.deleteDevicesExcept(integrationId, devices.map((d) => d.externalId));
+    await store.logEvent({ homeId, kind: 'integration_connected', payload: { provider: 'imou' }, actor: userId });
+    return c.json({ integrationId, cameras: devices.length });
+  });
+
+  /** Ostatnie zdjęcie z kamery (krótki bufor: Imou pozwala na 1 zdjęcie/s). */
+  const recentSnapshots = new Map<string, { url: string; at: number }>();
+
+  /**
+   * Zdjęcie z kamery przez Hub: aplikacja nie zna adresów u producenta, a
+   * przeglądarka nie blokuje obrazu (CORS). Tylko dla domowników.
+   */
+  app.get('/v1/devices/:id/snapshot', async (c) => {
+    const { store } = services(c);
+    const { imou } = c.get('hub');
+    const userId = await requireUser(c);
+    const device = await store.device(c.req.param('id'));
+    if (!device || device.type !== 'camera') throw new HttpError(404, 'device_not_found');
+    if (!(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
+    if (device.provider !== 'imou') throw new HttpError(501, 'snapshot_unsupported');
+    const [deviceId, channelId = '0'] = device.external_id.split(':');
+
+    let url: string;
+    const recent = recentSnapshots.get(device.id);
+    try {
+      if (recent && Date.now() - recent.at < 1500) {
+        url = recent.url;
+      } else {
+        url = await imou.client.snapshotUrl(deviceId, channelId);
+        recentSnapshots.set(device.id, { url, at: Date.now() });
+      }
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      log.warn('imou snapshot failed', { code });
+      throw new HttpError(code === 'DV1007' || code === 'DV1020' ? 409 : 502, code === 'DV1007' || code === 'DV1020' ? 'camera_offline' : 'snapshot_failed');
+    }
+    // Plik bywa dostępny chwilę po zrobieniu zdjęcia — kilka krótkich prób.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const img = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+      if (img?.ok && (img.headers.get('content-type') ?? '').startsWith('image/')) {
+        return new Response(img.body, {
+          headers: { 'content-type': img.headers.get('content-type')!, 'cache-control': 'no-store' },
+        });
+      }
+      await new Promise((r) => setTimeout(r, 600));
+    }
+    throw new HttpError(504, 'snapshot_not_ready');
+  });
 
   /**
    * Zdjęcie profilowe z Google / Facebooka: kopia w Storage, tylko gdy

@@ -3,7 +3,7 @@
  * Shelly, Tuya, Hue…) tłumaczy swoje API na ujednolicony model urządzeń.
  */
 
-export type Provider = 'supla' | 'ewelink' | 'demo';
+export type Provider = 'supla' | 'ewelink' | 'imou' | 'hikvision' | 'demo';
 
 export type DeviceType =
   | 'light'
@@ -22,6 +22,7 @@ export type DeviceType =
   | 'energy_meter'
   | 'counter'
   | 'sensor'
+  | 'camera'
   | 'other';
 
 export type Capability =
@@ -36,7 +37,8 @@ export type Capability =
   | 'color'
   | 'step'
   | 'counter'
-  | 'value';
+  | 'value'
+  | 'snapshot';
 
 export interface UnifiedDevice {
   externalId: string;

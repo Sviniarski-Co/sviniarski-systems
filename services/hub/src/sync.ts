@@ -20,8 +20,18 @@ export class SyncService {
     private readonly defer: (work: Promise<unknown>) => void,
   ) {}
 
-  async syncAll() {
-    const list = await this.store.activeIntegrations();
+  /**
+   * Kamery zmieniają się rzadko (nazwa, online), a każde zapytanie do Imou
+   * zjada darmowy limit (30 tys./mies.) — synchronizujemy je co 10 minut.
+   */
+  static readonly slowProviders: Partial<Record<Provider, number>> = { imou: 10 * 60_000, hikvision: 10 * 60_000 };
+
+  async syncAll(now = Date.now()) {
+    const list = (await this.store.activeIntegrations()).filter((i) => {
+      const every = SyncService.slowProviders[i.provider];
+      if (!every || !i.last_sync_at || i.status === 'error') return true;
+      return now - Date.parse(i.last_sync_at) >= every;
+    });
     await Promise.allSettled(list.map((i) => this.syncOne(i, i.ciphertext)));
     return list.length;
   }
