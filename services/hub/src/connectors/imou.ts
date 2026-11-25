@@ -54,16 +54,29 @@ interface ImouDevice {
   channelList?: ImouChannel[];
 }
 
-/** Kanał kamery → wspólny model urządzenia. */
+/**
+ * Nazwa kanału: kamera z kilkoma obiektywami (np. Cruiser Dual: „PT Lens” i
+ * „Fixed Lens”) albo rejestrator — „Przód – PT Lens”; pojedyncza — „Przód”.
+ */
+export function imouChannelName(d: ImouDevice, c: ImouChannel): string {
+  const device = d.deviceName?.trim() || d.deviceId;
+  const channel = c.channelName?.trim();
+  // Nieznana liczba kanałów (np. rejestrator) — lepiej pokazać obie nazwy.
+  const multi = (d.channelList?.length ?? 2) > 1;
+  if (!channel || channel === device) return device;
+  return multi ? `${device} – ${channel}` : device;
+}
+
+/** Kanał kamery → wspólny model urządzenia. Numer kanału zawsze jako tekst (Imou bywa niespójne). */
 export function mapImouChannel(d: ImouDevice, c: ImouChannel): UnifiedDevice {
   const status = c.channelStatus ?? d.deviceStatus;
   return {
-    externalId: `${d.deviceId}:${c.channelId}`,
-    name: c.channelName?.trim() || d.deviceName?.trim() || d.deviceId,
+    externalId: `${d.deviceId}:${String(c.channelId)}`,
+    name: imouChannelName(d, c),
     type: 'camera',
     capabilities: ['snapshot'],
     online: status === 'online',
-    state: { kind: 'camera', brand: 'imou', model: d.deviceModel ?? null, deviceId: d.deviceId, channelId: c.channelId },
+    state: { kind: 'camera', brand: 'imou', model: d.deviceModel ?? null, deviceId: d.deviceId, channelId: String(c.channelId) },
   };
 }
 
@@ -174,7 +187,7 @@ export class ImouClient {
         const channels = d.channelList?.length ? d.channelList : [{ channelId: '0', channelName: d.deviceName }];
         for (const c of channels) {
           const u = mapImouChannel(d, c);
-          out.push({ deviceId: d.deviceId, channelId: c.channelId, name: u.name, model: d.deviceModel, online: u.online });
+          out.push({ deviceId: d.deviceId, channelId: String(c.channelId), name: u.name, model: d.deviceModel, online: u.online });
         }
       }
       if (list.length < 50) break;
@@ -199,7 +212,7 @@ export class ImouClient {
       for (const d of data?.deviceList ?? []) {
         const wanted = byDevice.get(d.deviceId) ?? new Set<string>();
         const channels = d.channelList?.length ? d.channelList : [{ channelId: '0', channelName: d.deviceName }];
-        for (const c of channels) if (wanted.has(c.channelId)) out.push(mapImouChannel(d, c));
+        for (const c of channels) if (wanted.has(String(c.channelId))) out.push(mapImouChannel(d, c));
       }
     }
     return out;

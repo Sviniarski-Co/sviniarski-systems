@@ -28,13 +28,36 @@ test('OAuth klienta: wymiana kodu (Basic AK:SK, formularz) i token Ot_', async (
   await assert.rejects(() => imouOAuthToken('AK', 'SK', { grant_type: 'authorization_code', code: 'x' }, 'https://h', bad), (e) => e instanceof ImouError && e.code === 'invalid_request');
 });
 
+test('kamera dwuobiektywowa: nazwy z nazwą kamery, numer kanału liczbą lub tekstem', async () => {
+  const dev = {
+    deviceId: 'D0F7',
+    deviceName: 'Przód',
+    deviceStatus: 'online',
+    channelList: [
+      { channelId: 0 as unknown as string, channelName: 'PT Lens', channelStatus: 'online' },
+      { channelId: 1 as unknown as string, channelName: 'Fixed Lens', channelStatus: 'online' },
+    ],
+  };
+  const fakeFetch = (async (url: string) => {
+    if (url.endsWith('/accessToken')) return Response.json({ result: { code: '0', data: { accessToken: 'At_1', expireTime: 259200 } } });
+    if (url.includes('device.detail.page')) return Response.json({ result: { code: '0', data: { deviceList: [dev] } } });
+    return Response.json({ result: { code: '0', data: { deviceList: [dev] } } });
+  }) as typeof fetch;
+  const client = new ImouClient('app-dual', 's', 'https://t', fakeFetch);
+  const list = await client.listCameras();
+  assert.deepEqual(list.map((c) => [c.name, c.channelId]), [['Przód – PT Lens', '0'], ['Przód – Fixed Lens', '1']]);
+  // Zapis przypisania: kanał „1” jako tekst musi pasować do liczby 1 od Imou.
+  const chosen = await client.channels([{ deviceId: 'D0F7', channelId: '1' }]);
+  assert.deepEqual(chosen.map((d) => [d.externalId, d.name]), [['D0F7:1', 'Przód – Fixed Lens']]);
+});
+
 test('kanał kamery → urządzenie „camera”', () => {
   const d = mapImouChannel(
     { deviceId: 'ABC123', deviceName: 'Rejestrator', deviceModel: 'NVR', deviceStatus: 'online' },
     { channelId: '2', channelName: 'Wjazd', channelStatus: 'offline' },
   );
   assert.equal(d.externalId, 'ABC123:2');
-  assert.equal(d.name, 'Wjazd');
+  assert.equal(d.name, 'Rejestrator – Wjazd');
   assert.equal(d.type, 'camera');
   assert.equal(d.online, false);
 });
