@@ -450,5 +450,22 @@
   "historyAutomationEnabled": "Automation “{name}” turned on",
   "historyAutomationDisabled": "Automation “{name}” turned off",
   "integrationImouDesc": "Imou cameras and recorders: live view and a snapshot on the gate or garage tile.",
-  "integrationHikvisionDesc": "Hikvision cameras and recorders (Hik-Connect): live view and a snapshot while you operate the gate."
+  "integrationHikvisionDesc": "Hikvision cameras and recorders (Hik-Connect): live view and a snapshot while you operate the gate.",
+  "cameraOffline": "The camera is offline.",
+  "cameraNoImage": "Could not get an image.",
+  "cameraImage": "Camera image",
+  "cameraLive": "LIVE",
+  "cameraRefresh": "Refresh image",
+  "cameraShow": "Show camera image",
+  "previewCamera": "Preview camera",
+  "previewCameraHint": "After a command (e.g. open the gate) the tile shows this camera for 30 s.",
+  "previewCameraNone": "No camera",
+  "imouNotConfigured": "The Imou account is not configured in the Hub.",
+  "camerasAssigned": "Cameras assigned: {count}",
+  "assignCamerasTitle": "Cameras in this home",
+  "assignCamerasHint": "Select the cameras from your installer account that household members should see.",
+  "noInstallerCameras": "There are no cameras on the installer account. Add them in the maker’s app (e.g. Imou Life).",
+  "assignCameras": "Assign cameras",
+  "changeCameras": "Change cameras",
+  "camerasByInstaller": "Cameras are connected by your Sviniarski installer."
 }

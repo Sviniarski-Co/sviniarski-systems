@@ -1586,4 +1586,60 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get integrationHikvisionDesc =>
       'Камери та реєстратори Hikvision (Hik-Connect): перегляд наживо й знімок під час керування брамою.';
+
+  @override
+  String get cameraOffline => 'Камера офлайн.';
+
+  @override
+  String get cameraNoImage => 'Не вдалося отримати зображення.';
+
+  @override
+  String get cameraImage => 'Зображення з камери';
+
+  @override
+  String get cameraLive => 'НАЖИВО';
+
+  @override
+  String get cameraRefresh => 'Оновити зображення';
+
+  @override
+  String get cameraShow => 'Показати зображення з камери';
+
+  @override
+  String get previewCamera => 'Камера перегляду';
+
+  @override
+  String get previewCameraHint =>
+      'Після команди (напр. відкрити браму) плитка 30 с показує цю камеру.';
+
+  @override
+  String get previewCameraNone => 'Без камери';
+
+  @override
+  String get imouNotConfigured => 'Обліковий запис Imou не налаштовано в Hub.';
+
+  @override
+  String camerasAssigned(int count) {
+    return 'Призначено камер: $count';
+  }
+
+  @override
+  String get assignCamerasTitle => 'Камери в цьому будинку';
+
+  @override
+  String get assignCamerasHint =>
+      'Виберіть камери з вашого облікового запису інсталятора, які бачитимуть мешканці.';
+
+  @override
+  String get noInstallerCameras =>
+      'В обліковому записі інсталятора немає камер. Додайте їх у застосунку виробника (напр. Imou Life).';
+
+  @override
+  String get assignCameras => 'Призначити камери';
+
+  @override
+  String get changeCameras => 'Змінити камери';
+
+  @override
+  String get camerasByInstaller => 'Камери підключає інсталятор Sviniarski.';
 }

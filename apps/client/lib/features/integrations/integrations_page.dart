@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import '../shell/section_tabs.dart';
 import '../shared/labels.dart';
+import 'camera_assign_dialog.dart';
 import 'connect_dialog.dart';
 import 'provider_logo.dart';
 
@@ -73,6 +74,7 @@ class IntegrationCard extends ConsumerWidget {
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
     final provider = info.provider;
     final canManage = ref.watch(currentRoleProvider)?.canManage ?? false;
+    final isInstaller = ref.watch(platformAdminProvider).value ?? false;
     final color = hc ? scheme.primary : provider.color;
 
     final (statusLabel, statusColor) = switch (info.status) {
@@ -150,6 +152,19 @@ class IntegrationCard extends ConsumerWidget {
               Text(info.lastError!, style: text.bodySmall?.copyWith(color: scheme.error)),
             ],
             const SizedBox(height: 18),
+            // Kamery Imou przypisuje instalator (administrator platformy).
+            if (provider == IntegrationProvider.imou)
+              Align(
+                alignment: Alignment.centerRight,
+                child: isInstaller && canManage
+                    ? FilledButton.icon(
+                        onPressed: () => showImouAssignDialog(context, info.homeId.isEmpty ? (ref.read(currentHomeProvider)?.id ?? '') : info.homeId),
+                        icon: const Icon(Icons.videocam),
+                        label: Text(info.isConnected ? l.changeCameras : l.assignCameras),
+                      )
+                    : Text(l.camerasByInstaller, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              )
+            else
             Align(
               alignment: Alignment.centerRight,
               child: info.isConnected

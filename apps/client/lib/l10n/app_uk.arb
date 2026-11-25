@@ -450,5 +450,22 @@
   "historyAutomationEnabled": "Увімкнено автоматизацію «{name}»",
   "historyAutomationDisabled": "Вимкнено автоматизацію «{name}»",
   "integrationImouDesc": "Камери та реєстратори Imou: перегляд наживо й знімок на плитці брами чи гаража.",
-  "integrationHikvisionDesc": "Камери та реєстратори Hikvision (Hik-Connect): перегляд наживо й знімок під час керування брамою."
+  "integrationHikvisionDesc": "Камери та реєстратори Hikvision (Hik-Connect): перегляд наживо й знімок під час керування брамою.",
+  "cameraOffline": "Камера офлайн.",
+  "cameraNoImage": "Не вдалося отримати зображення.",
+  "cameraImage": "Зображення з камери",
+  "cameraLive": "НАЖИВО",
+  "cameraRefresh": "Оновити зображення",
+  "cameraShow": "Показати зображення з камери",
+  "previewCamera": "Камера перегляду",
+  "previewCameraHint": "Після команди (напр. відкрити браму) плитка 30 с показує цю камеру.",
+  "previewCameraNone": "Без камери",
+  "imouNotConfigured": "Обліковий запис Imou не налаштовано в Hub.",
+  "camerasAssigned": "Призначено камер: {count}",
+  "assignCamerasTitle": "Камери в цьому будинку",
+  "assignCamerasHint": "Виберіть камери з вашого облікового запису інсталятора, які бачитимуть мешканці.",
+  "noInstallerCameras": "В обліковому записі інсталятора немає камер. Додайте їх у застосунку виробника (напр. Imou Life).",
+  "assignCameras": "Призначити камери",
+  "changeCameras": "Змінити камери",
+  "camerasByInstaller": "Камери підключає інсталятор Sviniarski."
 }

@@ -1580,4 +1580,62 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get integrationHikvisionDesc =>
       'Hikvision cameras and recorders (Hik-Connect): live view and a snapshot while you operate the gate.';
+
+  @override
+  String get cameraOffline => 'The camera is offline.';
+
+  @override
+  String get cameraNoImage => 'Could not get an image.';
+
+  @override
+  String get cameraImage => 'Camera image';
+
+  @override
+  String get cameraLive => 'LIVE';
+
+  @override
+  String get cameraRefresh => 'Refresh image';
+
+  @override
+  String get cameraShow => 'Show camera image';
+
+  @override
+  String get previewCamera => 'Preview camera';
+
+  @override
+  String get previewCameraHint =>
+      'After a command (e.g. open the gate) the tile shows this camera for 30 s.';
+
+  @override
+  String get previewCameraNone => 'No camera';
+
+  @override
+  String get imouNotConfigured =>
+      'The Imou account is not configured in the Hub.';
+
+  @override
+  String camerasAssigned(int count) {
+    return 'Cameras assigned: $count';
+  }
+
+  @override
+  String get assignCamerasTitle => 'Cameras in this home';
+
+  @override
+  String get assignCamerasHint =>
+      'Select the cameras from your installer account that household members should see.';
+
+  @override
+  String get noInstallerCameras =>
+      'There are no cameras on the installer account. Add them in the maker’s app (e.g. Imou Life).';
+
+  @override
+  String get assignCameras => 'Assign cameras';
+
+  @override
+  String get changeCameras => 'Change cameras';
+
+  @override
+  String get camerasByInstaller =>
+      'Cameras are connected by your Sviniarski installer.';
 }

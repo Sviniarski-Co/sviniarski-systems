@@ -450,5 +450,22 @@
   "historyAutomationEnabled": "Automation „{name}“ aktiviert",
   "historyAutomationDisabled": "Automation „{name}“ deaktiviert",
   "integrationImouDesc": "Imou-Kameras und Rekorder: Livebild und Schnappschuss auf der Tor- oder Garagenkachel.",
-  "integrationHikvisionDesc": "Hikvision-Kameras und Rekorder (Hik-Connect): Livebild und Schnappschuss beim Steuern des Tors."
+  "integrationHikvisionDesc": "Hikvision-Kameras und Rekorder (Hik-Connect): Livebild und Schnappschuss beim Steuern des Tors.",
+  "cameraOffline": "Die Kamera ist offline.",
+  "cameraNoImage": "Bild konnte nicht geladen werden.",
+  "cameraImage": "Kamerabild",
+  "cameraLive": "LIVE",
+  "cameraRefresh": "Bild aktualisieren",
+  "cameraShow": "Kamerabild anzeigen",
+  "previewCamera": "Vorschaukamera",
+  "previewCameraHint": "Nach einem Befehl (z. B. Tor öffnen) zeigt die Kachel 30 s lang diese Kamera.",
+  "previewCameraNone": "Keine Kamera",
+  "imouNotConfigured": "Das Imou-Konto ist im Hub nicht eingerichtet.",
+  "camerasAssigned": "Kameras zugewiesen: {count}",
+  "assignCamerasTitle": "Kameras in diesem Zuhause",
+  "assignCamerasHint": "Wähle die Kameras aus deinem Installateurkonto, die die Bewohner sehen sollen.",
+  "noInstallerCameras": "Im Installateurkonto sind keine Kameras. Füge sie in der Hersteller-App hinzu (z. B. Imou Life).",
+  "assignCameras": "Kameras zuweisen",
+  "changeCameras": "Kameras ändern",
+  "camerasByInstaller": "Kameras verbindet dein Sviniarski-Installateur."
 }

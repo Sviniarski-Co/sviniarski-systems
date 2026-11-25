@@ -1586,4 +1586,60 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get integrationHikvisionDesc =>
       'Kamery i rejestratory Hikvision (Hik-Connect): podgląd na żywo i zdjęcie przy sterowaniu bramą.';
+
+  @override
+  String get cameraOffline => 'Kamera jest offline.';
+
+  @override
+  String get cameraNoImage => 'Nie udało się pobrać obrazu.';
+
+  @override
+  String get cameraImage => 'Obraz z kamery';
+
+  @override
+  String get cameraLive => 'NA ŻYWO';
+
+  @override
+  String get cameraRefresh => 'Odśwież obraz';
+
+  @override
+  String get cameraShow => 'Pokaż obraz z kamery';
+
+  @override
+  String get previewCamera => 'Kamera podglądu';
+
+  @override
+  String get previewCameraHint =>
+      'Po poleceniu (np. otwórz bramę) na kafelku przez 30 s widać obraz z tej kamery.';
+
+  @override
+  String get previewCameraNone => 'Bez kamery';
+
+  @override
+  String get imouNotConfigured => 'Konto Imou nie jest skonfigurowane w Hubie.';
+
+  @override
+  String camerasAssigned(int count) {
+    return 'Przypisano kamery: $count';
+  }
+
+  @override
+  String get assignCamerasTitle => 'Kamery w tym domu';
+
+  @override
+  String get assignCamerasHint =>
+      'Zaznacz kamery z Twojego konta instalatora, które mają być widoczne dla domowników.';
+
+  @override
+  String get noInstallerCameras =>
+      'Na koncie instalatora nie ma kamer. Dodaj je w aplikacji producenta (np. Imou Life).';
+
+  @override
+  String get assignCameras => 'Przypisz kamery';
+
+  @override
+  String get changeCameras => 'Zmień kamery';
+
+  @override
+  String get camerasByInstaller => 'Kamery podłącza instalator Sviniarski.';
 }

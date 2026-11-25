@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import '../domain/activity.dart';
 import '../domain/automation.dart';
@@ -326,6 +327,28 @@ class DemoHomeRepository extends HomeRepository {
     _integrations.remove(provider);
     _devices.removeWhere((_, d) => d.provider == provider);
     _emit();
+  }
+
+  // Kamery działają tylko z serwerem (Hub i konto instalatora).
+  @override
+  Future<bool> isPlatformAdmin() async => false;
+
+  @override
+  Future<List<InstallerCamera>> imouCameras() async => const [];
+
+  @override
+  Future<int> assignImouCameras(String homeId, List<InstallerCamera> cameras) async => 0;
+
+  @override
+  Future<Uint8List> cameraSnapshot(String cameraDeviceId) async => throw HubException(501, 'snapshot_unsupported');
+
+  @override
+  Future<void> setDeviceCamera(String deviceId, String? cameraId) async {
+    final d = _devices[deviceId];
+    if (d != null) {
+      _devices[deviceId] = cameraId == null ? d.copyWith(clearCamera: true) : d.copyWith(cameraId: cameraId);
+      _emit();
+    }
   }
 
   @override
