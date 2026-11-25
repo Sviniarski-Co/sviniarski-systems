@@ -42,7 +42,7 @@ class UserPanel extends ConsumerWidget {
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
     void open() => context.go(AppDestination.settings.path);
 
-    final gear = Icon(Icons.settings_outlined,
+    final gear = Icon(Icons.tune,
         size: axis == Axis.vertical ? 22 : 20, color: scheme.onSurfaceVariant);
 
     final Widget content;

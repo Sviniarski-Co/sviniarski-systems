@@ -31,12 +31,12 @@ enum AppDestination {
   dashboard('/', Icons.space_dashboard_outlined, Icons.space_dashboard),
   devices('/devices', Icons.devices_other_outlined, Icons.devices_other),
   rooms('/rooms', Icons.meeting_room_outlined, Icons.meeting_room),
-  advanced('/advanced', Icons.tune_outlined, Icons.tune),
+  advanced('/advanced', Icons.construction_outlined, Icons.construction),
   scenes('/advanced/scenes', Icons.auto_awesome_outlined, Icons.auto_awesome),
   integrations('/advanced/integrations', Icons.hub_outlined, Icons.hub),
   automations('/advanced/automations', Icons.bolt_outlined, Icons.bolt),
   history('/history', Icons.history_outlined, Icons.history),
-  settings('/settings', Icons.settings_outlined, Icons.settings);
+  settings('/settings', Icons.tune_outlined, Icons.tune);
 
   const AppDestination(this.path, this.icon, this.selectedIcon);
   final String path;
