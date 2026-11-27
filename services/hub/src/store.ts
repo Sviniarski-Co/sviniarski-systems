@@ -225,8 +225,10 @@ export class Store {
   }
 
   /** Komplet danych do wykresów (funkcja hub_device_charts w bazie). */
-  async charts(deviceId: string, range: '24h' | '7d' | '30d') {
-    return Store.check(await this.db.rpc('hub_device_charts', { p_device: deviceId, p_range: range }));
+  async charts(deviceId: string, range: '24h' | '7d' | '30d', end?: string) {
+    return Store.check(
+      await this.db.rpc('hub_device_charts', { p_device: deviceId, p_range: range, ...(end ? { p_now: end } : {}) }),
+    );
   }
 
   async forecast(deviceId: string) {

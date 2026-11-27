@@ -764,9 +764,14 @@ export function createApp({ limiter }: AppOptions) {
 
   app.get('/v1/devices/:id/charts', async (c) => {
     const range = z.enum(['24h', '7d', '30d']).default('24h').parse(c.req.query('range'));
+    // Wyszukiwanie po dacie: zakres kończy się w chwili `end` (nie później niż teraz).
+    const endParam = c.req.query('end');
+    const endMs = endParam ? Date.parse(endParam) : NaN;
+    if (endParam && Number.isNaN(endMs)) throw new HttpError(400, 'invalid_end');
+    const end = Number.isNaN(endMs) || endMs >= Date.now() ? undefined : new Date(endMs).toISOString();
     const { store, device } = await deviceForUser(c);
     try {
-      return c.json(await store.charts(device.id, range));
+      return c.json(await store.charts(device.id, range, end));
     } catch (e) {
       log.error('charts failed', { err: e });
       throw new HttpError(502, 'analytics_failed');

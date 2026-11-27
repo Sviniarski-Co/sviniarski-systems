@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -27,9 +29,38 @@ class DeviceCharts extends ConsumerStatefulWidget {
 class _DeviceChartsState extends ConsumerState<DeviceCharts> {
   String _range = '24h';
   String _phaseMetric = 'power';
+
+  /// Wybrany dzień (wyszukiwanie po dacie); null = do teraz.
+  DateTime? _day;
   late Future<ChartsData> _future = _load();
 
-  Future<ChartsData> _load() => ref.read(homeRepositoryProvider).fetchCharts(widget.device.id, _range);
+  /// Zakres kończy się o północy po wybranym dniu (np. 24 h = cały ten dzień).
+  Future<ChartsData> _load() => ref.read(homeRepositoryProvider).fetchCharts(
+        widget.device.id,
+        _range,
+        end: _day == null ? null : DateTime(_day!.year, _day!.month, _day!.day + 1),
+      );
+
+  Future<void> _pickDay() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _day ?? now,
+      firstDate: DateTime(now.year - 2),
+      lastDate: now,
+    );
+    if (picked == null) return;
+    final today = DateUtils.isSameDay(picked, now);
+    setState(() {
+      _day = today ? null : picked;
+      _future = _load();
+    });
+  }
+
+  void _clearDay() => setState(() {
+        _day = null;
+        _future = _load();
+      });
 
   void _setRange(String r) => setState(() {
         _range = r;
@@ -60,9 +91,21 @@ class _DeviceChartsState extends ConsumerState<DeviceCharts> {
 
     final chips = Wrap(
       spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (final (r, label) in [('24h', l.range24h), ('7d', l.range7d), ('30d', l.range30d)])
           ChoiceChip(label: Text(label), selected: _range == r, onSelected: (_) => _setRange(r)),
+        if (_day == null)
+          ActionChip(avatar: const Icon(Icons.event, size: 18), label: Text(l.chartPickDate), onPressed: _pickDay)
+        else
+          InputChip(
+            avatar: const Icon(Icons.event, size: 18),
+            label: Text(l.chartUntil(DateFormat('d.MM.yyyy').format(_day!))),
+            onPressed: _pickDay,
+            onDeleted: _clearDay,
+            deleteButtonTooltipMessage: l.chartBackToNow,
+          ),
       ],
     );
 
@@ -92,7 +135,7 @@ class _DeviceChartsState extends ConsumerState<DeviceCharts> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (data.forecast != null) card(l.forecastTitle, _ForecastView(f: data.forecast!, currency: data.currency)),
+            if (data.forecast != null && _day == null) card(l.forecastTitle, _ForecastView(f: data.forecast!, currency: data.currency)),
             card(
               l.historyTitle,
               Column(
@@ -117,7 +160,7 @@ class _DeviceChartsState extends ConsumerState<DeviceCharts> {
                     ]),
                     const SizedBox(height: 20),
                     SizedBox(
-                      height: 240,
+                      height: 280,
                       child: TimeLineChart(
                         lines: [(main, scheme.primary, null)],
                         unit: unit,
@@ -130,7 +173,7 @@ class _DeviceChartsState extends ConsumerState<DeviceCharts> {
                       Text(l.humidityChart, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: 160,
+                        height: 200,
                         child: TimeLineChart(lines: [(data.series['humidity']!, scheme.tertiary, null)], unit: '%', range: _range),
                       ),
                     ],
@@ -152,7 +195,7 @@ class _DeviceChartsState extends ConsumerState<DeviceCharts> {
                     ]),
                     const SizedBox(height: 16),
                     SizedBox(
-                      height: 220,
+                      height: 260,
                       child: TimeLineChart(
                         lines: [
                           for (final (i, color) in [(1, const Color(0xFFC17A4B)), (2, const Color(0xFF3D7DD8)), (3, const Color(0xFF2E9E5B))])
@@ -287,7 +330,8 @@ class _AnomaliesList extends StatelessWidget {
 }
 
 /// Wykres liniowy w czasie: jedna lub kilka serii, opcjonalnie z anomaliami.
-class TimeLineChart extends StatelessWidget {
+/// Można go przybliżać (przyciski, Ctrl + kółko myszy), przesuwać i wrócić do całości.
+class TimeLineChart extends StatefulWidget {
   const TimeLineChart({
     super.key,
     required this.lines,
@@ -305,7 +349,57 @@ class TimeLineChart extends StatelessWidget {
   final bool area;
 
   @override
+  State<TimeLineChart> createState() => _TimeLineChartState();
+}
+
+class _TimeLineChartState extends State<TimeLineChart> {
+  /// Widoczne okno w godzinach od początku danych; null = całość.
+  double? _lo;
+  double? _hi;
+
+  @override
+  void didUpdateWidget(TimeLineChart old) {
+    super.didUpdateWidget(old);
+    // Nowe dane (inny zakres / dzień) → widok od nowa.
+    if (!identical(old.lines.firstOrNull?.$1, widget.lines.firstOrNull?.$1) || old.range != widget.range) {
+      _lo = null;
+      _hi = null;
+    }
+  }
+
+  static double _minWidth(double maxX) => math.max(0.5, maxX / 48);
+
+  void _setWindow(double lo, double hi, double maxX) {
+    final width = (hi - lo).clamp(_minWidth(maxX), maxX);
+    final start = lo.clamp(0.0, maxX - width);
+    final full = width >= maxX - 1e-9;
+    setState(() {
+      _lo = full ? null : start;
+      _hi = full ? null : start + width;
+    });
+  }
+
+  void _zoom(double factor, double maxX, {double? at}) {
+    final lo = _lo ?? 0, hi = _hi ?? maxX;
+    final center = at ?? (lo + hi) / 2;
+    final ratio = hi - lo == 0 ? 0.5 : (center - lo) / (hi - lo);
+    final width = (hi - lo) * factor;
+    final start = center - width * ratio;
+    _setWindow(start, start + width, maxX);
+  }
+
+  void _pan(double direction, double maxX) {
+    final lo = _lo ?? 0, hi = _hi ?? maxX;
+    final shift = (hi - lo) * 0.5 * direction;
+    _setWindow(lo + shift, hi + shift, maxX);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final lines = widget.lines;
+    final unit = widget.unit;
+    final range = widget.range;
     final scheme = Theme.of(context).colorScheme;
     final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final all = [for (final l in lines) ...l.$1];
@@ -313,8 +407,12 @@ class TimeLineChart extends StatelessWidget {
     final t0 = all.map((p) => p.t.millisecondsSinceEpoch).reduce(math.min).toDouble();
     double x(DateTime t) => (t.millisecondsSinceEpoch - t0) / 3_600_000;
     final maxX = math.max(1.0, all.map((p) => x(p.t)).reduce(math.max));
-    final interval = math.max(1.0, (maxX / 5).roundToDouble());
-    final fmt = range == '24h' ? DateFormat.Hm() : DateFormat('d.MM');
+    final zoomed = _lo != null && _hi != null;
+    final lo = zoomed ? _lo! : 0.0;
+    final hi = zoomed ? math.min(_hi!, maxX) : maxX;
+    final width = hi - lo;
+    final interval = math.max(width <= 6 ? 0.5 : 1.0, (width / 5).roundToDouble());
+    final fmt = range == '24h' ? DateFormat.Hm() : (width <= 30 ? DateFormat('d.MM HH:mm') : DateFormat('d.MM'));
     String axis(double v) => unit == 'W' && v.abs() >= 1000 ? '${fmtNum(v / 1000)}k' : (v.abs() < 10 ? fmtNum(v) : v.round().toString());
     // Odstęp między przedziałami (w godzinach). Dłuższa przerwa = brak danych
     // (np. Hub nie działał): linia się urywa, zamiast rysować fałszywą krzywą.
@@ -332,6 +430,21 @@ class TimeLineChart extends StatelessWidget {
       return out;
     }
 
+    // Po przybliżeniu oś Y dopasowana do widocznych punktów.
+    double? minY, maxY;
+    if (zoomed) {
+      final visible = [
+        for (final p in all)
+          if (p.avg != null && x(p.t) >= lo - step && x(p.t) <= hi + step) p.avg!,
+      ];
+      if (visible.isNotEmpty) {
+        final a = visible.reduce(math.min), b = visible.reduce(math.max);
+        final pad = math.max((b - a) * 0.08, b.abs() * 0.02 + 0.1);
+        minY = a >= 0 ? math.max(0, a - pad) : a - pad;
+        maxY = b + pad;
+      }
+    }
+
     // Pojedynczy punkt między przerwami nie ma linii — pokazujemy go kropką.
     bool isolated(FlSpot spot, LineChartBarData bar) {
       final i = bar.spots.indexOf(spot);
@@ -339,97 +452,145 @@ class TimeLineChart extends StatelessWidget {
       return gap(i - 1) && gap(i + 1);
     }
 
+    Widget button(IconData icon, String tooltip, VoidCallback? onPressed) => IconButton(
+          icon: Icon(icon, size: 20),
+          tooltip: tooltip,
+          visualDensity: VisualDensity.compact,
+          onPressed: onPressed,
+        );
+
+    final canZoomIn = width > _minWidth(maxX) + 1e-9;
+    final toolbar = Row(
+      children: [
+        Expanded(
+          child: Wrap(spacing: 14, children: [
+            for (final l in lines.where((l) => l.$3 != null))
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 12, height: 3, color: l.$2),
+                const SizedBox(width: 6),
+                Text(l.$3!, style: small),
+              ]),
+          ]),
+        ),
+        button(Icons.chevron_left, loc.chartPanLeft, zoomed && lo > 1e-9 ? () => _pan(-1, maxX) : null),
+        button(Icons.chevron_right, loc.chartPanRight, zoomed && hi < maxX - 1e-9 ? () => _pan(1, maxX) : null),
+        button(Icons.zoom_out, loc.chartZoomOut, zoomed ? () => _zoom(2, maxX) : null),
+        button(Icons.zoom_in, loc.chartZoomIn, canZoomIn ? () => _zoom(0.5, maxX) : null),
+        button(Icons.fit_screen_outlined, loc.chartZoomReset, zoomed ? () => _setWindow(0, maxX, maxX) : null),
+      ],
+    );
+
     return Column(
       children: [
-        if (lines.any((l) => l.$3 != null))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Wrap(spacing: 14, children: [
-              for (final l in lines.where((l) => l.$3 != null))
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 12, height: 3, color: l.$2),
-                  const SizedBox(width: 6),
-                  Text(l.$3!, style: small),
-                ]),
-            ]),
-          ),
+        toolbar,
+        const SizedBox(height: 4),
         Expanded(
-          child: LineChart(
-            LineChartData(
-              minX: 0,
-              maxX: maxX,
-              gridData: FlGridData(
-                drawVerticalLine: false,
-                getDrawingHorizontalLine: (_) => FlLine(color: scheme.outlineVariant, strokeWidth: 1),
-              ),
-              borderData: FlBorderData(show: false),
-              rangeAnnotations: RangeAnnotations(verticalRangeAnnotations: [
-                for (final a in anomalies)
-                  if (x(a.end) >= 0 && x(a.start) <= maxX)
-                    VerticalRangeAnnotation(
-                      x1: math.max(0, x(a.start) - 0.1),
-                      x2: math.min(maxX, x(a.end) + 0.1),
-                      color: scheme.error.withValues(alpha: 0.18),
+          child: LayoutBuilder(
+            builder: (context, box) => Listener(
+              // Ctrl (⌘) + kółko myszy: przybliżanie w miejscu kursora.
+              onPointerSignal: (event) {
+                if (event is! PointerScrollEvent) return;
+                final keys = HardwareKeyboard.instance;
+                if (!keys.isControlPressed && !keys.isMetaPressed) return;
+                GestureBinding.instance.pointerSignalResolver.register(event, (e) {
+                  const left = 46.0; // miejsce na opisy osi Y
+                  final frac = ((event.localPosition.dx - left) / math.max(1, box.maxWidth - left)).clamp(0.0, 1.0);
+                  _zoom((e as PointerScrollEvent).scrollDelta.dy > 0 ? 1.4 : 1 / 1.4, maxX, at: lo + width * frac);
+                });
+              },
+              child: LineChart(
+                LineChartData(
+                  minX: lo,
+                  maxX: hi,
+                  minY: minY,
+                  maxY: maxY,
+                  clipData: const FlClipData.all(),
+                  gridData: FlGridData(
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (_) => FlLine(color: scheme.outlineVariant, strokeWidth: 1),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  rangeAnnotations: RangeAnnotations(verticalRangeAnnotations: [
+                    for (final a in widget.anomalies)
+                      if (x(a.end) >= lo && x(a.start) <= hi)
+                        VerticalRangeAnnotation(
+                          x1: math.max(lo, x(a.start) - 0.1),
+                          x2: math.min(hi, x(a.end) + 0.1),
+                          color: scheme.error.withValues(alpha: 0.18),
+                        ),
+                  ]),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(),
+                    rightTitles: const AxisTitles(),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 46,
+                        getTitlesWidget: (v, meta) {
+                          // Brzegi osi poza siatką nachodzą na sąsiednią etykietę.
+                          if (_offGrid(v, meta)) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Text(axis(v), style: small, textAlign: TextAlign.right),
+                          );
+                        },
+                      ),
                     ),
-              ]),
-              titlesData: FlTitlesData(
-                topTitles: const AxisTitles(),
-                rightTitles: const AxisTitles(),
-                leftTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    reservedSize: 46,
-                    getTitlesWidget: (v, meta) => Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: Text(axis(v), style: small, textAlign: TextAlign.right),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        interval: interval,
+                        reservedSize: 28,
+                        getTitlesWidget: (v, meta) {
+                          if (_offGrid(v, meta)) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(fmt.format(DateTime.fromMillisecondsSinceEpoch((t0 + v * 3_600_000).round())), style: small),
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    interval: interval,
-                    reservedSize: 28,
-                    getTitlesWidget: (v, meta) {
-                      if (v == meta.max && v % interval > interval * 0.01) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(fmt.format(DateTime.fromMillisecondsSinceEpoch((t0 + v * 3_600_000).round())), style: small),
-                      );
-                    },
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipItems: (spots) => [
+                        for (final s in spots)
+                          LineTooltipItem(
+                            '${fmtNum(s.y)} $unit\n${DateFormat('d.MM HH:mm').format(DateTime.fromMillisecondsSinceEpoch((t0 + s.x * 3_600_000).round()))}',
+                            TextStyle(color: scheme.onInverseSurface, fontWeight: FontWeight.w600),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-              lineTouchData: LineTouchData(
-                touchTooltipData: LineTouchTooltipData(
-                  getTooltipItems: (spots) => [
-                    for (final s in spots)
-                      LineTooltipItem(
-                        '${fmtNum(s.y)} $unit\n${DateFormat('d.MM HH:mm').format(DateTime.fromMillisecondsSinceEpoch((t0 + s.x * 3_600_000).round()))}',
-                        TextStyle(color: scheme.onInverseSurface, fontWeight: FontWeight.w600),
+                  lineBarsData: [
+                    for (final (pts, color, _) in lines)
+                      LineChartBarData(
+                        spots: spotsOf(pts),
+                        isCurved: true,
+                        preventCurveOverShooting: true,
+                        color: color,
+                        barWidth: 2.5,
+                        dotData: FlDotData(checkToShowDot: isolated),
+                        belowBarData: BarAreaData(show: widget.area, color: color.withValues(alpha: 0.14)),
                       ),
                   ],
                 ),
+                duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 250),
               ),
-              lineBarsData: [
-                for (final (pts, color, _) in lines)
-                  LineChartBarData(
-                    spots: spotsOf(pts),
-                    isCurved: true,
-                    preventCurveOverShooting: true,
-                    color: color,
-                    barWidth: 2.5,
-                    dotData: FlDotData(checkToShowDot: isolated),
-                    belowBarData: BarAreaData(show: area, color: color.withValues(alpha: 0.14)),
-                  ),
-              ],
             ),
-            duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 250),
           ),
         ),
       ],
     );
   }
+}
+
+/// Etykieta na brzegu osi (min/max), która nie leży na siatce co `interval`.
+bool _offGrid(double v, TitleMeta meta) {
+  if (v != meta.min && v != meta.max) return false;
+  final i = meta.appliedInterval;
+  final r = (v / i) - (v / i).roundToDouble();
+  return r.abs() > 0.01;
 }
 
 AxisTitles _bottomLabels(List<String> labels, TextStyle? style, {int every = 1}) => AxisTitles(

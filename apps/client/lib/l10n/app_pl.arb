@@ -1009,6 +1009,26 @@
   "cameraNoImage": "Nie udało się pobrać obrazu.",
   "cameraImage": "Obraz z kamery",
   "cameraLive": "NA ŻYWO",
+  "chartPickDate": "Wybierz dzień",
+  "chartUntil": "Do {date}",
+  "@chartUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chartBackToNow": "Wróć do teraz",
+  "chartZoomIn": "Przybliż (Ctrl + kółko myszy)",
+  "chartZoomOut": "Oddal",
+  "chartZoomReset": "Cały zakres",
+  "chartPanLeft": "Wcześniej",
+  "chartPanRight": "Później",
+  "layoutEdit": "Edytuj układ",
+  "layoutDone": "Gotowe",
+  "layoutReset": "Przywróć domyślny",
+  "layoutResize": "Zmień rozmiar kafelka",
+  "layoutHint": "Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.",
   "cameraWatchLive": "Oglądaj na żywo",
   "cameraRefresh": "Odśwież obraz",
   "cameraShow": "Pokaż obraz z kamery",

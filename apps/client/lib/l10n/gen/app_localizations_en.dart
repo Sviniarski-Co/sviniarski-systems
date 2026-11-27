@@ -1599,6 +1599,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraLive => 'LIVE';
 
   @override
+  String get chartPickDate => 'Pick a day';
+
+  @override
+  String chartUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get chartBackToNow => 'Back to now';
+
+  @override
+  String get chartZoomIn => 'Zoom in (Ctrl + mouse wheel)';
+
+  @override
+  String get chartZoomOut => 'Zoom out';
+
+  @override
+  String get chartZoomReset => 'Whole range';
+
+  @override
+  String get chartPanLeft => 'Earlier';
+
+  @override
+  String get chartPanRight => 'Later';
+
+  @override
+  String get layoutEdit => 'Edit layout';
+
+  @override
+  String get layoutDone => 'Done';
+
+  @override
+  String get layoutReset => 'Restore default';
+
+  @override
+  String get layoutResize => 'Resize tile';
+
+  @override
+  String get layoutHint =>
+      'Drag a tile anywhere. The bottom-right corner changes its size. The layout is saved to your account.';
+
+  @override
   String get cameraWatchLive => 'Watch live';
 
   @override

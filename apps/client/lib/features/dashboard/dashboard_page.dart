@@ -7,7 +7,7 @@ import '../../core/router.dart';
 import '../../data/account_repository.dart';
 import '../../data/home_context.dart';
 import '../../domain/device.dart';
-import '../devices/device_tile.dart';
+import 'dashboard_canvas.dart';
 import '../rooms/rooms_page.dart';
 import '../scenes/scenes_page.dart';
 import '../../domain/integration.dart';
@@ -73,11 +73,21 @@ class DashboardPage extends ConsumerWidget {
           const SizedBox(height: 32),
         ],
         if (featured.isNotEmpty) ...[
-          sectionHeader(
-            favorites.isNotEmpty ? l.favoritesTitle : l.yourDevices,
-            onMore: () => context.go(AppDestination.devices.path),
+          // Własny układ kafelków (siatka z przyciąganiem), zapisany na koncie.
+          DashboardCanvas(
+            devices: featured,
+            header: Row(
+              children: [
+                Flexible(
+                  child: Semantics(
+                    header: true,
+                    child: Text(favorites.isNotEmpty ? l.favoritesTitle : l.yourDevices, style: text.headlineSmall),
+                  ),
+                ),
+                TextButton(onPressed: () => context.go(AppDestination.devices.path), child: Text(l.seeAll)),
+              ],
+            ),
           ),
-          DeviceGrid(devices: featured),
           const SizedBox(height: 32),
         ],
         if (devices.isEmpty) ...[

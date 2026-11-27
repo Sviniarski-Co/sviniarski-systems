@@ -16,8 +16,11 @@ import '../integrations/provider_logo.dart';
 /// Kafelek urządzenia. Kontrolki zależą od typu, nie od marki –
 /// przekaźnik Supli i Sonoff wyglądają i działają tak samo.
 class DeviceTile extends ConsumerWidget {
-  const DeviceTile({super.key, required this.device});
+  const DeviceTile({super.key, required this.device, this.fill = false});
   final Device device;
+
+  /// Kafelek wypełnia zadane pole (układ na Pulpicie); nadmiar treści się przewija.
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,7 +162,15 @@ class DeviceTile extends ConsumerWidget {
               ? () => send(const DeviceCommand.toggle())
               : () => context.go('/devices/${d.id}'),
           onLongPress: () => context.go('/devices/${d.id}'),
-          child: Padding(padding: const EdgeInsets.all(16), child: body),
+          child: fill
+              ? SizedBox.expand(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    physics: const ClampingScrollPhysics(),
+                    child: body,
+                  ),
+                )
+              : Padding(padding: const EdgeInsets.all(16), child: body),
         ),
       ),
     );

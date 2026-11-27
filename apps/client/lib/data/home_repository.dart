@@ -93,7 +93,8 @@ abstract class HomeRepository {
 
   /// Wszystkie dane do wykresów urządzenia (serwis analityki przez Hub).
   /// [range]: '24h', '7d' albo '30d'.
-  Future<ChartsData> fetchCharts(String deviceId, String range);
+  /// [end]: koniec zakresu (wyszukiwanie po dacie); brak = do teraz.
+  Future<ChartsData> fetchCharts(String deviceId, String range, {DateTime? end});
 
   /// Historia domu z ostatnich [days] dni, najnowsze wpisy pierwsze, na żywo.
   Stream<List<ActivityEvent>> watchActivity(String homeId, {int days = 7});
@@ -396,8 +397,12 @@ class SupabaseHomeRepository extends HomeRepository {
       }).eq('id', d.id);
 
   @override
-  Future<ChartsData> fetchCharts(String deviceId, String range) async =>
-      ChartsData.fromJson(await _hub.get('/v1/devices/$deviceId/charts', {'range': range}));
+  Future<ChartsData> fetchCharts(String deviceId, String range, {DateTime? end}) async => ChartsData.fromJson(
+        await _hub.get('/v1/devices/$deviceId/charts', {
+          'range': range,
+          if (end != null) 'end': end.toUtc().toIso8601String(),
+        }),
+      );
 
   // ───────── Pokoje ─────────
 
