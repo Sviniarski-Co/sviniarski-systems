@@ -2838,6 +2838,84 @@ abstract class AppLocalizations {
   /// **'NA ŻYWO'**
   String get cameraLive;
 
+  /// No description provided for @chartPickDate.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz dzień'**
+  String get chartPickDate;
+
+  /// No description provided for @chartUntil.
+  ///
+  /// In pl, this message translates to:
+  /// **'Do {date}'**
+  String chartUntil(String date);
+
+  /// No description provided for @chartBackToNow.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wróć do teraz'**
+  String get chartBackToNow;
+
+  /// No description provided for @chartZoomIn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przybliż (Ctrl + kółko myszy)'**
+  String get chartZoomIn;
+
+  /// No description provided for @chartZoomOut.
+  ///
+  /// In pl, this message translates to:
+  /// **'Oddal'**
+  String get chartZoomOut;
+
+  /// No description provided for @chartZoomReset.
+  ///
+  /// In pl, this message translates to:
+  /// **'Cały zakres'**
+  String get chartZoomReset;
+
+  /// No description provided for @chartPanLeft.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wcześniej'**
+  String get chartPanLeft;
+
+  /// No description provided for @chartPanRight.
+  ///
+  /// In pl, this message translates to:
+  /// **'Później'**
+  String get chartPanRight;
+
+  /// No description provided for @layoutEdit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj układ'**
+  String get layoutEdit;
+
+  /// No description provided for @layoutDone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gotowe'**
+  String get layoutDone;
+
+  /// No description provided for @layoutReset.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przywróć domyślny'**
+  String get layoutReset;
+
+  /// No description provided for @layoutResize.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień rozmiar kafelka'**
+  String get layoutResize;
+
+  /// No description provided for @layoutHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.'**
+  String get layoutHint;
+
   /// No description provided for @cameraWatchLive.
   ///
   /// In pl, this message translates to:

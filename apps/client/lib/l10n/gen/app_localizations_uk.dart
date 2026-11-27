@@ -1605,6 +1605,48 @@ class AppLocalizationsUk extends AppLocalizations {
   String get cameraLive => 'НАЖИВО';
 
   @override
+  String get chartPickDate => 'Вибрати день';
+
+  @override
+  String chartUntil(String date) {
+    return 'До $date';
+  }
+
+  @override
+  String get chartBackToNow => 'Повернутися до зараз';
+
+  @override
+  String get chartZoomIn => 'Збільшити (Ctrl + коліщатко миші)';
+
+  @override
+  String get chartZoomOut => 'Зменшити';
+
+  @override
+  String get chartZoomReset => 'Увесь діапазон';
+
+  @override
+  String get chartPanLeft => 'Раніше';
+
+  @override
+  String get chartPanRight => 'Пізніше';
+
+  @override
+  String get layoutEdit => 'Змінити розташування';
+
+  @override
+  String get layoutDone => 'Готово';
+
+  @override
+  String get layoutReset => 'Відновити типове';
+
+  @override
+  String get layoutResize => 'Змінити розмір плитки';
+
+  @override
+  String get layoutHint =>
+      'Перетягніть плитку в будь-яке місце. Правий нижній кут змінює розмір. Розташування зберігається у вашому обліковому записі.';
+
+  @override
   String get cameraWatchLive => 'Дивитися наживо';
 
   @override

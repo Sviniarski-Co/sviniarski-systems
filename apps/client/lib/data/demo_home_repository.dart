@@ -131,10 +131,10 @@ class DemoHomeRepository extends HomeRepository {
   }
 
   @override
-  Future<ChartsData> fetchCharts(String deviceId, String range) async {
+  Future<ChartsData> fetchCharts(String deviceId, String range, {DateTime? end}) async {
     final d = _devices[deviceId];
     if (d == null) return ChartsData(range: range);
-    return demoCharts(d, range, DateTime.now());
+    return demoCharts(d, range, end ?? DateTime.now());
   }
 
   @override

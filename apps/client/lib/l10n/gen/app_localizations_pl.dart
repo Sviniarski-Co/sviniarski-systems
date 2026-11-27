@@ -1605,6 +1605,48 @@ class AppLocalizationsPl extends AppLocalizations {
   String get cameraLive => 'NA ŻYWO';
 
   @override
+  String get chartPickDate => 'Wybierz dzień';
+
+  @override
+  String chartUntil(String date) {
+    return 'Do $date';
+  }
+
+  @override
+  String get chartBackToNow => 'Wróć do teraz';
+
+  @override
+  String get chartZoomIn => 'Przybliż (Ctrl + kółko myszy)';
+
+  @override
+  String get chartZoomOut => 'Oddal';
+
+  @override
+  String get chartZoomReset => 'Cały zakres';
+
+  @override
+  String get chartPanLeft => 'Wcześniej';
+
+  @override
+  String get chartPanRight => 'Później';
+
+  @override
+  String get layoutEdit => 'Edytuj układ';
+
+  @override
+  String get layoutDone => 'Gotowe';
+
+  @override
+  String get layoutReset => 'Przywróć domyślny';
+
+  @override
+  String get layoutResize => 'Zmień rozmiar kafelka';
+
+  @override
+  String get layoutHint =>
+      'Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.';
+
+  @override
   String get cameraWatchLive => 'Oglądaj na żywo';
 
   @override

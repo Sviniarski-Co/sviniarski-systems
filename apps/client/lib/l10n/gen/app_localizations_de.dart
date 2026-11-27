@@ -1611,6 +1611,48 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cameraLive => 'LIVE';
 
   @override
+  String get chartPickDate => 'Tag wählen';
+
+  @override
+  String chartUntil(String date) {
+    return 'Bis $date';
+  }
+
+  @override
+  String get chartBackToNow => 'Zurück zu jetzt';
+
+  @override
+  String get chartZoomIn => 'Vergrößern (Strg + Mausrad)';
+
+  @override
+  String get chartZoomOut => 'Verkleinern';
+
+  @override
+  String get chartZoomReset => 'Ganzer Bereich';
+
+  @override
+  String get chartPanLeft => 'Früher';
+
+  @override
+  String get chartPanRight => 'Später';
+
+  @override
+  String get layoutEdit => 'Layout bearbeiten';
+
+  @override
+  String get layoutDone => 'Fertig';
+
+  @override
+  String get layoutReset => 'Standard wiederherstellen';
+
+  @override
+  String get layoutResize => 'Kachelgröße ändern';
+
+  @override
+  String get layoutHint =>
+      'Ziehen Sie eine Kachel an eine beliebige Stelle. Die Ecke unten rechts ändert die Größe. Das Layout wird in Ihrem Konto gespeichert.';
+
+  @override
   String get cameraWatchLive => 'Live ansehen';
 
   @override
