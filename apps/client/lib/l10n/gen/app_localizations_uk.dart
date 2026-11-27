@@ -1647,6 +1647,64 @@ class AppLocalizationsUk extends AppLocalizations {
       'Перетягніть плитку в будь-яке місце. Правий нижній кут змінює розмір. Розташування зберігається у вашому обліковому записі.';
 
   @override
+  String get liveClosed => 'Зачинено';
+
+  @override
+  String get liveOpen => 'Відчинено';
+
+  @override
+  String get liveOpening => 'Відчиняється…';
+
+  @override
+  String get liveClosing => 'Зачиняється…';
+
+  @override
+  String liveStopped(int p) {
+    return 'Зупинено · відчинено на $p%';
+  }
+
+  @override
+  String get liveUnknown => 'Стан невідомий';
+
+  @override
+  String get liveShutterClosed => 'Закрито';
+
+  @override
+  String get liveShutterOpen => 'Відкрито';
+
+  @override
+  String liveShutterPartial(int p) {
+    return 'Закрито на $p%';
+  }
+
+  @override
+  String get liveShutterUp => 'Відкривається…';
+
+  @override
+  String get liveShutterDown => 'Закривається…';
+
+  @override
+  String get liveNextUp => '↑ вгору';
+
+  @override
+  String get liveNextDown => '↓ вниз';
+
+  @override
+  String get liveNextStop => '■ стоп';
+
+  @override
+  String get travelTitle => 'Час відчинення';
+
+  @override
+  String get travelHint =>
+      'Скільки триває повне відчинення. З цього плитка рахує положення під час руху (датчик повідомляє лише відчинено / зачинено).';
+
+  @override
+  String travelSeconds(int s) {
+    return '$s с';
+  }
+
+  @override
   String get cameraWatchLive => 'Дивитися наживо';
 
   @override

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/auth/auth_repository.dart';
 import '../core/settings/app_settings.dart';
 import '../features/dashboard/dashboard_layout.dart';
+import 'motion_state.dart';
 import 'account_repository.dart';
 import 'home_context.dart';
 
@@ -25,6 +26,7 @@ final preferencesSyncProvider = Provider<void>((ref) {
         ...ref.read(settingsProvider).toJson(),
         'selectedHome': ref.read(selectedHomeIdProvider),
         'dashboardLayout': ref.read(dashboardLayoutProvider.notifier).toJson(),
+        'tileTravel': ref.read(tileTravelProvider.notifier).toJson(),
       };
 
   void save() {
@@ -65,6 +67,7 @@ final preferencesSyncProvider = Provider<void>((ref) {
       // Język zostaje — użytkownik wybrał go już na ekranie logowania.
       final current = ref.read(settingsProvider);
       ref.read(dashboardLayoutProvider.notifier).applyJson(null);
+      ref.read(tileTravelProvider.notifier).applyJson(null);
       ref.read(settingsProvider.notifier).applyJson({
         ...const AppSettings().toJson(),
         'locale': current.locale?.languageCode,
@@ -75,6 +78,7 @@ final preferencesSyncProvider = Provider<void>((ref) {
     }
     ref.read(settingsProvider.notifier).applyJson(prefs);
     ref.read(dashboardLayoutProvider.notifier).applyJson(prefs['dashboardLayout']);
+    ref.read(tileTravelProvider.notifier).applyJson(prefs['tileTravel']);
     final home = prefs['selectedHome'];
     if (home is String) ref.read(selectedHomeIdProvider.notifier).select(home);
     lastSaved = jsonEncode(snapshot());
@@ -87,6 +91,7 @@ final preferencesSyncProvider = Provider<void>((ref) {
   });
   ref.listen(selectedHomeIdProvider, (_, _) => save());
   ref.listen(dashboardLayoutProvider, (_, _) => save());
+  ref.listen(tileTravelProvider, (_, _) => save());
   ref.listen(authUserIdProvider, (_, id) {
     if (id == null) {
       loadedFor = null; // wylogowanie: następne konto wczyta swoje

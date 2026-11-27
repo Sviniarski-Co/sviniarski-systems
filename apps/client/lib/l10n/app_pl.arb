@@ -1029,6 +1029,44 @@
   "layoutReset": "Przywróć domyślny",
   "layoutResize": "Zmień rozmiar kafelka",
   "layoutHint": "Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.",
+  "liveClosed": "Zamknięte",
+  "liveOpen": "Otwarte",
+  "liveOpening": "Otwiera się…",
+  "liveClosing": "Zamyka się…",
+  "liveStopped": "Zatrzymane · otwarte {p}%",
+  "@liveStopped": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "liveUnknown": "Stan nieznany",
+  "liveShutterClosed": "Zasłonięte",
+  "liveShutterOpen": "Odsłonięte",
+  "liveShutterPartial": "Zasłonięte w {p}%",
+  "@liveShutterPartial": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "liveShutterUp": "Odsłania się…",
+  "liveShutterDown": "Zasłania się…",
+  "liveNextUp": "↑ w górę",
+  "liveNextDown": "↓ w dół",
+  "liveNextStop": "■ stop",
+  "travelTitle": "Czas otwierania",
+  "travelHint": "Ile trwa pełne otwarcie. Z tego kafelek liczy, jak daleko jest brama w trakcie ruchu (czujnik podaje tylko otwarte / zamknięte).",
+  "travelSeconds": "{s} s",
+  "@travelSeconds": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
   "cameraWatchLive": "Oglądaj na żywo",
   "cameraRefresh": "Odśwież obraz",
   "cameraShow": "Pokaż obraz z kamery",

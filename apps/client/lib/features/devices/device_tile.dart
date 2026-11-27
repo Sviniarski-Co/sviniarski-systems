@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../shared/labels.dart';
 import 'camera_view.dart';
 import 'device_controls.dart';
+import 'live_tile.dart';
 import '../integrations/provider_logo.dart';
 
 /// Kafelek urządzenia. Kontrolki zależą od typu, nie od marki –
@@ -24,6 +25,8 @@ class DeviceTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Bramy, rolety i światła: kafelek, który jest urządzeniem.
+    if (liveTileSupported(device)) return LiveTile(device: device, fill: fill);
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -121,7 +124,7 @@ class DeviceTile extends ConsumerWidget {
             child: Icon(Icons.star_rounded, size: 20, color: scheme.primary,
                 semanticLabel: l.favoriteRemove),
           ),
-        if (canManage) _DeviceMenu(device: d),
+        if (canManage) DeviceMenu(device: d),
       ],
     );
 
@@ -192,8 +195,8 @@ class DeviceTile extends ConsumerWidget {
 }
 
 /// Menu kafelka: ulubione, pokój, nazwa (dla administratorów domu).
-class _DeviceMenu extends ConsumerWidget {
-  const _DeviceMenu({required this.device});
+class DeviceMenu extends ConsumerWidget {
+  const DeviceMenu({super.key, required this.device});
   final Device device;
 
   @override
@@ -304,7 +307,7 @@ class DeviceGrid extends StatelessWidget {
   static const gap = 12.0;
 
   /// Przybliżona wysokość kafelka — wystarczy do wyrównania kolumn.
-  static double estimatedHeight(Device d) => switch (d.type) {
+  static double estimatedHeight(Device d) => liveTileSupported(d) ? LiveTile.height : switch (d.type) {
         DeviceType.gate || DeviceType.garageDoor || DeviceType.rollerShutter => 215,
         DeviceType.dimmer || DeviceType.rgbLight => 150,
         DeviceType.energyMeter => 140,

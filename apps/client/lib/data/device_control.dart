@@ -8,6 +8,7 @@ import '../core/auth/auth_repository.dart';
 import '../domain/device.dart';
 import '../domain/home.dart';
 import 'home_repository.dart';
+import 'motion_state.dart';
 
 /// Urządzenia ze wszystkich domów użytkownika, prosto z repozytorium.
 final devicesProvider = StreamProvider<List<Device>>((ref) {
@@ -60,7 +61,43 @@ class DeviceControl {
     }
   }
 
-  Future<void> send(Device device, DeviceCommand command) {
+  Future<void> send(Device device, DeviceCommand command) async {
+    _animate(device, command);
+    try {
+      await _send(device, command);
+    } catch (_) {
+      // Polecenie nie doszło — kafelek nie udaje ruchu.
+      if (hasMotion(device.type)) {
+        motionOf(_ref.read(motionRegistryProvider), _ref.read(tileTravelProvider), device).go(0, DateTime.now());
+        _ref.read(motionRegistryProvider).changed();
+      }
+      rethrow;
+    }
+  }
+
+  /// Przewidywany ruch bramy / rolety (kafelek animuje się od razu).
+  void _animate(Device d, DeviceCommand c) {
+    if (!hasMotion(d.type)) return;
+    final m = motionOf(_ref.read(motionRegistryProvider), _ref.read(tileTravelProvider), d);
+    final now = DateTime.now();
+    switch (c.kind) {
+      case 'open_close' || 'step_by_step':
+        m.step(now);
+      case 'open' || 'up_or_stop':
+        m.movingAt(now) && c.kind == 'up_or_stop' ? m.go(0, now) : m.go(1, now);
+      case 'close' || 'down_or_stop':
+        m.movingAt(now) && c.kind == 'down_or_stop' ? m.go(0, now) : m.go(-1, now);
+      case 'stop':
+        m.go(0, now);
+      case 'set_position':
+        m.goTo((c.value ?? 0) / 100, now);
+      default:
+        return;
+    }
+    _ref.read(motionRegistryProvider).changed();
+  }
+
+  Future<void> _send(Device device, DeviceCommand command) {
     final next = device.applyOptimistic(command);
     // Bez przewidywanej zmiany (np. impuls bramy) nie zakładamy nakładki –
     // inaczej zasłoniłaby prawdziwy stan z czujnika na kilka sekund.

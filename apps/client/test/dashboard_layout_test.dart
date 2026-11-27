@@ -9,7 +9,8 @@ Device dev(String id, DeviceType type) =>
 
 void main() {
   test('nowe urządzenia trafiają w wolne miejsca, bez nachodzenia', () {
-    final devices = [for (var i = 0; i < 5; i++) dev('$i', DeviceType.light)];
+    // Termometr: zwykły kafelek, 3 kolumny szerokości.
+    final devices = [for (var i = 0; i < 5; i++) dev('$i', DeviceType.thermometer)];
     final layout = DashboardGrid.arrange(devices, const {});
     final rects = layout.values.toList();
     for (var i = 0; i < rects.length; i++) {
@@ -21,6 +22,11 @@ void main() {
     expect([for (final r in rects.take(4)) r.x], [0, 3, 6, 9]);
     expect(rects[4].x, 0);
     expect(rects[4].y, greaterThan(0));
+  });
+
+  test('żywe kafelki (brama, światło) są kompaktowe: 2 × 3', () {
+    expect(DashboardGrid.defaultSize(dev('g', DeviceType.gate)), const TileRect(0, 0, 2, 3));
+    expect(DashboardGrid.defaultSize(dev('l', DeviceType.light)), const TileRect(0, 0, 2, 3));
   });
 
   test('upuszczenie na inny kafelek spycha go (kaskadowo) w dół', () {

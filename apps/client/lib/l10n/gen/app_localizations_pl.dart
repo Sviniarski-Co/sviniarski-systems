@@ -1647,6 +1647,64 @@ class AppLocalizationsPl extends AppLocalizations {
       'Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.';
 
   @override
+  String get liveClosed => 'Zamknięte';
+
+  @override
+  String get liveOpen => 'Otwarte';
+
+  @override
+  String get liveOpening => 'Otwiera się…';
+
+  @override
+  String get liveClosing => 'Zamyka się…';
+
+  @override
+  String liveStopped(int p) {
+    return 'Zatrzymane · otwarte $p%';
+  }
+
+  @override
+  String get liveUnknown => 'Stan nieznany';
+
+  @override
+  String get liveShutterClosed => 'Zasłonięte';
+
+  @override
+  String get liveShutterOpen => 'Odsłonięte';
+
+  @override
+  String liveShutterPartial(int p) {
+    return 'Zasłonięte w $p%';
+  }
+
+  @override
+  String get liveShutterUp => 'Odsłania się…';
+
+  @override
+  String get liveShutterDown => 'Zasłania się…';
+
+  @override
+  String get liveNextUp => '↑ w górę';
+
+  @override
+  String get liveNextDown => '↓ w dół';
+
+  @override
+  String get liveNextStop => '■ stop';
+
+  @override
+  String get travelTitle => 'Czas otwierania';
+
+  @override
+  String get travelHint =>
+      'Ile trwa pełne otwarcie. Z tego kafelek liczy, jak daleko jest brama w trakcie ruchu (czujnik podaje tylko otwarte / zamknięte).';
+
+  @override
+  String travelSeconds(int s) {
+    return '$s s';
+  }
+
+  @override
   String get cameraWatchLive => 'Oglądaj na żywo';
 
   @override
