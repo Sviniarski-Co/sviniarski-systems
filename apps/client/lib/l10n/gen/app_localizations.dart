@@ -2916,6 +2916,108 @@ abstract class AppLocalizations {
   /// **'Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.'**
   String get layoutHint;
 
+  /// No description provided for @liveClosed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zamknięte'**
+  String get liveClosed;
+
+  /// No description provided for @liveOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwarte'**
+  String get liveOpen;
+
+  /// No description provided for @liveOpening.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwiera się…'**
+  String get liveOpening;
+
+  /// No description provided for @liveClosing.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zamyka się…'**
+  String get liveClosing;
+
+  /// No description provided for @liveStopped.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zatrzymane · otwarte {p}%'**
+  String liveStopped(int p);
+
+  /// No description provided for @liveUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stan nieznany'**
+  String get liveUnknown;
+
+  /// No description provided for @liveShutterClosed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zasłonięte'**
+  String get liveShutterClosed;
+
+  /// No description provided for @liveShutterOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odsłonięte'**
+  String get liveShutterOpen;
+
+  /// No description provided for @liveShutterPartial.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zasłonięte w {p}%'**
+  String liveShutterPartial(int p);
+
+  /// No description provided for @liveShutterUp.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odsłania się…'**
+  String get liveShutterUp;
+
+  /// No description provided for @liveShutterDown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zasłania się…'**
+  String get liveShutterDown;
+
+  /// No description provided for @liveNextUp.
+  ///
+  /// In pl, this message translates to:
+  /// **'↑ w górę'**
+  String get liveNextUp;
+
+  /// No description provided for @liveNextDown.
+  ///
+  /// In pl, this message translates to:
+  /// **'↓ w dół'**
+  String get liveNextDown;
+
+  /// No description provided for @liveNextStop.
+  ///
+  /// In pl, this message translates to:
+  /// **'■ stop'**
+  String get liveNextStop;
+
+  /// No description provided for @travelTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Czas otwierania'**
+  String get travelTitle;
+
+  /// No description provided for @travelHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ile trwa pełne otwarcie. Z tego kafelek liczy, jak daleko jest brama w trakcie ruchu (czujnik podaje tylko otwarte / zamknięte).'**
+  String get travelHint;
+
+  /// No description provided for @travelSeconds.
+  ///
+  /// In pl, this message translates to:
+  /// **'{s} s'**
+  String travelSeconds(int s);
+
   /// No description provided for @cameraWatchLive.
   ///
   /// In pl, this message translates to:

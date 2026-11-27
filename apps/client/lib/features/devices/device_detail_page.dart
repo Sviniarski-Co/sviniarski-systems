@@ -9,6 +9,7 @@ import '../../domain/device.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import 'camera_view.dart';
+import '../../data/motion_state.dart';
 import 'device_charts.dart';
 import 'device_controls.dart';
 import '../shared/labels.dart';
@@ -112,6 +113,7 @@ class DeviceDetailPage extends ConsumerWidget {
         ],
         if (d.type == DeviceType.counter) card(l.readingsTitle, _CounterSummary(device: d)),
         if (d.type == DeviceType.other && d.raw.isNotEmpty) card(l.rawState, _RawState(raw: d.raw)),
+        if (hasMotion(d.type) && canControl) card(l.travelTitle, _TravelSetting(device: d)),
         if (d.type.hasHistory) DeviceCharts(device: d, card: card),
         // Kamera podglądu: po poleceniu na kafelku widać obraz (np. brama na wjeździe).
         if (d.type != DeviceType.camera && cameras.isNotEmpty && canManage)
@@ -130,6 +132,53 @@ class DeviceDetailPage extends ConsumerWidget {
           ),
         if (d.type != DeviceType.camera && d.cameraId != null && cameras.any((c) => c.id == d.cameraId))
           card(l.cameraImage, CameraView(cameraId: d.cameraId!, autoplay: true, controls: true, refreshEvery: const Duration(seconds: 2))),
+      ],
+    );
+  }
+}
+
+/// Czas pełnego otwarcia — z niego kafelek liczy pozycję w trakcie ruchu.
+class _TravelSetting extends ConsumerStatefulWidget {
+  const _TravelSetting({required this.device});
+  final Device device;
+
+  @override
+  ConsumerState<_TravelSetting> createState() => _TravelSettingState();
+}
+
+class _TravelSettingState extends ConsumerState<_TravelSetting> {
+  double? _drag;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final d = widget.device;
+    final saved = ref.watch(tileTravelProvider)[d.id] ?? defaultTravelSeconds(d.type);
+    final value = _drag ?? saved.toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.travelHint, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                value: value.clamp(3, 120),
+                min: 3,
+                max: 120,
+                divisions: 117,
+                label: l.travelSeconds(value.round()),
+                semanticFormatterCallback: (v) => l.travelSeconds(v.round()),
+                onChanged: (v) => setState(() => _drag = v),
+                onChangeEnd: (v) {
+                  setState(() => _drag = null);
+                  ref.read(tileTravelProvider.notifier).set(d.id, v.round());
+                },
+              ),
+            ),
+            SizedBox(width: 56, child: Text(l.travelSeconds(value.round()), textAlign: TextAlign.end)),
+          ],
+        ),
       ],
     );
   }

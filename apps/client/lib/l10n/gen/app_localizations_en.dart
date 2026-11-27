@@ -1641,6 +1641,64 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag a tile anywhere. The bottom-right corner changes its size. The layout is saved to your account.';
 
   @override
+  String get liveClosed => 'Closed';
+
+  @override
+  String get liveOpen => 'Open';
+
+  @override
+  String get liveOpening => 'Opening…';
+
+  @override
+  String get liveClosing => 'Closing…';
+
+  @override
+  String liveStopped(int p) {
+    return 'Stopped · $p% open';
+  }
+
+  @override
+  String get liveUnknown => 'State unknown';
+
+  @override
+  String get liveShutterClosed => 'Closed';
+
+  @override
+  String get liveShutterOpen => 'Open';
+
+  @override
+  String liveShutterPartial(int p) {
+    return '$p% closed';
+  }
+
+  @override
+  String get liveShutterUp => 'Opening…';
+
+  @override
+  String get liveShutterDown => 'Closing…';
+
+  @override
+  String get liveNextUp => '↑ up';
+
+  @override
+  String get liveNextDown => '↓ down';
+
+  @override
+  String get liveNextStop => '■ stop';
+
+  @override
+  String get travelTitle => 'Opening time';
+
+  @override
+  String get travelHint =>
+      'How long a full opening takes. The tile uses it to show how far the gate is while moving (the sensor only reports open / closed).';
+
+  @override
+  String travelSeconds(int s) {
+    return '$s s';
+  }
+
+  @override
   String get cameraWatchLive => 'Watch live';
 
   @override

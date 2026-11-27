@@ -1653,6 +1653,64 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ziehen Sie eine Kachel an eine beliebige Stelle. Die Ecke unten rechts ändert die Größe. Das Layout wird in Ihrem Konto gespeichert.';
 
   @override
+  String get liveClosed => 'Geschlossen';
+
+  @override
+  String get liveOpen => 'Offen';
+
+  @override
+  String get liveOpening => 'Öffnet…';
+
+  @override
+  String get liveClosing => 'Schließt…';
+
+  @override
+  String liveStopped(int p) {
+    return 'Angehalten · $p% offen';
+  }
+
+  @override
+  String get liveUnknown => 'Zustand unbekannt';
+
+  @override
+  String get liveShutterClosed => 'Geschlossen';
+
+  @override
+  String get liveShutterOpen => 'Offen';
+
+  @override
+  String liveShutterPartial(int p) {
+    return 'Zu $p% geschlossen';
+  }
+
+  @override
+  String get liveShutterUp => 'Öffnet…';
+
+  @override
+  String get liveShutterDown => 'Schließt…';
+
+  @override
+  String get liveNextUp => '↑ hoch';
+
+  @override
+  String get liveNextDown => '↓ runter';
+
+  @override
+  String get liveNextStop => '■ Stopp';
+
+  @override
+  String get travelTitle => 'Öffnungszeit';
+
+  @override
+  String get travelHint =>
+      'Wie lange eine volle Öffnung dauert. Daraus berechnet die Kachel die Position während der Fahrt (der Sensor meldet nur offen / geschlossen).';
+
+  @override
+  String travelSeconds(int s) {
+    return '$s s';
+  }
+
+  @override
   String get cameraWatchLive => 'Live ansehen';
 
   @override
