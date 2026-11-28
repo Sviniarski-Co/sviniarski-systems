@@ -468,7 +468,7 @@
   "layoutDone": "Done",
   "layoutReset": "Restore default",
   "layoutResize": "Resize tile",
-  "layoutHint": "Drag a tile anywhere. The bottom-right corner changes its size. The layout is saved to your account.",
+  "layoutHint": "Drag a tile onto another one to change the order. All tiles have the same size. The layout is saved to your account.",
   "liveClosed": "Closed",
   "liveOpen": "Open",
   "liveOpening": "Opening…",
@@ -508,5 +508,16 @@
   "imouSnapshotFailed": "Imou does not provide images for this connection (code {code}).",
   "imouConnectedNoList": "Connected, but Imou did not allow listing cameras (code {code}).",
   "imouCodeInvalid": "The Imou sign-in expired or was interrupted. Try again.",
-  "ok": "OK"
+  "ok": "OK",
+  "liveStoppedShort": "Stopped",
+  "tileOpenLabel": "open",
+  "tileHistoryActions": "Actions",
+  "tileHistoryStates": "Sensor states",
+  "tileHistoryEmpty": "No entries from the last 7 days.",
+  "tileCameraPreview": "Preview",
+  "travelAuto": "Measured automatically from the sensor: {s} s (recent runs: {n}).",
+  "travelSystem": "From the system settings: opening {open} s, closing {close} s.",
+  "travelDefault": "Default {s} s. After a few closings with the sensor the app measures it itself.",
+  "travelManual": "Set manually.",
+  "travelUseAuto": "Estimate automatically"
 }

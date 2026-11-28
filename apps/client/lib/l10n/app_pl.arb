@@ -1028,7 +1028,7 @@
   "layoutDone": "Gotowe",
   "layoutReset": "Przywróć domyślny",
   "layoutResize": "Zmień rozmiar kafelka",
-  "layoutHint": "Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.",
+  "layoutHint": "Przeciągnij kafelek na miejsce innego, aby zmienić kolejność. Wszystkie kafelki mają ten sam rozmiar. Układ zapisuje się na Twoim koncie.",
   "liveClosed": "Zamknięte",
   "liveOpen": "Otwarte",
   "liveOpening": "Otwiera się…",
@@ -1120,5 +1120,43 @@
     }
   },
   "imouCodeInvalid": "Logowanie Imou wygasło albo zostało przerwane. Spróbuj jeszcze raz.",
-  "ok": "OK"
+  "ok": "OK",
+  "liveStoppedShort": "Zatrzymane",
+  "tileOpenLabel": "otwarcia",
+  "tileHistoryActions": "Działania",
+  "tileHistoryStates": "Stany czujnika",
+  "tileHistoryEmpty": "Brak wpisów z ostatnich 7 dni.",
+  "tileCameraPreview": "Podgląd",
+  "travelAuto": "Zmierzone automatycznie z czujnika: {s} s (ostatnie przejazdy: {n}).",
+  "@travelAuto": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "travelSystem": "Z ustawień systemu: otwieranie {open} s, zamykanie {close} s.",
+  "@travelSystem": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      },
+      "close": {
+        "type": "int"
+      }
+    }
+  },
+  "travelDefault": "Domyślnie {s} s. Po kilku zamknięciach z czujnikiem aplikacja sama zmierzy czas.",
+  "@travelDefault": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "travelManual": "Ustawione ręcznie.",
+  "travelUseAuto": "Szacuj automatycznie"
 }

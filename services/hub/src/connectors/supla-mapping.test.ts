@@ -8,7 +8,7 @@ const ch = (fn: string, state: Record<string, unknown>, extra: Record<string, un
 test('garaż ze sparowanym czujnikiem', () => {
   const d = ch('CONTROLLINGTHEGARAGEDOOR', { hi: true }, { param2: 55 });
   assert.equal(d.type, 'garage_door');
-  assert.deepEqual(d.state, { kind: 'garage', closed: true, hasSensor: true });
+  assert.deepEqual(d.state, { kind: 'garage', closed: true, hasSensor: true, sensorId: '55' });
   assert.ok(d.capabilities.includes('step'));
 });
 
@@ -22,6 +22,20 @@ test('brama z czujnikiem częściowego otwarcia', () => {
   const d = ch('CONTROLLINGTHEGATE', { hi: false, partial_hi: true }, { param2: 3 });
   assert.equal(d.state.closed, false);
   assert.equal(d.state.partiallyClosed, true);
+});
+
+test('powiązania kanałów: sterownik ↔ czujnik otwarcia', () => {
+  const gate = ch('CONTROLLINGTHEGATE', { hi: true }, { param1: 500, param2: 7, param3: 8 });
+  assert.equal(gate.state.sensorId, '7');
+  assert.equal(gate.state.partialSensorId, '8');
+  assert.equal(ch('OPENINGSENSOR_GATE', { hi: true }, { param1: 1 }).state.controlsId, '1');
+  assert.equal(ch('OPENINGSENSOR_WINDOW', { hi: true }).state.controlsId, undefined);
+});
+
+test('roleta: czasy otwarcia i zamknięcia z konfiguracji Supli', () => {
+  const r = ch('CONTROLLINGTHEROLLERSHUTTER', { shut: 30 }, { param1: 250, param3: 230 });
+  assert.equal(r.state.openingTimeMs, 25000);
+  assert.equal(r.state.closingTimeMs, 23000);
 });
 
 test('czujniki otwarcia z rodzajem', () => {

@@ -124,6 +124,14 @@ class DemoHomeRepository extends HomeRepository {
     }
     next = next.copyWith(state: s);
     _devices[device.id] = next;
+    // Sparowany czujnik otwarcia widzi to samo co brama.
+    for (final sensor in _devices.values.toList()) {
+      if (sensor.state['controlsId'] == current.externalId && next.closed != null && sensor.closed != next.closed) {
+        final updated = sensor.copyWith(state: {...sensor.state, 'closed': next.closed});
+        _devices[sensor.id] = updated;
+        _logStateChanges(sensor, updated);
+      }
+    }
     _log('command', {...command.toJson(), 'device': current.name, 'type': current.type.dbName},
         deviceId: current.id);
     _logStateChanges(current, next);
@@ -367,7 +375,9 @@ const _sampleDevices = [
   Device(id: '3', provider: IntegrationProvider.demo, externalId: '103', name: 'Sypialnia – roleta', type: DeviceType.rollerShutter, capabilities: {'position'}, state: {'position': 40}),
   Device(id: '4', provider: IntegrationProvider.demo, externalId: '104', name: 'Sypialnia – lampka', type: DeviceType.light, capabilities: {'on_off'}, state: {'on': false}),
   Device(id: '5', provider: IntegrationProvider.demo, externalId: '105', name: 'Ogród – termometr', type: DeviceType.thermometer, capabilities: {'temperature', 'humidity'}, state: {'temperature': 6.4, 'humidity': 81}),
-  Device(id: '6', provider: IntegrationProvider.demo, externalId: '106', name: 'Brama wjazdowa', type: DeviceType.gate, capabilities: {'open_close', 'step'}, state: {'kind': 'gate', 'closed': true, 'hasSensor': true}),
+  Device(id: '6', provider: IntegrationProvider.demo, externalId: '106', name: 'Brama wjazdowa', type: DeviceType.gate, capabilities: {'open_close', 'step'}, state: {'kind': 'gate', 'closed': true, 'hasSensor': true, 'sensorId': '111'}),
+  // Czujnik otwarcia bramy — w aplikacji jest częścią kafelka bramy.
+  Device(id: '11', provider: IntegrationProvider.demo, externalId: '111', name: 'Brama – czujnik', type: DeviceType.sensor, state: {'kind': 'gate', 'closed': true, 'controlsId': '106'}),
   Device(id: '9', provider: IntegrationProvider.demo, externalId: '109', name: 'Garaż', type: DeviceType.garageDoor, capabilities: {'open_close', 'step'}, state: {'kind': 'garage', 'closed': true, 'hasSensor': true}),
   Device(id: '10', provider: IntegrationProvider.demo, externalId: '110', name: 'Salon – taśma LED', type: DeviceType.rgbLight, capabilities: {'on_off', 'brightness', 'color'}, state: {'on': true, 'color': '#FF8800', 'colorBrightness': 80}),
   Device(id: '7', provider: IntegrationProvider.demo, externalId: '107', name: 'Biuro – gniazdko', type: DeviceType.socket, capabilities: {'on_off'}, state: {'on': false}),

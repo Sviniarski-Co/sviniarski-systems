@@ -1650,7 +1650,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get layoutHint =>
-      'Ziehen Sie eine Kachel an eine beliebige Stelle. Die Ecke unten rechts ändert die Größe. Das Layout wird in Ihrem Konto gespeichert.';
+      'Ziehen Sie eine Kachel auf eine andere, um die Reihenfolge zu ändern. Alle Kacheln sind gleich groß. Das Layout wird in Ihrem Konto gespeichert.';
 
   @override
   String get liveClosed => 'Geschlossen';
@@ -1793,4 +1793,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get liveStoppedShort => 'Angehalten';
+
+  @override
+  String get tileOpenLabel => 'offen';
+
+  @override
+  String get tileHistoryActions => 'Aktionen';
+
+  @override
+  String get tileHistoryStates => 'Sensorzustände';
+
+  @override
+  String get tileHistoryEmpty => 'Keine Einträge aus den letzten 7 Tagen.';
+
+  @override
+  String get tileCameraPreview => 'Vorschau';
+
+  @override
+  String travelAuto(int s, int n) {
+    return 'Automatisch vom Sensor gemessen: $s s (letzte Fahrten: $n).';
+  }
+
+  @override
+  String travelSystem(int open, int close) {
+    return 'Aus den Systemeinstellungen: Öffnen $open s, Schließen $close s.';
+  }
+
+  @override
+  String travelDefault(int s) {
+    return 'Standard $s s. Nach einigen Schließvorgängen mit Sensor misst die App die Zeit selbst.';
+  }
+
+  @override
+  String get travelManual => 'Manuell eingestellt.';
+
+  @override
+  String get travelUseAuto => 'Automatisch schätzen';
 }

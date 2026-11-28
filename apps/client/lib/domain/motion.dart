@@ -7,10 +7,26 @@ import 'package:flutter/foundation.dart';
 /// przejazdu ([travel]). Cykl jednego przycisku, jak przekaźnik „Krok”:
 /// w górę → stop → w dół → stop.
 class Motion {
-  Motion({required this.travel});
+  Motion({required this.travel, Duration? closing}) : closing = closing ?? travel;
 
-  /// Czas pełnego przejazdu (zamknięta → otwarta).
+  /// Czas pełnego otwarcia (zamknięta → otwarta).
   Duration travel;
+
+  /// Czas pełnego zamknięcia (otwarta → zamknięta).
+  Duration closing;
+
+  /// Stan ruchu do odtworzenia, gdy polecenie nie doszło ([restore]).
+  ({double open, int dir, int lastDir, DateTime? since, double? target, bool known}) snapshot() =>
+      (open: _open, dir: _dir, lastDir: _lastDir, since: _since, target: _target, known: _known);
+
+  void restore(({double open, int dir, int lastDir, DateTime? since, double? target, bool known}) s) {
+    _open = s.open;
+    _dir = s.dir;
+    _lastDir = s.lastDir;
+    _since = s.since;
+    _target = s.target;
+    _known = s.known;
+  }
 
   double _open = 0; // 0 = zamknięta, 1 = otwarta
   int _dir = 0; // +1 otwiera, -1 zamyka, 0 stoi
@@ -29,7 +45,8 @@ class Motion {
   /// Otwarcie 0–1 w chwili [now].
   double openAt(DateTime now) {
     if (_dir == 0 || _since == null) return _open;
-    final ms = travel.inMilliseconds <= 0 ? 1 : travel.inMilliseconds;
+    final full = (_dir < 0 ? closing : travel).inMilliseconds;
+    final ms = full <= 0 ? 1 : full;
     final lo = _dir < 0 && _target != null ? _target! : 0.0;
     final hi = _dir > 0 && _target != null ? _target! : 1.0;
     return (_open + _dir * now.difference(_since!).inMilliseconds / ms).clamp(lo, hi);
@@ -44,6 +61,13 @@ class Motion {
       _dir = 0;
       _since = now;
     }
+  }
+
+  /// Utrwala pozycję z chwili [now] jako nowy punkt startu ruchu.
+  void rebase(DateTime now) {
+    if (_dir == 0 || _since == null) return;
+    _open = openAt(now);
+    _since = now;
   }
 
   bool movingAt(DateTime now) {
@@ -127,9 +151,15 @@ class Motion {
 class MotionRegistry extends ChangeNotifier {
   final _motions = <String, Motion>{};
 
-  Motion of(String deviceId, Duration travel) {
-    final m = _motions.putIfAbsent(deviceId, () => Motion(travel: travel));
-    m.travel = travel;
+  Motion of(String deviceId, Duration travel, [Duration? closing]) {
+    final m = _motions.putIfAbsent(deviceId, () => Motion(travel: travel, closing: closing));
+    // Zmiana czasu w trakcie ruchu nie może przeskoczyć pozycji: najpierw
+    // utrwalamy bieżącą pozycję, potem liczymy dalej z nowym czasem.
+    if (m.travel != travel || m.closing != (closing ?? travel)) {
+      m.rebase(DateTime.now());
+      m.travel = travel;
+      m.closing = closing ?? travel;
+    }
     return m;
   }
 

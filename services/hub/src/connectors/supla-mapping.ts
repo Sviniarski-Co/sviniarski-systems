@@ -163,6 +163,21 @@ export function mapSuplaChannel(ch: SuplaChannel): UnifiedDevice | null {
     // param2 = sparowany czujnik otwarcia; bez niego stan bramy jest nieznany.
     state.hasSensor = (ch.param2 ?? 0) > 0 || typeof s.hi === 'boolean';
   }
+  // Powiązania kanałów (konfiguracja w Supli): sterownik → czujnik otwarcia
+  // (param2) i czujnik częściowego otwarcia (param3, bramy); czujnik →
+  // sterownik (param1). Aplikacja łączy je w jeden kafelek.
+  if (spec.type === 'gate' || spec.type === 'garage_door' || spec.type === 'lock' || spec.type === 'roller_shutter') {
+    if ((ch.param2 ?? 0) > 0) state.sensorId = String(ch.param2);
+  }
+  if ((spec.type === 'gate' || spec.type === 'garage_door') && (ch.param3 ?? 0) > 0) {
+    state.partialSensorId = String(ch.param3);
+  }
+  if (fn.startsWith('OPENINGSENSOR_') && (ch.param1 ?? 0) > 0) state.controlsId = String(ch.param1);
+  // Rolety: czas pełnego otwarcia (param1) i zamknięcia (param3) w 0,1 s.
+  if (spec.type === 'roller_shutter') {
+    if ((ch.param1 ?? 0) > 0) state.openingTimeMs = ch.param1! * 100;
+    if ((ch.param3 ?? 0) > 0) state.closingTimeMs = ch.param3! * 100;
+  }
   if (spec.kind === 'no_liquid' && typeof s.hi === 'boolean') state.detected = s.hi;
 
   // Pomiary

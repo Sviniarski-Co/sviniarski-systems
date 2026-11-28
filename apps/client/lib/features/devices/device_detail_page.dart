@@ -6,6 +6,7 @@ import '../../data/device_control.dart';
 import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../domain/device.dart';
+import '../../domain/travel_estimate.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page_scaffold.dart';
 import 'camera_view.dart';
@@ -153,12 +154,31 @@ class _TravelSettingState extends ConsumerState<_TravelSetting> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final d = widget.device;
-    final saved = ref.watch(tileTravelProvider)[d.id] ?? defaultTravelSeconds(d.type);
+    final times = ref.watch(travelTimesProvider)[d.id] ?? travelTimesFor(d);
+    final saved = times.opening.inSeconds;
     final value = _drag ?? saved.toDouble();
+    final muted = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final source = switch (times.source) {
+      TravelSource.manual => l.travelManual,
+      TravelSource.system => l.travelSystem(times.opening.inSeconds, times.closing.inSeconds),
+      TravelSource.learned => l.travelAuto(times.closing.inSeconds, times.samples),
+      TravelSource.fallback => l.travelDefault(saved),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.travelHint, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        Text(l.travelHint, style: muted),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(child: Text(source, style: muted)),
+            if (times.source == TravelSource.manual)
+              TextButton(
+                onPressed: () => ref.read(tileTravelProvider.notifier).clear(d.id),
+                child: Text(l.travelUseAuto),
+              ),
+          ],
+        ),
         Row(
           children: [
             Expanded(

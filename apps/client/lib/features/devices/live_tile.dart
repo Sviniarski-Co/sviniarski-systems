@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
@@ -14,39 +11,38 @@ import '../../data/home_context.dart';
 import '../../data/motion_state.dart';
 import '../../domain/device.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../integrations/provider_logo.dart';
 import '../shared/labels.dart';
 import 'camera_view.dart';
 import 'device_controls.dart';
+import 'device_glyph.dart';
+import 'device_history_sheet.dart';
 import 'device_tile.dart';
-
-/// Typy z „żywym” kafelkiem — kafelek jest samym urządzeniem.
-bool liveTileSupported(Device d) => switch (d.type) {
-      DeviceType.gate ||
-      DeviceType.garageDoor ||
-      DeviceType.rollerShutter ||
-      DeviceType.light ||
-      DeviceType.socket ||
-      DeviceType.switchRelay ||
-      DeviceType.dimmer ||
-      DeviceType.rgbLight =>
-        true,
-      _ => false,
-    };
 
 /// Kolor „zamknięte / bezpiecznie”.
 const _safe = Color(0xFF2E8B57);
 
-/// Kafelek, który jest urządzeniem: lamele garażu i rolety jadą w górę
-/// i w dół, przęsła bramy się rozsuwają, światło wypełnia kafelek.
-/// Dotknięcie = następny krok (w górę → stop → w dół → stop) albo
-/// włącz / wyłącz; przeciągnięcie (myszą) w górę / w dół wybiera kierunek,
-/// a w ściemniaczu w bok ustawia jasność. Przytrzymanie = szczegóły.
+/// Jeden kafelek dla każdego urządzenia, z każdego systemu (Supla, eWeLink,
+/// kolejne): zawsze ten sam rozmiar, różni się tylko środkiem.
+///
+///  ┌───────────────────┐
+///  │ ┌────┐ Nazwa      │  animowana scena (własne rysunki) + nazwa
+///  │ │ ▣▣ │ Stan       │  stan: otwarte / zamyka się… / włączone
+///  │ └────┘            │
+///  │ ⓢ System      ⋮   │  ikona i nazwa systemu
+///  │        45 %       │  procent otwarcia / jasność / pomiar
+///  │    [ Zamknij ]    │  przycisk zmiany stanu
+///  └───────────────────┘
+///
+/// Dotknięcie kafelka = historia działań i stanów czujnika.
+/// Przytrzymanie = szczegóły urządzenia.
 class LiveTile extends ConsumerStatefulWidget {
-  const LiveTile({super.key, required this.device, this.fill = false});
+  const LiveTile({super.key, required this.device});
   final Device device;
-  final bool fill;
 
-  static const height = 168.0;
+  /// Stały rozmiar kafelka — taki sam na telefonie i na komputerze.
+  static const width = 172.0;
+  static const height = 204.0;
 
   @override
   ConsumerState<LiveTile> createState() => _LiveTileState();
@@ -56,8 +52,6 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
   late final Ticker _ticker = createTicker((_) {
     if (mounted) setState(() {});
   });
-  double? _dragBrightness; // podgląd jasności w trakcie przeciągania
-  double _dragDy = 0;
   bool _busy = false;
 
   Device get d => widget.device;
@@ -81,7 +75,9 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
     }
   }
 
-  void _tap() {
+  /// Główny przycisk: następny krok (w górę → stop → w dół → stop),
+  /// włącz / wyłącz, otwórz…
+  void _primary() {
     final now = DateTime.now();
     switch (d.type) {
       case DeviceType.gate || DeviceType.garageDoor:
@@ -90,19 +86,30 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
         if (d.capabilities.contains('step')) {
           _send(const DeviceCommand.stepByStep());
         } else {
-          final m = motionOf(ref.read(motionRegistryProvider), ref.read(tileTravelProvider), d);
+          final m = motionOf(ref.read(motionRegistryProvider), ref.read(travelTimesProvider), d);
           if (m.movingAt(now)) {
             _send(const DeviceCommand.stop());
           } else {
             _send(DeviceCommand.setPosition(m.openAt(now) > 0.5 ? 0 : 100));
           }
         }
+      case DeviceType.lock:
+        _send(const DeviceCommand.open());
+      case DeviceType.valve:
+        _send(d.closed == false ? const DeviceCommand.close() : const DeviceCommand.open());
+      case DeviceType.camera:
+        _togglePeek();
       default:
         _send(const DeviceCommand.toggle());
     }
   }
 
-  /// Wybór kierunku (przeciągnięcie, strzałki, czytnik ekranu).
+  void _togglePeek() {
+    final peek = ref.read(cameraPeekProvider.notifier);
+    ref.read(cameraPeekProvider)[d.id] == null ? peek.show(d.id) : peek.hide(d.id);
+  }
+
+  /// Wybór kierunku (strzałki, czytnik ekranu).
   Future<void> _direction(int want) async {
     if (_busy) return;
     if (d.type == DeviceType.rollerShutter) {
@@ -113,7 +120,7 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
     _busy = true;
     try {
       for (var i = 0; i < 3; i++) {
-        final m = motionOf(ref.read(motionRegistryProvider), ref.read(tileTravelProvider), d);
+        final m = motionOf(ref.read(motionRegistryProvider), ref.read(travelTimesProvider), d);
         final now = DateTime.now();
         if (m.movingAt(now) && m.direction == want) break;
         if (!m.movingAt(now) && m.known && (want > 0 ? m.openAt(now) >= 0.999 : m.openAt(now) <= 0.001)) break;
@@ -128,7 +135,7 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final registry = ref.watch(motionRegistryProvider);
-    ref.watch(tileTravelProvider);
+    ref.watch(travelTimesProvider);
     return ListenableBuilder(listenable: registry, builder: (context, _) => _build(context));
   }
 
@@ -140,17 +147,17 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
     final role = ref.watch(currentRoleProvider);
     final canControl = (role?.canControl ?? true) && d.online;
     final canManage = role?.canManage ?? false;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
     final now = DateTime.now();
     final motionType = hasMotion(d.type);
+    final peekAt = ref.watch(cameraPeekProvider)[d.id];
 
-    // ── Stan ──
+    // ── Ruch bramy / rolety ──
     double open = 0;
     var dir = 0;
     var known = true;
-    int next = 0;
+    var next = 0;
     if (motionType) {
-      final m = motionOf(ref.read(motionRegistryProvider), ref.read(tileTravelProvider), d);
+      final m = motionOf(ref.read(motionRegistryProvider), ref.read(travelTimesProvider), d);
       if (d.type == DeviceType.rollerShutter) {
         m.observePosition(position: d.position, now: now);
       } else {
@@ -168,207 +175,195 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
         _ticker.stop();
       }
     }
-    final on = d.isOn;
-    final brightness = (_dragBrightness ?? (d.brightness ?? (on ? 100 : 0)).toDouble()).clamp(0.0, 100.0);
-    final pct = (open * 100).round();
 
-    final shutter = d.type == DeviceType.rollerShutter;
-    final String status;
-    final Color statusColor;
-    if (motionType) {
-      if (!known) {
-        status = l.liveUnknown;
-        statusColor = scheme.onSurfaceVariant;
-      } else if (dir > 0) {
-        status = shutter ? l.liveShutterUp : l.liveOpening;
-        statusColor = scheme.primary;
-      } else if (dir < 0) {
-        status = shutter ? l.liveShutterDown : l.liveClosing;
-        statusColor = scheme.primary;
-      } else if (pct <= 0) {
-        status = shutter ? l.liveShutterClosed : l.liveClosed;
-        statusColor = _safe;
-      } else if (pct >= 100) {
-        status = shutter ? l.liveShutterOpen : l.liveOpen;
-        statusColor = scheme.primary;
-      } else {
-        status = shutter ? l.liveShutterPartial(100 - pct) : l.liveStopped(pct);
-        statusColor = scheme.primary;
-      }
-    } else if (d.type == DeviceType.dimmer && on) {
-      status = '${l.deviceOn} · ${brightness.round()}%';
-      statusColor = scheme.primary;
-    } else {
-      status = on ? l.deviceOn : l.deviceOff;
-      statusColor = on ? scheme.primary : scheme.onSurfaceVariant;
-    }
-    final hint = !motionType || !canControl
-        ? null
-        : next > 0
-            ? l.liveNextUp
-            : next < 0
-                ? l.liveNextDown
-                : l.liveNextStop;
+    final view = describeTile(l, d, open: open, dir: dir, known: known, next: next, peek: peekAt != null);
+    final statusColor = switch (view.tone) {
+      TileTone.muted => scheme.onSurfaceVariant,
+      TileTone.safe => _safe,
+      TileTone.active => scheme.primary,
+      TileTone.alert => scheme.error,
+    };
+    final active = view.tone == TileTone.active || view.tone == TileTone.alert;
+    final status = d.online ? view.status : l.deviceOffline;
 
     // ── Wygląd ──
     final base = scheme.surfaceContainerLowest;
-    final lit = d.type == DeviceType.rgbLight && d.color != null ? hexColor(d.color) : scheme.primary;
-    final closedTint = Color.alphaBlend(_safe.withValues(alpha: hc ? 0.35 : 0.22), base);
-    final openTint = Color.alphaBlend(scheme.primary.withValues(alpha: hc ? 0.4 : 0.24), base);
-    final slatColor = (dir == 0 && pct <= 0) ? closedTint : openTint;
+    final squareColor = active
+        ? Color.alphaBlend(statusColor.withValues(alpha: hc ? 0.3 : 0.14), base)
+        : scheme.surfaceContainerHigh;
+    final ink = hc ? scheme.onSurface : Color.alphaBlend(scheme.onSurface.withValues(alpha: 0.72), squareColor);
 
-    Widget visual;
-    switch (d.type) {
-      case DeviceType.garageDoor || DeviceType.rollerShutter:
-        visual = _Slats(closed: 1 - open, color: slatColor, thin: shutter, outline: hc ? scheme.outline : null);
-      case DeviceType.gate:
-        visual = _Fence(closed: 1 - open, color: slatColor, outline: hc ? scheme.outline : null);
-      case DeviceType.dimmer:
-        visual = Align(
-          alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: on || _dragBrightness != null ? math.max(0.04, brightness / 100) : 0,
-            heightFactor: 1,
-            child: ColoredBox(color: lit.withValues(alpha: hc ? 0.45 : 0.28)),
-          ),
-        );
-      default:
-        visual = AnimatedContainer(
-          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
-          color: on ? lit.withValues(alpha: hc ? 0.45 : 0.28) : Colors.transparent,
-        );
-    }
-
-    final peekAt = d.cameraId == null ? null : ref.watch(cameraPeekProvider)[d.id];
-    final iconColor = statusColor == scheme.onSurfaceVariant ? scheme.onSurfaceVariant : statusColor;
-
-    final content = Stack(
-      fit: StackFit.expand,
-      children: [
-        // Obraz z kamery pod lamelami bramy.
-        if (peekAt != null)
-          ColoredBox(
-            color: Colors.black,
-            child: Center(
-              child: CameraView(
-                key: ValueKey(peekAt),
-                cameraId: d.cameraId!,
-                autoplay: true,
-                refreshEvery: const Duration(milliseconds: 2500),
-                stopAfter: const Duration(seconds: 30),
-                onFinished: () => ref.read(cameraPeekProvider.notifier).hide(d.id),
-              ),
-            ),
-          ),
-        IgnorePointer(child: peekAt != null && motionType ? Opacity(opacity: 0.75, child: visual) : visual),
-        // Góra: ikona typu, kamera, podpowiedź następnego kroku.
-        Positioned(
-          left: 12,
-          top: 10,
-          right: 12,
-          child: Row(
-            children: [
-              Icon(on || (motionType && pct > 0) ? d.type.activeIcon : d.type.icon, size: 20, color: iconColor),
-              if (d.cameraId != null)
-                SizedBox(
-                  width: 30,
-                  height: 26,
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    iconSize: 18,
-                    tooltip: l.cameraShow,
-                    onPressed: () {
-                      final peek = ref.read(cameraPeekProvider.notifier);
-                      peekAt == null ? peek.show(d.id) : peek.hide(d.id);
-                    },
-                    icon: Icon(peekAt == null ? Icons.videocam_outlined : Icons.videocam_off_outlined),
-                  ),
-                ),
-              const Spacer(),
-              if (!d.online)
-                _Pill(label: l.deviceOffline, color: scheme.error)
-              else if (hint != null)
-                _Pill(label: hint, color: scheme.onSurfaceVariant),
-            ],
-          ),
+    Widget glyph = DecoratedBox(
+      decoration: BoxDecoration(
+        color: squareColor,
+        borderRadius: BorderRadius.circular(16),
+        border: hc ? Border.all(color: scheme.outline, width: 2) : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: DeviceGlyph(
+          type: d.type,
+          level: view.level,
+          ink: ink,
+          accent: statusColor == scheme.onSurfaceVariant ? scheme.primary : statusColor,
+          kind: d.kind,
+          lightColor: d.type == DeviceType.rgbLight && d.isOn && d.color != null ? hexColor(d.color) : null,
+          moving: dir != 0,
+          alert: d.detected == true,
         ),
-        // Dół: nazwa i stan.
-        Positioned(
-          left: 12,
-          right: canManage ? 36 : 12,
-          bottom: 10,
+      ),
+    );
+    glyph = ExcludeSemantics(child: SizedBox.square(dimension: 58, child: glyph));
+
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        glyph,
+        const SizedBox(width: 10),
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 d.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600, height: 1.15),
+                style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 status,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.labelMedium?.copyWith(color: statusColor, fontWeight: FontWeight.w600),
+                style: text.labelMedium?.copyWith(
+                  color: d.online ? statusColor : scheme.error,
+                  fontWeight: FontWeight.w600,
+                  height: 1.15,
+                ),
               ),
             ],
           ),
         ),
-        if (canManage) Positioned(right: 4, bottom: 6, child: DeviceMenu(device: d)),
       ],
     );
 
-    // ── Gesty ──
-    Widget interactive = InkWell(
-      onTap: canControl ? _tap : null,
-      onLongPress: () => context.go('/devices/${d.id}'),
-      child: content,
-    );
-    if (canControl && motionType) {
-      // Przeciąganie w pionie tylko myszą / rysikiem — na dotyku przewija stronę.
-      interactive = RawGestureDetector(
-        gestures: {
-          VerticalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
-            () => VerticalDragGestureRecognizer(
-              supportedDevices: {PointerDeviceKind.mouse, PointerDeviceKind.stylus, PointerDeviceKind.trackpad},
-            ),
-            (r) => r
-              ..onStart = (_) {
-                _dragDy = 0;
-              }
-              ..onUpdate = (e) {
-                _dragDy += e.delta.dy;
-              }
-              ..onEnd = (_) {
-                if (_dragDy.abs() > 20) _direction(_dragDy < 0 ? 1 : -1);
-              },
+    final system = Row(
+      children: [
+        ProviderLogo(provider: d.provider, size: 14),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            d.provider.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
-        },
-        child: interactive,
-      );
-    }
-    if (canControl && d.type == DeviceType.dimmer) {
-      // Ściemniacz: przeciągnięcie w bok ustawia jasność (także palcem).
-      final inner = interactive;
-      interactive = LayoutBuilder(
-        builder: (context, box) => GestureDetector(
-          onHorizontalDragStart: (e) => setState(() => _dragBrightness = e.localPosition.dx / box.maxWidth * 100),
-          onHorizontalDragUpdate: (e) =>
-              setState(() => _dragBrightness = (e.localPosition.dx / box.maxWidth * 100).clamp(1, 100)),
-          onHorizontalDragEnd: (_) {
-            final v = _dragBrightness?.round();
-            setState(() => _dragBrightness = null);
-            if (v != null) _send(DeviceCommand.setBrightness(v));
-          },
-          child: inner,
         ),
-      );
-    }
+        if (d.isFavorite)
+          Icon(Icons.star_rounded, size: 16, color: scheme.primary, semanticLabel: l.favoriteRemove),
+        if (d.cameraId != null && d.type != DeviceType.camera)
+          _MiniButton(
+            tooltip: l.cameraShow,
+            icon: peekAt == null ? Icons.videocam_outlined : Icons.videocam_off_outlined,
+            onPressed: _togglePeek,
+          ),
+        if (canManage) DeviceMenu(device: d),
+      ],
+    );
 
+    final value = view.value == null
+        ? const SizedBox.shrink()
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: Text(
+                      view.value!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  if (view.caption != null) ...[
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        view.caption!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              if (view.bar != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: view.bar,
+                      minHeight: 4,
+                      color: statusColor == scheme.onSurfaceVariant ? scheme.primary : statusColor,
+                      backgroundColor: scheme.surfaceContainerHigh,
+                    ),
+                  ),
+                ),
+            ],
+          );
+
+    final button = view.action == null
+        ? null
+        : SizedBox(
+            height: 34,
+            width: double.infinity,
+            child: FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                visualDensity: VisualDensity.compact,
+                textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              onPressed: (canControl || d.type == DeviceType.camera) ? _primary : null,
+              child: Text(view.action!, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          );
+
+    final content = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 58, child: header),
+          const SizedBox(height: 8),
+          SizedBox(height: 28, child: system),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                value,
+                if (button != null) ...[const SizedBox(height: 8), button],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final cameraId = d.type == DeviceType.camera ? d.id : d.cameraId;
     final tile = Card(
+      margin: EdgeInsets.zero,
       color: base,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -380,136 +375,282 @@ class _LiveTileState extends ConsumerState<LiveTile> with SingleTickerProviderSt
           if (canControl && motionType) const SingleActivator(LogicalKeyboardKey.arrowUp): () => _direction(1),
           if (canControl && motionType) const SingleActivator(LogicalKeyboardKey.arrowDown): () => _direction(-1),
         },
-        child: interactive,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            InkWell(
+              onTap: () => showDeviceHistory(context, d),
+              onLongPress: () => context.go('/devices/${d.id}'),
+              child: content,
+            ),
+            // Obraz z kamery zamiast górnej części kafelka; przycisk zostaje.
+            if (peekAt != null && cameraId != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: button == null ? 0 : 54,
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Center(
+                        child: CameraView(
+                          key: ValueKey(peekAt),
+                          cameraId: cameraId,
+                          autoplay: true,
+                          refreshEvery: const Duration(milliseconds: 2500),
+                          stopAfter: const Duration(seconds: 30),
+                          onFinished: () => ref.read(cameraPeekProvider.notifier).hide(d.id),
+                        ),
+                      ),
+                      Positioned(
+                        right: 4,
+                        top: 4,
+                        child: _MiniButton(
+                          tooltip: l.cameraShow,
+                          icon: Icons.close,
+                          color: Colors.white,
+                          onPressed: _togglePeek,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
 
     return Semantics(
       container: true,
-      button: true,
       label: d.name,
-      value: status,
-      hint: hint,
+      value: [status, if (view.value != null) view.value!].join(', '),
       customSemanticsActions: canControl && motionType
           ? {
               CustomSemanticsAction(label: l.actionOpen): () => _direction(1),
               CustomSemanticsAction(label: l.actionClose): () => _direction(-1),
             }
           : null,
-      child: widget.fill ? SizedBox.expand(child: tile) : SizedBox(height: LiveTile.height, child: tile),
+      child: tile,
     );
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.color});
-  final String label;
-  final Color color;
+class _MiniButton extends StatelessWidget {
+  const _MiniButton({required this.tooltip, required this.icon, required this.onPressed, this.color});
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: scheme.surface.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
-    );
-  }
-}
-
-/// Lamele bramy garażowej / rolety opuszczone w [closed] (0–1).
-class _Slats extends StatelessWidget {
-  const _Slats({required this.closed, required this.color, this.thin = false, this.outline});
-  final double closed;
-  final Color color;
-  final bool thin;
-  final Color? outline;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(painter: _SlatsPainter(closed, color, thin, outline));
-}
-
-class _SlatsPainter extends CustomPainter {
-  _SlatsPainter(this.closed, this.color, this.thin, this.outline);
-  final double closed;
-  final Color color;
-  final bool thin;
-  final Color? outline;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final h = size.height * closed.clamp(0.0, 1.0);
-    if (h <= 0) return;
-    final slat = thin ? 9.0 : 15.0;
-    const gap = 3.0;
-    final fill = Paint()..color = color;
-    final edge = Paint()
-      ..color = outline ?? Color.alphaBlend(Colors.black.withValues(alpha: 0.08), color)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = outline == null ? 1 : 1.5;
-    // Lamele przesuwają się razem z bramą (dolna krawędź w h).
-    for (var bottom = h; bottom > -slat; bottom -= slat + gap) {
-      final r = RRect.fromRectAndRadius(
-        Rect.fromLTRB(6, math.max(0, bottom - slat), size.width - 6, bottom),
-        const Radius.circular(4),
+  Widget build(BuildContext context) => SizedBox(
+        width: 30,
+        height: 28,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          iconSize: 18,
+          color: color,
+          tooltip: tooltip,
+          onPressed: onPressed,
+          icon: Icon(icon),
+        ),
       );
-      canvas.drawRRect(r, fill);
-      canvas.drawRRect(r, edge);
-    }
-    // Dolna listwa bramy.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTRB(4, h - 3, size.width - 4, h), const Radius.circular(2)),
-      Paint()..color = Color.alphaBlend(Colors.black.withValues(alpha: 0.18), color),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SlatsPainter o) => o.closed != closed || o.color != color || o.thin != thin || o.outline != outline;
 }
 
-/// Brama przesuwna: przęsła wysuwają się od lewej na [closed] (0–1) szerokości.
-class _Fence extends StatelessWidget {
-  const _Fence({required this.closed, required this.color, this.outline});
-  final double closed;
-  final Color color;
-  final Color? outline;
+enum TileTone { muted, safe, active, alert }
 
-  @override
-  Widget build(BuildContext context) => CustomPaint(painter: _FencePainter(closed, color, outline));
+/// Co pokazuje kafelek: stan, scena (0–1), wartość, przycisk.
+class TileView {
+  const TileView({
+    required this.status,
+    required this.tone,
+    required this.level,
+    this.value,
+    this.caption,
+    this.bar,
+    this.action,
+  });
+  final String status;
+  final TileTone tone;
+  final double level;
+  final String? value;
+  final String? caption;
+  final double? bar;
+  final String? action;
 }
 
-class _FencePainter extends CustomPainter {
-  _FencePainter(this.closed, this.color, this.outline);
-  final double closed;
-  final Color color;
-  final Color? outline;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width * closed.clamp(0.0, 1.0);
-    if (w <= 0) return;
-    const bar = 10.0, gap = 6.0;
-    final fill = Paint()..color = color;
-    final rail = Paint()..color = Color.alphaBlend(Colors.black.withValues(alpha: 0.12), color);
-    // Szczeble jadą razem z bramą (prawa krawędź w w).
-    for (var right = w; right > -bar; right -= bar + gap) {
-      final r = RRect.fromRectAndRadius(Rect.fromLTRB(math.max(0, right - bar), 34, right, size.height - 8), const Radius.circular(3));
-      canvas.drawRRect(r, fill);
-      if (outline != null) {
-        canvas.drawRRect(r, Paint()
-          ..color = outline!
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5);
+/// Treść kafelka dla każdego typu (czysta funkcja — testowalna).
+TileView describeTile(
+  AppLocalizations l,
+  Device d, {
+  double open = 0,
+  int dir = 0,
+  bool known = true,
+  int next = 0,
+  bool peek = false,
+}) {
+  switch (d.type) {
+    case DeviceType.gate || DeviceType.garageDoor || DeviceType.rollerShutter:
+      final shutter = d.type == DeviceType.rollerShutter;
+      final pct = (open * 100).round();
+      final action = dir != 0 || next == 0
+          ? l.actionStop
+          : next > 0
+              ? l.actionOpen
+              : l.actionClose;
+      if (!known) {
+        return TileView(status: l.liveUnknown, tone: TileTone.muted, level: 0, value: '—', action: l.actionStep);
       }
-    }
-    canvas.drawRect(Rect.fromLTRB(0, 44, w, 50), rail);
-    canvas.drawRect(Rect.fromLTRB(0, size.height - 30, w, size.height - 24), rail);
-  }
+      final (String status, TileTone tone) = dir > 0
+          ? (shutter ? l.liveShutterUp : l.liveOpening, TileTone.active)
+          : dir < 0
+              ? (shutter ? l.liveShutterDown : l.liveClosing, TileTone.active)
+              : pct <= 0
+                  ? (shutter ? l.liveShutterClosed : l.liveClosed, TileTone.safe)
+                  : pct >= 100
+                      ? (shutter ? l.liveShutterOpen : l.liveOpen, TileTone.active)
+                      : (l.liveStoppedShort, TileTone.active);
+      return TileView(
+        status: status,
+        tone: tone,
+        level: open,
+        value: '$pct%',
+        caption: l.tileOpenLabel,
+        bar: open,
+        action: action,
+      );
 
-  @override
-  bool shouldRepaint(_FencePainter o) => o.closed != closed || o.color != color || o.outline != outline;
+    case DeviceType.light || DeviceType.socket || DeviceType.switchRelay:
+      return TileView(
+        status: d.isOn ? l.deviceOn : l.deviceOff,
+        tone: d.isOn ? TileTone.active : TileTone.muted,
+        level: d.isOn ? 1 : 0,
+        value: d.power != null ? fmtPower(d.power!) : null,
+        action: d.isOn ? l.cmdOff : l.cmdOn,
+      );
+
+    case DeviceType.dimmer || DeviceType.rgbLight:
+      final b = d.type == DeviceType.rgbLight ? (d.colorBrightness ?? d.brightness ?? 100) : (d.brightness ?? 100);
+      return TileView(
+        status: d.isOn ? l.deviceOn : l.deviceOff,
+        tone: d.isOn ? TileTone.active : TileTone.muted,
+        level: d.isOn ? 0.35 + 0.65 * (b / 100).clamp(0.0, 1.0) : 0,
+        value: d.isOn ? '$b%' : null,
+        caption: d.isOn ? l.brightnessLabel.toLowerCase() : null,
+        bar: d.isOn ? b / 100 : null,
+        action: d.isOn ? l.cmdOff : l.cmdOn,
+      );
+
+    case DeviceType.thermostat:
+      return TileView(
+        status: d.isOn ? l.deviceOn : l.deviceOff,
+        tone: d.isOn ? TileTone.active : TileTone.muted,
+        level: d.isOn ? 1 : 0,
+        value: d.temperature == null ? null : '${fmtNum(d.temperature!)} °C',
+        action: d.isOn ? l.cmdOff : l.cmdOn,
+      );
+
+    case DeviceType.lock:
+      return TileView(
+        status: switch (d.closed) { true => l.liveClosed, false => l.liveOpen, null => l.deviceOnline },
+        tone: d.closed == false ? TileTone.active : TileTone.safe,
+        level: d.closed == false ? 1 : 0,
+        action: l.actionOpen,
+      );
+
+    case DeviceType.valve:
+      if (d.kind == 'percentage') {
+        final v = (d.value ?? 0).clamp(0, 100).toDouble();
+        return TileView(
+          status: v > 0 ? l.liveOpen : l.liveClosed,
+          tone: v > 0 ? TileTone.active : TileTone.safe,
+          level: v / 100,
+          value: d.value == null ? '—' : '${v.round()}%',
+          bar: v / 100,
+        );
+      }
+      return TileView(
+        status: switch (d.closed) { true => l.liveClosed, false => l.liveOpen, null => l.deviceOnline },
+        tone: d.closed == false ? TileTone.active : TileTone.safe,
+        level: d.closed == false ? 1 : 0,
+        action: d.closed == false ? l.actionClose : l.actionOpen,
+      );
+
+    case DeviceType.thermometer:
+      final t = d.temperature;
+      return TileView(
+        status: d.humidity != null ? l.humidityLabel(d.humidity!.toStringAsFixed(0)) : l.deviceOnline,
+        tone: TileTone.muted,
+        level: t == null ? 0.5 : ((t + 20) / 60).clamp(0.0, 1.0),
+        value: t == null ? '—' : '${fmtNum(t)} °C',
+      );
+
+    case DeviceType.humidity:
+      final h = d.humidity;
+      return TileView(
+        status: l.deviceOnline,
+        tone: TileTone.muted,
+        level: (h ?? 50) / 100,
+        value: h == null ? '—' : '${h.round()}%',
+      );
+
+    case DeviceType.energyMeter:
+      final p = d.power;
+      return TileView(
+        status: d.energy != null ? fmtEnergy(d.energy!) : l.powerLabel,
+        tone: (p ?? 0) > 0 ? TileTone.active : TileTone.muted,
+        level: ((p ?? 0) / 3000).clamp(0.0, 1.0),
+        value: p == null ? '—' : fmtPower(p),
+        caption: null,
+      );
+
+    case DeviceType.counter:
+      return TileView(
+        status: d.cost != null ? '${l.costLabel}: ${fmtNum(d.cost!, digits: 2)} ${d.currency ?? ''}' : l.deviceOnline,
+        tone: TileTone.muted,
+        level: 0.6,
+        value: d.value == null ? '—' : '${fmtNum(d.value!, digits: 2)} ${d.unit ?? ''}'.trim(),
+      );
+
+    case DeviceType.sensor:
+      if (d.value != null) {
+        return TileView(
+          status: l.deviceOnline,
+          tone: TileTone.muted,
+          level: 0.5,
+          value: '${fmtNum(d.value!)} ${d.unit ?? ''}'.trim(),
+        );
+      }
+      if (d.detected != null) {
+        return TileView(
+          status: d.detected! ? l.detectedYes : l.detectedNo,
+          tone: d.detected! ? TileTone.alert : TileTone.safe,
+          level: d.detected! ? 1 : 0,
+        );
+      }
+      return TileView(
+        status: switch (d.closed) { true => l.stateClosed, false => l.stateOpen, null => '—' },
+        tone: d.closed == false ? TileTone.active : (d.closed == true ? TileTone.safe : TileTone.muted),
+        level: d.closed == false ? 1 : 0,
+      );
+
+    case DeviceType.camera:
+      return TileView(
+        status: d.online ? l.deviceOnline : l.deviceOffline,
+        tone: peek ? TileTone.active : TileTone.muted,
+        level: peek ? 1 : 0,
+        action: l.tileCameraPreview,
+      );
+
+    case DeviceType.other:
+      return TileView(
+        status: d.raw.isEmpty ? l.deviceOnline : l.rawStateCount(d.raw.length),
+        tone: TileTone.muted,
+        level: 0,
+      );
+  }
 }

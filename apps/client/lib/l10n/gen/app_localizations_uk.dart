@@ -1644,7 +1644,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get layoutHint =>
-      'Перетягніть плитку в будь-яке місце. Правий нижній кут змінює розмір. Розташування зберігається у вашому обліковому записі.';
+      'Перетягніть плитку на місце іншої, щоб змінити порядок. Усі плитки однакового розміру. Розташування зберігається у вашому обліковому записі.';
 
   @override
   String get liveClosed => 'Зачинено';
@@ -1784,4 +1784,43 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get liveStoppedShort => 'Зупинено';
+
+  @override
+  String get tileOpenLabel => 'відкрито';
+
+  @override
+  String get tileHistoryActions => 'Дії';
+
+  @override
+  String get tileHistoryStates => 'Стани датчика';
+
+  @override
+  String get tileHistoryEmpty => 'Немає записів за останні 7 днів.';
+
+  @override
+  String get tileCameraPreview => 'Перегляд';
+
+  @override
+  String travelAuto(int s, int n) {
+    return 'Виміряно автоматично з датчика: $s с (останні проїзди: $n).';
+  }
+
+  @override
+  String travelSystem(int open, int close) {
+    return 'З налаштувань системи: відкриття $open с, закриття $close с.';
+  }
+
+  @override
+  String travelDefault(int s) {
+    return 'Типово $s с. Після кількох закриттів із датчиком застосунок сам виміряє час.';
+  }
+
+  @override
+  String get travelManual => 'Встановлено вручну.';
+
+  @override
+  String get travelUseAuto => 'Оцінювати автоматично';
 }
