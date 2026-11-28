@@ -28,39 +28,60 @@ Widget app(Widget child) => ProviderScope(
         locale: const Locale('pl'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: Center(child: SizedBox(width: 200, child: child))),
+        home: Scaffold(body: Center(child: child)),
       ),
     );
 
 void main() {
+  Widget sized(Device d, {double width = LiveTile.width}) =>
+      SizedBox(width: width, height: LiveTile.height, child: LiveTile(device: d));
+
   final cases = {
     'gate': dev('gate', {'closed': true, 'hasSensor': true}),
     'garage_door': dev('garage_door', {'closed': false, 'hasSensor': true}),
     'roller_shutter': dev('roller_shutter', {'position': 40}, caps: ['step']),
     'light': dev('light', {'on': true}),
     'socket': dev('socket', {'on': false}),
+    'switch': dev('switch', {'on': true}),
     'dimmer': dev('dimmer', {'on': true, 'brightness': 60}),
     'rgb_light': dev('rgb_light', {'on': true, 'color': '#FF8800', 'colorBrightness': 80}),
+    'lock': dev('lock', {'closed': true, 'hasSensor': true}),
+    'valve': dev('valve', {'closed': false}),
+    'thermostat': dev('thermostat', {'on': true, 'temperature': 21.5}),
+    'thermometer': dev('thermometer', {'temperature': 6.4, 'humidity': 81}),
+    'humidity': dev('humidity', {'humidity': 55}),
+    'energy_meter': dev('energy_meter', {'power': 1240.0, 'energy': 15234.5}),
+    'counter': dev('counter', {'value': 12.5, 'unit': 'm³'}),
+    'sensor': dev('sensor', {'kind': 'window', 'closed': false}),
+    'camera': dev('camera', {}),
+    'other': dev('other', {'raw': {'a': 1}}),
   };
   for (final e in cases.entries) {
-    testWidgets('żywy kafelek renderuje się: ${e.key}', (tester) async {
-      await tester.pumpWidget(app(LiveTile(device: e.value)));
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(find.text('Test ${e.key}'), findsOneWidget);
-    });
+    for (final width in [LiveTile.width, 150.0]) {
+      testWidgets('kafelek ${e.key} mieści się w stałym rozmiarze (szer. $width)', (tester) async {
+        await tester.pumpWidget(app(sized(e.value, width: width)));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Test ${e.key}'), findsOneWidget);
+        expect(tester.getSize(find.byType(LiveTile)), Size(width, LiveTile.height));
+      });
+    }
   }
 
-  testWidgets('w trybie wypełnienia (Pulpit) też się renderuje', (tester) async {
-    await tester.pumpWidget(app(SizedBox(height: 156, child: LiveTile(device: cases['dimmer']!, fill: true))));
-    await tester.pump();
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('brama: stan i podpowiedź następnego kroku', (tester) async {
-    await tester.pumpWidget(app(LiveTile(device: cases['gate']!)));
+  testWidgets('brama: stan, procent i przycisk następnego kroku', (tester) async {
+    await tester.pumpWidget(app(sized(cases['gate']!)));
     await tester.pump();
     expect(find.text('Zamknięte'), findsOneWidget);
-    expect(find.text('↑ w górę'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Otwórz'), findsOneWidget);
+  });
+
+  testWidgets('dotknięcie kafelka otwiera historię urządzenia', (tester) async {
+    await tester.pumpWidget(app(sized(cases['gate']!)));
+    await tester.pump();
+    await tester.tap(find.text('Test gate'));
+    await tester.pumpAndSettle();
+    expect(find.text('Działania'), findsOneWidget);
+    expect(find.text('Stany czujnika'), findsOneWidget);
   });
 }

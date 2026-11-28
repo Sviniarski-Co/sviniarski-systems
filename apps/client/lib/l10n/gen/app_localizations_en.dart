@@ -1638,7 +1638,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layoutHint =>
-      'Drag a tile anywhere. The bottom-right corner changes its size. The layout is saved to your account.';
+      'Drag a tile onto another one to change the order. All tiles have the same size. The layout is saved to your account.';
 
   @override
   String get liveClosed => 'Closed';
@@ -1780,4 +1780,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get liveStoppedShort => 'Stopped';
+
+  @override
+  String get tileOpenLabel => 'open';
+
+  @override
+  String get tileHistoryActions => 'Actions';
+
+  @override
+  String get tileHistoryStates => 'Sensor states';
+
+  @override
+  String get tileHistoryEmpty => 'No entries from the last 7 days.';
+
+  @override
+  String get tileCameraPreview => 'Preview';
+
+  @override
+  String travelAuto(int s, int n) {
+    return 'Measured automatically from the sensor: $s s (recent runs: $n).';
+  }
+
+  @override
+  String travelSystem(int open, int close) {
+    return 'From the system settings: opening $open s, closing $close s.';
+  }
+
+  @override
+  String travelDefault(int s) {
+    return 'Default $s s. After a few closings with the sensor the app measures it itself.';
+  }
+
+  @override
+  String get travelManual => 'Set manually.';
+
+  @override
+  String get travelUseAuto => 'Estimate automatically';
 }

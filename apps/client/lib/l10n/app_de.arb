@@ -468,7 +468,7 @@
   "layoutDone": "Fertig",
   "layoutReset": "Standard wiederherstellen",
   "layoutResize": "Kachelgröße ändern",
-  "layoutHint": "Ziehen Sie eine Kachel an eine beliebige Stelle. Die Ecke unten rechts ändert die Größe. Das Layout wird in Ihrem Konto gespeichert.",
+  "layoutHint": "Ziehen Sie eine Kachel auf eine andere, um die Reihenfolge zu ändern. Alle Kacheln sind gleich groß. Das Layout wird in Ihrem Konto gespeichert.",
   "liveClosed": "Geschlossen",
   "liveOpen": "Offen",
   "liveOpening": "Öffnet…",
@@ -508,5 +508,16 @@
   "imouSnapshotFailed": "Imou liefert für diese Verbindung keine Bilder (Code {code}).",
   "imouConnectedNoList": "Verbunden, aber Imou erlaubt keine Kameraliste (Code {code}).",
   "imouCodeInvalid": "Die Imou-Anmeldung ist abgelaufen oder wurde unterbrochen. Versuche es erneut.",
-  "ok": "OK"
+  "ok": "OK",
+  "liveStoppedShort": "Angehalten",
+  "tileOpenLabel": "offen",
+  "tileHistoryActions": "Aktionen",
+  "tileHistoryStates": "Sensorzustände",
+  "tileHistoryEmpty": "Keine Einträge aus den letzten 7 Tagen.",
+  "tileCameraPreview": "Vorschau",
+  "travelAuto": "Automatisch vom Sensor gemessen: {s} s (letzte Fahrten: {n}).",
+  "travelSystem": "Aus den Systemeinstellungen: Öffnen {open} s, Schließen {close} s.",
+  "travelDefault": "Standard {s} s. Nach einigen Schließvorgängen mit Sensor misst die App die Zeit selbst.",
+  "travelManual": "Manuell eingestellt.",
+  "travelUseAuto": "Automatisch schätzen"
 }

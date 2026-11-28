@@ -62,13 +62,18 @@ class DeviceControl {
   }
 
   Future<void> send(Device device, DeviceCommand command) async {
+    // Polecenie nie doszło → wracamy dokładnie do stanu sprzed kliknięcia
+    // (np. „Otwiera się” zostaje „Otwiera się”, a nie zmienia się w „Zamyka”).
+    final motion = hasMotion(device.type)
+        ? motionOf(_ref.read(motionRegistryProvider), _ref.read(travelTimesProvider), device)
+        : null;
+    final before = motion?.snapshot();
     _animate(device, command);
     try {
       await _send(device, command);
     } catch (_) {
-      // Polecenie nie doszło — kafelek nie udaje ruchu.
-      if (hasMotion(device.type)) {
-        motionOf(_ref.read(motionRegistryProvider), _ref.read(tileTravelProvider), device).go(0, DateTime.now());
+      if (motion != null && before != null) {
+        motion.restore(before);
         _ref.read(motionRegistryProvider).changed();
       }
       rethrow;
@@ -78,7 +83,7 @@ class DeviceControl {
   /// Przewidywany ruch bramy / rolety (kafelek animuje się od razu).
   void _animate(Device d, DeviceCommand c) {
     if (!hasMotion(d.type)) return;
-    final m = motionOf(_ref.read(motionRegistryProvider), _ref.read(tileTravelProvider), d);
+    final m = motionOf(_ref.read(motionRegistryProvider), _ref.read(travelTimesProvider), d);
     final now = DateTime.now();
     switch (c.kind) {
       case 'open_close' || 'step_by_step':

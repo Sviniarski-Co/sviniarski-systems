@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/device.dart';
-import '../devices/live_tile.dart';
 
 /// Pozycja kafelka na Pulpicie w siatce [DashboardGrid.columns] kolumn
 /// (x, w w kolumnach; y, h w wierszach).
@@ -49,7 +48,18 @@ abstract final class DashboardGrid {
 
   /// Domyślny rozmiar kafelka wg typu (tak, by mieścił swoje kontrolki).
   static TileRect defaultSize(Device d) {
-    if (liveTileSupported(d)) return const TileRect(0, 0, 2, 3);
+    if (const {
+      DeviceType.gate,
+      DeviceType.garageDoor,
+      DeviceType.rollerShutter,
+      DeviceType.light,
+      DeviceType.socket,
+      DeviceType.switchRelay,
+      DeviceType.dimmer,
+      DeviceType.rgbLight,
+    }.contains(d.type)) {
+      return const TileRect(0, 0, 2, 3);
+    }
     final px = switch (d.type) {
       DeviceType.gate || DeviceType.garageDoor || DeviceType.rollerShutter => 215.0,
       DeviceType.dimmer || DeviceType.rgbLight => 150.0,

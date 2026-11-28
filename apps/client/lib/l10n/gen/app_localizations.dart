@@ -2913,7 +2913,7 @@ abstract class AppLocalizations {
   /// No description provided for @layoutHint.
   ///
   /// In pl, this message translates to:
-  /// **'Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.'**
+  /// **'Przeciągnij kafelek na miejsce innego, aby zmienić kolejność. Wszystkie kafelki mają ten sam rozmiar. Układ zapisuje się na Twoim koncie.'**
   String get layoutHint;
 
   /// No description provided for @liveClosed.
@@ -3155,6 +3155,72 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'OK'**
   String get ok;
+
+  /// No description provided for @liveStoppedShort.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zatrzymane'**
+  String get liveStoppedShort;
+
+  /// No description provided for @tileOpenLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'otwarcia'**
+  String get tileOpenLabel;
+
+  /// No description provided for @tileHistoryActions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Działania'**
+  String get tileHistoryActions;
+
+  /// No description provided for @tileHistoryStates.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stany czujnika'**
+  String get tileHistoryStates;
+
+  /// No description provided for @tileHistoryEmpty.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak wpisów z ostatnich 7 dni.'**
+  String get tileHistoryEmpty;
+
+  /// No description provided for @tileCameraPreview.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podgląd'**
+  String get tileCameraPreview;
+
+  /// No description provided for @travelAuto.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmierzone automatycznie z czujnika: {s} s (ostatnie przejazdy: {n}).'**
+  String travelAuto(int s, int n);
+
+  /// No description provided for @travelSystem.
+  ///
+  /// In pl, this message translates to:
+  /// **'Z ustawień systemu: otwieranie {open} s, zamykanie {close} s.'**
+  String travelSystem(int open, int close);
+
+  /// No description provided for @travelDefault.
+  ///
+  /// In pl, this message translates to:
+  /// **'Domyślnie {s} s. Po kilku zamknięciach z czujnikiem aplikacja sama zmierzy czas.'**
+  String travelDefault(int s);
+
+  /// No description provided for @travelManual.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustawione ręcznie.'**
+  String get travelManual;
+
+  /// No description provided for @travelUseAuto.
+  ///
+  /// In pl, this message translates to:
+  /// **'Szacuj automatycznie'**
+  String get travelUseAuto;
 }
 
 class _AppLocalizationsDelegate

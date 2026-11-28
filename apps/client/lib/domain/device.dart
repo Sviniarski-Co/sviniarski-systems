@@ -171,6 +171,23 @@ class Device {
   bool get hasSensor => state['hasSensor'] == true;
   bool? get partiallyClosed => state['partiallyClosed'] as bool?;
   bool get calibrating => state['calibrating'] == true;
+
+  /// Powiązany czujnik otwarcia (external_id kanału w tym samym systemie).
+  String? get sensorExternalId => state['sensorId']?.toString();
+
+  /// Czujnik częściowego otwarcia bramy (external_id).
+  String? get partialSensorExternalId => state['partialSensorId']?.toString();
+
+  /// Czujnik: urządzenie, do którego należy (external_id sterownika).
+  String? get controlsExternalId => state['controlsId']?.toString();
+
+  /// Czasy pełnego otwarcia / zamknięcia z konfiguracji systemu (np. rolety Supli).
+  Duration? get configuredOpening => _ms('openingTimeMs');
+  Duration? get configuredClosing => _ms('closingTimeMs');
+  Duration? _ms(String k) {
+    final v = (state[k] as num?)?.toInt();
+    return v == null || v <= 0 ? null : Duration(milliseconds: v);
+  }
   bool? get detected => state['detected'] as bool?;
 
   // RGB

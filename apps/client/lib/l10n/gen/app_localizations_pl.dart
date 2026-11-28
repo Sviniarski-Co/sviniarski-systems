@@ -1644,7 +1644,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get layoutHint =>
-      'Przeciągnij kafelek w dowolne miejsce. Róg w prawym dolnym rogu zmienia rozmiar. Układ zapisuje się na Twoim koncie.';
+      'Przeciągnij kafelek na miejsce innego, aby zmienić kolejność. Wszystkie kafelki mają ten sam rozmiar. Układ zapisuje się na Twoim koncie.';
 
   @override
   String get liveClosed => 'Zamknięte';
@@ -1785,4 +1785,43 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get liveStoppedShort => 'Zatrzymane';
+
+  @override
+  String get tileOpenLabel => 'otwarcia';
+
+  @override
+  String get tileHistoryActions => 'Działania';
+
+  @override
+  String get tileHistoryStates => 'Stany czujnika';
+
+  @override
+  String get tileHistoryEmpty => 'Brak wpisów z ostatnich 7 dni.';
+
+  @override
+  String get tileCameraPreview => 'Podgląd';
+
+  @override
+  String travelAuto(int s, int n) {
+    return 'Zmierzone automatycznie z czujnika: $s s (ostatnie przejazdy: $n).';
+  }
+
+  @override
+  String travelSystem(int open, int close) {
+    return 'Z ustawień systemu: otwieranie $open s, zamykanie $close s.';
+  }
+
+  @override
+  String travelDefault(int s) {
+    return 'Domyślnie $s s. Po kilku zamknięciach z czujnikiem aplikacja sama zmierzy czas.';
+  }
+
+  @override
+  String get travelManual => 'Ustawione ręcznie.';
+
+  @override
+  String get travelUseAuto => 'Szacuj automatycznie';
 }
