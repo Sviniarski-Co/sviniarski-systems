@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/open_link.dart';
 import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../data/hub_client.dart';
@@ -69,7 +69,7 @@ class _ConnectDialogState extends ConsumerState<_ConnectDialog> {
         .read(homeRepositoryProvider)
         .oauthUrl(widget.provider, homeId: _homeId, redirect: _redirect);
     if (url != null) {
-      await launchUrl(url, webOnlyWindowName: '_self');
+      await openExternal(url, sameTab: true);
     }
   }
 

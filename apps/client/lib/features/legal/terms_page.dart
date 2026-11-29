@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/open_link.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/brand_mark.dart';
 import 'terms_content.dart';
 
 /// Otwiera politykę prywatności na stronie firmy (nowa karta na webie).
-Future<void> openPrivacyPolicy() =>
-    launchUrl(Uri.parse(privacyPolicyUrl), webOnlyWindowName: '_blank');
+Future<void> openPrivacyPolicy() => openExternal(Uri.parse(privacyPolicyUrl));
 
-/// Regulamin – dostępny zawsze, także przed zalogowaniem (`/terms`).
+/// Otwiera regulamin w serwisie dokumentów, poza aplikacją (nowa karta na webie).
+Future<void> openTerms() => openExternal(Uri.parse(termsUrl));
+
+/// Regulamin w aplikacji – tylko dla starych linków do `/terms`.
+/// Przyciski i linki otwierają go przez [openTerms].
 class TermsPage extends StatelessWidget {
   const TermsPage({super.key});
 
   static const path = '/terms';
-
-  /// Otwiera regulamin nad bieżącym ekranem (wstecz wraca na miejsce).
-  static void open(BuildContext context) => context.push(path);
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +122,7 @@ class TermsAcceptNotice extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('${l.termsAcceptPrefix} ', style: muted),
-        link(l.termsTitle, () => TermsPage.open(context)),
+        link(l.termsTitle, openTerms),
         Text('  ·  ', style: muted),
         link(l.privacyTitle, openPrivacyPolicy),
       ],

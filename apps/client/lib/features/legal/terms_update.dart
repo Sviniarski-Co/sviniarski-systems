@@ -62,7 +62,7 @@ class _TermsUpdateWatcherState extends ConsumerState<TermsUpdateWatcher> {
             Text(changes),
             const SizedBox(height: 8),
             TextButton.icon(
-              onPressed: () => TermsPage.open(context),
+              onPressed: openTerms,
               icon: const Icon(Icons.open_in_new),
               label: Text(l.termsTitle),
             ),

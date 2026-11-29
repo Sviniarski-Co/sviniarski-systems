@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/auth/auth_repository.dart';
+import '../../core/open_link.dart';
 import '../../data/home_context.dart';
 import '../../data/home_repository.dart';
 import '../../data/hub_client.dart';
@@ -26,7 +26,7 @@ Future<void> connectImou(BuildContext context, WidgetRef ref) async {
       : 'sviniarski://integrations';
   try {
     final url = await ref.read(homeRepositoryProvider).oauthUrl(IntegrationProvider.imou, homeId: homeId, redirect: redirect);
-    if (url != null) await launchUrl(url, webOnlyWindowName: '_self');
+    if (url != null) await openExternal(url, sameTab: true);
   } on HubException catch (e) {
     if (context.mounted) {
       showSnack(context, e.code == 'provider_not_configured' ? l.imouLoginUnavailable : l.genericError, icon: Icons.schedule);
