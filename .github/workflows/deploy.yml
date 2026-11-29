@@ -5,6 +5,8 @@
 #   sites/**                → strona firmy (Workers: sviniarskico.com)
 #   sites/**, regulamin     → dokumenty (Workers: docs.sviniarskico.com)
 #   services/mail-worker/** → poczta kontakt@ (Email Worker)
+# Dane strukturalne schema.org (JSON-LD) na wszystkich stronach pochodzą
+# z sites/structured-data.mjs; job structured-data pilnuje, że HTML jest aktualny.
 # Ręcznie (Actions → Deploy → Run workflow) wdraża wszystko.
 #
 # Wymaga: sekretu CLOUDFLARE_API_TOKEN oraz zmiennych CLOUDFLARE_ACCOUNT_ID,
@@ -47,6 +49,17 @@ jobs:
             docs: ['sites/**', 'apps/client/lib/features/legal/**']
             mail: ['services/mail-worker/**']
 
+  # Dane strukturalne (JSON-LD) w HTML muszą zgadzać się ze źródłem
+  # sites/structured-data.mjs — inaczej: node sites/build-structured-data.mjs
+  structured-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node sites/build-structured-data.mjs --check
+
   hub:
     needs: changes
     if: needs.changes.outputs.hub == 'true' || github.event_name == 'workflow_dispatch'
@@ -88,6 +101,9 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - name: Structured data (JSON-LD)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node ../../sites/build-structured-data.mjs
       - name: Build web
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: >
@@ -128,7 +144,7 @@ jobs:
       - name: Deploy company site
         if: (needs.changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: sites
-        run: npx --prefix ../services/mail-worker wrangler deploy
+        run: node build-structured-data.mjs && npx --prefix ../services/mail-worker wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -138,7 +154,7 @@ jobs:
       - name: Deploy docs site
         if: (needs.changes.outputs.docs == 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: sites
-        run: node build-docs.mjs && npx --prefix ../services/mail-worker wrangler deploy -c wrangler.docs.toml
+        run: node build-docs.mjs && node build-structured-data.mjs && npx --prefix ../services/mail-worker wrangler deploy -c wrangler.docs.toml
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
