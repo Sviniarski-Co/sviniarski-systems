@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
+import '../../data/remote_motion.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
@@ -39,6 +40,8 @@ class AppShell extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     // Inny domownik czegoś użył — mała karta w prawym górnym rogu.
     listenForOthersActivity(ref, context);
+    // Brama ruszona albo zatrzymana w innej aplikacji — kafelek od razu.
+    listenForRemoteMotion(ref);
 
     void go(AppDestination d) => context.go(d.path);
 

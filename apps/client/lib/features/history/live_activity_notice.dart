@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/auth/auth_repository.dart';
 import '../../data/account_repository.dart';
 import '../../data/home_context.dart';
+import '../../data/remote_motion.dart';
 import '../../domain/activity.dart';
 import '../../domain/device.dart';
 import '../../domain/home.dart';
@@ -35,13 +36,16 @@ const householdNoticeKinds = {
 /// Nowy rodzaj = dopisać go do jednej z list powyżej i opisać w [noticeFor].
 const noticeKinds = {...deviceNoticeKinds, ...householdNoticeKinds};
 
-/// Czy [me] ma dostać powiadomienie o zdarzeniu [e].
-bool noticeIsFor(ActivityEvent e, String? me) {
+/// Czy [me] ma dostać powiadomienie o zdarzeniu [e]. [client] — to okno
+/// aplikacji (domyślnie [appClientId]).
+bool noticeIsFor(ActivityEvent e, String? me, {String? client}) {
   if (!noticeKinds.contains(e.kind) || e.actorId == null) return false;
   if (e.actorId != me) return true;
-  // Własne zdarzenie: akcje na urządzeniach — nie. Dołączenie i opuszczenie
+  // Własne zdarzenie: akcje na urządzeniach — tylko gdy wysłała je inna
+  // aplikacja tego konta (np. telefon, gdy otwarty jest komputer); ta, która
+  // je wysłała, widzi efekt od razu na kafelku. Dołączenie i opuszczenie
   // domu autor widzi od razu w aplikacji (osobna karta), więc też nie.
-  if (deviceNoticeKinds.contains(e.kind)) return false;
+  if (deviceNoticeKinds.contains(e.kind)) return e.str('client') != null && !sentHere(e, client: client);
   if (e.kind == 'member_joined' || e.isSelfLeave) return false;
   return true;
 }
@@ -58,6 +62,7 @@ List<ActivityEvent> newNoticeEvents(
   HomeActivity after,
   String? me, {
   DateTime? now,
+  String? client,
 }) {
   if (before == null || before.homeId != after.homeId) return const [];
   final known = before.events.fold<int>(0, (m, e) => e.id > m ? e.id : m);
@@ -66,7 +71,7 @@ List<ActivityEvent> newNoticeEvents(
     for (final e in after.events)
       if (e.id > known &&
           e.createdAt.isAfter(since) &&
-          noticeIsFor(e, me))
+          noticeIsFor(e, me, client: client))
         e,
   ];
   return collapseBursts(fresh).reversed.toList();

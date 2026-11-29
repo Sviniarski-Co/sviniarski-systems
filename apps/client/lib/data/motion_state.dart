@@ -99,3 +99,32 @@ Motion motionOf(MotionRegistry registry, Map<String, TravelTimes> times, Device 
   final t = times[d.id] ?? travelTimesFor(d);
   return registry.of(d.id, t.opening, t.closing);
 }
+
+/// Przewidywany ruch po poleceniu [c] (to samo w aplikacji, która je
+/// wysłała, i w każdej innej, która je zobaczyła). false = polecenie nie
+/// rusza bramy ani rolety.
+bool applyCommandToMotion(Motion m, DeviceCommand c, DateTime now) {
+  switch (c.kind) {
+    case 'open_close' || 'step_by_step':
+      m.step(now);
+    case 'open' || 'up_or_stop':
+      m.movingAt(now) && c.kind == 'up_or_stop' ? m.go(0, now) : m.go(1, now);
+    case 'close' || 'down_or_stop':
+      m.movingAt(now) && c.kind == 'down_or_stop' ? m.go(0, now) : m.go(-1, now);
+    case 'stop':
+      m.go(0, now);
+    case 'set_position':
+      m.goTo((c.value ?? 0) / 100, now);
+    default:
+      return false;
+  }
+  return true;
+}
+
+/// Ruch pokazany po poleceniu — wysyłany razem z nim, żeby inne aplikacje
+/// pokazały dokładnie to samo (Hub dopisuje czas startu).
+Map<String, Object?> motionHint(Motion m, DateTime now) => {
+      'dir': m.movingAt(now) ? m.direction : 0,
+      'from': double.parse(m.openAt(now).toStringAsFixed(4)),
+      if (m.target case final t?) 'target': double.parse(t.toStringAsFixed(4)),
+    };

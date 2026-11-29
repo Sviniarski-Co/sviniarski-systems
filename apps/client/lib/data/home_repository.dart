@@ -88,7 +88,9 @@ abstract class HomeRepository {
 
   // Urządzenia
   Stream<List<Device>> watchDevices();
-  Future<void> send(Device device, DeviceCommand command);
+  /// [meta]: dodatki dla innych otwartych aplikacji (okno nadawcy i pokazany
+  /// ruch bramy) — Hub zapisuje je we wpisie historii.
+  Future<void> send(Device device, DeviceCommand command, {Map<String, Object?> meta = const {}});
   Future<void> updateDevice(Device device);
 
   /// Wszystkie dane do wykresów urządzenia (serwis analityki przez Hub).
@@ -108,7 +110,7 @@ abstract class HomeRepository {
   Stream<List<Scene>> watchScenes();
   Future<void> saveScene(Scene scene);
   Future<void> deleteScene(String sceneId);
-  Future<SceneRunResult> runScene(Scene scene);
+  Future<SceneRunResult> runScene(Scene scene, {String? client});
 
   // Automatyzacje (wykonuje je Hub)
   Stream<List<Automation>> watchAutomations();
@@ -370,8 +372,8 @@ class SupabaseHomeRepository extends HomeRepository {
       .map((rows) => rows.map(Device.fromJson).toList());
 
   @override
-  Future<void> send(Device device, DeviceCommand command) =>
-      _hub.post('/v1/devices/${device.id}/command', command.toJson());
+  Future<void> send(Device device, DeviceCommand command, {Map<String, Object?> meta = const {}}) =>
+      _hub.post('/v1/devices/${device.id}/command', {...meta, ...command.toJson()});
 
   @override
   Stream<List<ActivityEvent>> watchActivity(String homeId, {int days = 7}) => _db
@@ -487,8 +489,8 @@ class SupabaseHomeRepository extends HomeRepository {
       _db.from('automations').update({'enabled': enabled}).eq('id', automationId);
 
   @override
-  Future<SceneRunResult> runScene(Scene scene) async {
-    final res = await _hub.post('/v1/scenes/${scene.id}/run', const {});
+  Future<SceneRunResult> runScene(Scene scene, {String? client}) async {
+    final res = await _hub.post('/v1/scenes/${scene.id}/run', {'client': ?client});
     return SceneRunResult(
       total: (res['total'] as num?)?.toInt() ?? 0,
       failed: (res['failed'] as num?)?.toInt() ?? 0,
