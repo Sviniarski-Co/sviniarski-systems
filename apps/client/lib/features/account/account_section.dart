@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../../core/auth/auth_repository.dart';
 import '../../data/account_repository.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../shared/email_text.dart';
 import '../shared/labels.dart';
 import 'user_avatar.dart';
 
@@ -125,7 +126,7 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(profile.label, style: text.titleLarge),
-                Text(profile.email, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                Text(breakableEmail(profile.email), style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   FilledButton.tonalIcon(
@@ -177,22 +178,20 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
         ),
         const Divider(height: 36),
         // E-mail i hasło
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.alternate_email),
-          title: Text(l.email),
-          subtitle: Text(profile.email),
-          trailing: OutlinedButton(
+        _SettingRow(
+          icon: Icons.alternate_email,
+          title: l.email,
+          value: breakableEmail(profile.email),
+          action: OutlinedButton(
             onPressed: auth.isDemo ? null : () => _changeEmail(profile.email),
             child: Text(l.changeEmail),
           ),
         ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.lock_outline),
-          title: Text(l.password),
-          subtitle: Text(_repo.hasPassword ? '••••••••' : l.noPasswordYet),
-          trailing: OutlinedButton(
+        _SettingRow(
+          icon: Icons.lock_outline,
+          title: l.password,
+          value: _repo.hasPassword ? '••••••••' : l.noPasswordYet,
+          action: OutlinedButton(
             onPressed: auth.isDemo ? null : _changePassword,
             child: Text(_repo.hasPassword ? l.changePassword : l.setPassword),
           ),
@@ -326,6 +325,53 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         ),
       ],
     );
+  }
+}
+
+/// Wiersz „E-mail” / „Hasło”: ikona, etykieta, wartość i przycisk.
+/// Na wąskim ekranie przycisk schodzi pod wartość, żeby adres e-mail
+/// miał całą szerokość zamiast łamać się co kilka liter.
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({required this.icon, required this.title, required this.value, required this.action});
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final Widget action;
+
+  static const _narrow = 440.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, c) {
+      final below = c.maxWidth < _narrow;
+      final info = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title, style: text.bodyLarge),
+          Text(value, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          if (below) ...[const SizedBox(height: 8), action],
+        ],
+      );
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: below ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: below ? 2 : 0),
+              child: Icon(icon, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: info),
+            if (!below) ...[const SizedBox(width: 12), action],
+          ],
+        ),
+      );
+    });
   }
 }
 
