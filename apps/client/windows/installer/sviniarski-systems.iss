@@ -64,6 +64,16 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 ; Stare pliki aplikacji (np. zasoby usunięte w nowej wersji).
 Type: filesandordirs; Name: "{app}\data"
 
+[Registry]
+; Schemat sviniarski:// — powrót z logowania Google / Facebook / Microsoft
+; (sviniarski://login-callback) i z łączenia integracji. Bez tego przeglądarka
+; po zalogowaniu zostaje na pustej stronie, bo nie wie, czym otworzyć adres.
+; HKA = HKCU przy instalacji dla bieżącego użytkownika, HKLM dla wszystkich.
+Root: HKA; Subkey: "Software\Classes\sviniarski"; ValueType: string; ValueName: ""; ValueData: "URL:{#AppName}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\sviniarski"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\sviniarski\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"",0"
+Root: HKA; Subkey: "Software\Classes\sviniarski\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
+
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
