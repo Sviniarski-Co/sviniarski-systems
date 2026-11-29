@@ -241,6 +241,14 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String updateAvailable(String version) {
+    return 'Dostępna jest nowa wersja $version';
+  }
+
+  @override
+  String get updateDownload => 'Pobierz';
+
+  @override
   String get devicesEmptyTitle => 'Brak urządzeń';
 
   @override

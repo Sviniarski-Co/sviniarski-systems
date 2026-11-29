@@ -14,6 +14,7 @@ import '../history/live_activity_notice.dart';
 import '../legal/terms_update.dart';
 import 'accessibility_controls.dart';
 import 'brand_mark.dart';
+import 'update_notice.dart';
 import '../account/user_panel.dart';
 
 /// Breakpointy układu.
@@ -132,6 +133,7 @@ class AppShell extends ConsumerWidget {
             ),
             const Positioned(right: 16, bottom: 16, child: AssistantBubble()),
             const TermsUpdateWatcher(),
+            const AppUpdateWatcher(),
           ],
         ),
       ),

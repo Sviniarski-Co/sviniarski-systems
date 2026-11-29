@@ -71,6 +71,8 @@
   "settingsAppearance": "Вигляд і доступність",
   "settingsAbout": "Про застосунок",
   "settingsVersion": "Версія {version}",
+  "updateAvailable": "Доступна нова версія {version}",
+  "updateDownload": "Завантажити",
   "devicesEmptyTitle": "Пристроїв ще немає",
   "devicesEmptyBody": "Підключіть інтеграцію – і пристрої з’являться тут автоматично.",
   "filterAll": "Усі",
