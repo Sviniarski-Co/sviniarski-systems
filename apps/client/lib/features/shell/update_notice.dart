@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/open_link.dart';
 import '../../core/update/app_update.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// Otwiera instalator nowej wersji w przeglądarce (Windows: plik .exe,
 /// Android: plik .apk, macOS: archiwum .zip).
-Future<void> openAppUpdate(AppUpdate update) =>
-    launchUrl(update.url, mode: LaunchMode.externalApplication);
+Future<void> openAppUpdate(AppUpdate update) => openExternal(update.url);
 
 /// Sprawdza aktualizacje przy starcie i co kilka godzin (aplikacja na
 /// komputerze bywa otwarta całymi dniami). O każdej nowej wersji mówi raz.
