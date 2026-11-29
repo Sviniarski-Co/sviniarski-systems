@@ -80,12 +80,10 @@ class MembersSection extends ConsumerWidget {
         Text(l.membersTitle, style: text.titleSmall),
         const SizedBox(height: 4),
         for (final m in members)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: UserAvatar(label: m.label, url: m.avatarUrl),
-            title: Text(m.userId == me ? '${m.label} ${l.you}' : m.label),
-            subtitle: Text(m.email ?? ''),
-            trailing: canManage && m.role != HomeRole.owner && m.userId != me
+          _MemberTile(
+            member: m,
+            isMe: m.userId == me,
+            controls: canManage && m.role != HomeRole.owner && m.userId != me
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -227,5 +225,67 @@ class MembersSection extends ConsumerWidget {
     } catch (_) {
       if (context.mounted) showError(context, l.genericError);
     }
+  }
+}
+
+/// Wiersz domownika. Na wąskim ekranie (telefon) rola i przyciski schodzą
+/// pod imię i e-mail — inaczej zabierają szerokość i długi adres łamie się
+/// po jednej literze.
+class _MemberTile extends StatelessWidget {
+  const _MemberTile({required this.member, required this.isMe, required this.controls});
+
+  final Member member;
+  final bool isMe;
+  final Widget controls;
+
+  static const _narrow = 480.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final email = member.email ?? '';
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final narrow = box.maxWidth < _narrow;
+        final info = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              isMe ? '${member.label} ${l.you}' : member.label,
+              style: text.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (email.isNotEmpty)
+              Tooltip(
+                message: email,
+                child: Text(
+                  email,
+                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            if (narrow) Align(alignment: AlignmentDirectional.centerStart, child: controls),
+          ],
+        );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            crossAxisAlignment: narrow ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            children: [
+              UserAvatar(label: member.label, url: member.avatarUrl),
+              const SizedBox(width: 16),
+              Expanded(child: info),
+              if (!narrow) ...[const SizedBox(width: 12), controls],
+            ],
+          ),
+        );
+      },
+    );
   }
 }
