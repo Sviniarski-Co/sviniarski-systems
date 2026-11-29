@@ -29,7 +29,20 @@ Without prior written permission of the copyright holder, you may not:
      interface solutions in another product;
   e) decompile, disassemble or reverse engineer it, except to the extent that
      applicable law expressly permits this despite this restriction;
-  f) remove or alter any copyright, trademark or other proprietary notices.
+  f) remove or alter any copyright, trademark or other proprietary notices;
+  g) compile, install, run, host or deploy the Software, or any part of it,
+     for yourself or for others (including "self-hosting");
+  h) use the Software, in whole or in part, to train, fine-tune or evaluate
+     machine-learning or artificial-intelligence models, or include it in
+     datasets.
+
+2a. Public repository
+
+The repository may be publicly visible. Visibility is not a license: the
+only permission it gives is to view the Software on GitHub, and to fork it
+there to the extent GitHub's Terms of Service require. A fork is bound by
+this document in full and gives no further rights. The published installers
+of the application may be downloaded and used only under its Terms of Use.
 
 3. End users
 

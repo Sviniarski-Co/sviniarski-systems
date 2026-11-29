@@ -205,7 +205,7 @@ The whole product skeleton already works: accounts with profiles and settings th
 
 Copyright (c) 2026 Sviniarski & Co. All rights reserved.
 
-This is proprietary software. No part of it may be copied, modified, distributed or reused without prior written permission; see [LICENSE](LICENSE). The app connects to SUPLA and eWeLink only through their official APIs, after the user authorizes it. SUPLA, eWeLink and other trademarks belong to their owners and are used only to name the services the app works with; Sviniarski Systems is not affiliated with them.
+This is proprietary software. The repository being public does not make it open source: no part of it may be copied, modified, run, distributed, reused or used to train AI models without prior written permission; see [LICENSE](LICENSE). The app connects to SUPLA and eWeLink only through their official APIs, after the user authorizes it. SUPLA, eWeLink and other trademarks belong to their owners and are used only to name the services the app works with; Sviniarski Systems is not affiliated with them.
 
 ---
 
