@@ -16,6 +16,100 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
+  <!--#ld-start-->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://sviniarskico.com/#organization",
+        "name": "Sviniarski & Co.",
+        "url": "https://sviniarskico.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://sviniarskico.com/assets/company-logo.webp",
+          "width": 880,
+          "height": 588
+        },
+        "image": "https://sviniarskico.com/assets/company-logo.webp",
+        "description": "Software house tworzący wieloplatformowe aplikacje. Twórcy Sviniarski Systems, jednej aplikacji do całego inteligentnego domu.",
+        "email": "kontakt@sviniarskico.com",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "kontakt@sviniarskico.com",
+          "availableLanguage": [
+            "pl",
+            "en"
+          ]
+        },
+        "sameAs": [
+          "https://github.com/Sviniarski-Co"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://sviniarskico.com/#website",
+        "url": "https://sviniarskico.com/",
+        "name": "Sviniarski & Co.",
+        "inLanguage": [
+          "pl",
+          "en"
+        ],
+        "publisher": {
+          "@id": "https://sviniarskico.com/#organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://sviniarskico.com/systems#webpage",
+        "url": "https://sviniarskico.com/systems",
+        "name": "Sviniarski Systems – Sviniarski & Co.",
+        "description": "Sviniarski Systems – jedna aplikacja do całego inteligentnego domu: Supla i eWeLink w jednym miejscu, bez reklam, w przeglądarce, na komputerze i telefonie.",
+        "inLanguage": "pl",
+        "isPartOf": {
+          "@id": "https://sviniarskico.com/#website"
+        },
+        "publisher": {
+          "@id": "https://sviniarskico.com/#organization"
+        },
+        "about": {
+          "@id": "https://systems.sviniarskico.com/#app"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://systems.sviniarskico.com/#app",
+        "name": "Sviniarski Systems",
+        "url": "https://systems.sviniarskico.com/",
+        "description": "Jedna aplikacja do całego inteligentnego domu: urządzenia Supla i eWeLink w jednym miejscu, bez reklam. Pokoje, sceny i asystent AI działają ponad markami.",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Inteligentny dom",
+        "operatingSystem": "Web, Windows, macOS, Android",
+        "softwareVersion": "0.1.0",
+        "image": "https://sviniarskico.com/assets/systems-logo.webp",
+        "downloadUrl": "https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest",
+        "installUrl": "https://systems.sviniarskico.com/",
+        "inLanguage": [
+          "pl",
+          "en"
+        ],
+        "author": {
+          "@id": "https://sviniarskico.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://sviniarskico.com/#organization"
+        },
+        "termsOfService": "https://docs.sviniarskico.com/systems/terms",
+        "sameAs": [
+          "https://github.com/Sviniarski-Co/sviniarski-systems"
+        ]
+      }
+    ]
+  }
+  </script>
+  <!--#ld-end-->
 </head>
 <body>
   <header class="top">
@@ -69,13 +163,27 @@
           <div class="actions">
             <a class="btn primary" href="https://systems.sviniarskico.com">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-              <span data-i18n="openApp">Otwórz aplikację</span>
+              <span data-i18n="webApp">Wersja internetowa</span>
+            </a>
+            <!-- Pobieranie: najnowsze wydanie z GitHub Releases (stałe nazwy plików z workflow Apps). -->
+            <a class="btn ghost" href="https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/SviniarskiSystems-Windows-Setup.exe">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3zM11.3 4l9.7-1.4v8.7h-9.7zM3 12.7h7.4v7.2L3 18.9zM11.3 12.7H21v8.7L11.3 20z"/></svg>
+              <span data-i18n="dlWindows">Pobierz na Windows</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/SviniarskiSystems-Android.apk">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.87 3.23a11.4 11.4 0 0 0-9.82 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+              <span data-i18n="dlAndroid">Pobierz na Androida</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/SviniarskiSystems-macOS.zip">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.75c-.02-2.3 1.88-3.4 1.96-3.46a4.2 4.2 0 0 0-3.32-1.8c-1.4-.14-2.75.83-3.46.83-.72 0-1.82-.81-3-.79a4.43 4.43 0 0 0-3.74 2.28c-1.6 2.77-.41 6.86 1.14 9.1.76 1.1 1.66 2.33 2.84 2.28 1.14-.05 1.57-.73 2.95-.73 1.37 0 1.76.73 2.96.7 1.23-.02 2-1.11 2.74-2.21a9.7 9.7 0 0 0 1.25-2.56 3.95 3.95 0 0 1-2.32-3.64zM14.1 6.03A3.9 3.9 0 0 0 15 3.2a4 4 0 0 0-2.6 1.34 3.7 3.7 0 0 0-.93 2.73 3.3 3.3 0 0 0 2.63-1.24z"/></svg>
+              <span data-i18n="dlMac">Pobierz na macOS</span>
             </a>
             <a class="btn ghost" href="https://github.com/Sviniarski-Co/sviniarski-systems">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
               GitHub
             </a>
           </div>
+          <p class="dl-note" data-i18n="macNote">macOS: aplikacja nie jest jeszcze podpisana przez Apple. Przy pierwszym uruchomieniu otwórz Ustawienia systemowe → Prywatność i ochrona i kliknij „Otwórz mimo to”.</p>
         </div>
         <div class="logo-card">
           <img src="/assets/systems-logo.webp" width="640" height="625" alt="Sviniarski Systems">
@@ -202,7 +310,9 @@
       navAbout: 'About', navApps: 'Apps', navDocs: 'Documents', navContact: 'Contact',
       eyebrow: 'App',
       heroLead: '<strong>One app for the whole smart home.</strong> It brings <strong>Supla</strong> and <strong>eWeLink</strong> devices together in one place, ad-free, on the web, Windows, macOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away, and your profile and appearance follow your account to every device.',
-      openApp: 'Open the app',
+      webApp: 'Web version', dlWindows: 'Download for Windows', dlAndroid: 'Download for Android',
+      dlMac: 'Download for macOS',
+      macNote: 'macOS: the app is not yet signed by Apple. On first launch, open System Settings → Privacy & Security and click “Open Anyway”.',
       featEyebrow: 'Features', featTitle: 'Everything a home needs',
       featLead: 'Controls depend on the device type, not the brand. Sign in once and every integration is ready on every device you use.',
       faT: 'Supla and eWeLink together', faP: 'Devices from both systems in one home, through their official APIs. Tiles show which system each device comes from.',

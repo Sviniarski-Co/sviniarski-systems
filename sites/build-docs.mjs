@@ -2,13 +2,14 @@
 // żeby treść w aplikacji i na stronie była zawsze ta sama.
 //   node sites/build-docs.mjs          # zapisuje pliki
 //   node sites/build-docs.mjs --check  # błąd, gdy pliki w repo są nieaktualne
-// CI uruchamia go przed każdym wdrożeniem docs.
+// CI uruchamia go przed każdym wdrożeniem docs (potem build-structured-data.mjs).
 //
 // Teraz: Regulamin Sviniarski Systems (apps/client/lib/features/legal/terms_content.dart)
 //        → sites/docs.sviniarskico.com/systems/terms.html
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyStructuredData } from './structured-data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const termsSrc = join(root, 'apps/client/lib/features/legal/terms_content.dart');
@@ -221,7 +222,9 @@ const SHARED_ASSETS = ['site.css', 'site.js', 'favicon.png', 'apple-touch-icon.p
 
 const index = readFileSync(join(docsDir, 'index.html'), 'utf8');
 const consts = parseDart(readFileSync(termsSrc, 'utf8'));
-const outputs = new Map([[termsOut, syncBlocks(termsHtml(consts), index, 'terms')]]);
+// Dane strukturalne (JSON-LD) wstawia ten sam kod co build-structured-data.mjs.
+const terms = applyStructuredData(syncBlocks(termsHtml(consts), index, 'terms'), 'https://docs.sviniarskico.com/systems/terms');
+const outputs = new Map([[termsOut, terms]]);
 for (const f of ['privacy.html']) {
   const p = join(docsDir, f);
   outputs.set(p, syncBlocks(readFileSync(p, 'utf8'), index, f));

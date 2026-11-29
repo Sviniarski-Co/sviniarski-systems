@@ -76,6 +76,7 @@ h3 { font-size: 21px; }
 .btn.ghost { background: var(--card); border-color: var(--line); color: var(--navy); }
 .btn.ghost:hover { border-color: var(--steel); }
 .btn svg { width: 18px; height: 18px; }
+.dl-note { font-size: 14px; color: var(--muted); max-width: 40em; margin: 14px 0 0; }
 .logo-card {
   background: var(--card); border: 1px solid var(--line); border-radius: 28px;
   padding: clamp(28px, 5vw, 56px); box-shadow: 0 24px 60px -32px rgba(15, 34, 64, .35);
