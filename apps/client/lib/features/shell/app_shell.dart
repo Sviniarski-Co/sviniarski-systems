@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router.dart';
 import '../../core/settings/app_settings.dart';
+import '../../data/remote_motion.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_panel.dart';
@@ -39,8 +40,12 @@ class AppShell extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     // Inny domownik czegoś użył — mała karta w prawym górnym rogu.
     listenForOthersActivity(ref, context);
+    // Brama ruszona albo zatrzymana w innej aplikacji — kafelek od razu.
+    listenForRemoteMotion(ref);
 
     void go(AppDestination d) => context.go(d.path);
+    // Konto nie ma pozycji w menu — wtedy nic nie jest zaznaczone.
+    final selected = menu.indexOf(current);
 
     final body = Column(
       children: [
@@ -56,7 +61,7 @@ class AppShell extends ConsumerWidget {
                       child: NavigationRail(
                   extended: width >= Breakpoints.wide,
                   minExtendedWidth: 210,
-                  selectedIndex: menu.indexOf(current),
+                  selectedIndex: selected < 0 ? null : selected,
                   onDestinationSelected: (i) => go(menu[i]),
                   labelType: width >= Breakpoints.wide
                       ? NavigationRailLabelType.none
@@ -131,16 +136,22 @@ class AppShell extends ConsumerWidget {
         ),
       ),
       bottomNavigationBar: compact
+          // NavigationBar musi mieć zaznaczoną pozycję — na stronie konta
+          // (bez pozycji w menu) zaznaczenie jest niewidoczne.
           ? NavigationBar(
-              selectedIndex: menu.indexOf(current),
+              selectedIndex: selected < 0 ? 0 : selected,
               onDestinationSelected: (i) => go(menu[i]),
-              labelBehavior:
-                  NavigationDestinationLabelBehavior.onlyShowSelected,
+              indicatorColor: selected < 0 ? Colors.transparent : null,
+              labelBehavior: selected < 0
+                  ? NavigationDestinationLabelBehavior.alwaysHide
+                  : NavigationDestinationLabelBehavior.onlyShowSelected,
               destinations: [
                 for (final d in menu)
                   NavigationDestination(
                     icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
+                    selectedIcon: selected < 0
+                        ? Icon(d.icon, color: scheme.onSurfaceVariant)
+                        : Icon(d.selectedIcon),
                     label: d.label(l),
                   ),
               ],

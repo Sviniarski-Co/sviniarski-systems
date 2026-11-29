@@ -184,8 +184,11 @@ abstract final class IntentParser {
     if (_any(t, ['pokoj', 'room', 'raum', 'raeum', 'кімнат'])) {
       return const NavigateIntent(AppDestination.rooms);
     }
-    if (_any(t, ['ustawien', 'setting', 'einstell', 'налашт', 'jezyk',
-        'language', 'sprache', 'dostepn', 'accessib'])) {
+    if (_any(t, ['konto', 'konta', 'account', 'profil', 'haslo', 'password', 'passwort',
+        'акаунт', 'профіл', 'парол'])) {
+      return const NavigateIntent(AppDestination.account);
+    }
+    if (_any(t, ['ustawien', 'setting', 'einstell', 'налашт'])) {
       return const NavigateIntent(AppDestination.settings);
     }
     if (_any(t, ['pulpit', 'dashboard', 'ubersicht', 'головн', 'glown'])) {

@@ -519,5 +519,14 @@
   "travelSystem": "Aus den Systemeinstellungen: Öffnen {open} s, Schließen {close} s.",
   "travelDefault": "Standard {s} s. Nach einigen Schließvorgängen mit Sensor misst die App die Zeit selbst.",
   "travelManual": "Manuell eingestellt.",
-  "travelUseAuto": "Automatisch schätzen"
+  "travelUseAuto": "Automatisch schätzen",
+  "startupTitle": "Starttab",
+  "startupRemember": "Beim Start einen gewählten Tab öffnen",
+  "startupRememberOn": "Beim Start öffnet die App den unten gewählten Tab.",
+  "startupRememberOff": "Aus — die App öffnet immer die Übersicht.",
+  "startupLast": "Zuletzt geöffneter Tab",
+  "startupLastHint": "Weitermachen, wo du aufgehört hast.",
+  "startupFavorite": "Lieblingstab",
+  "startupFavoriteHint": "Immer derselbe Tab, egal wo du aufgehört hast.",
+  "startupFavoriteTab": "Lieblingstab"
 }

@@ -42,6 +42,23 @@ class Motion {
 
   int get direction => _dir;
 
+  /// Pozycja, na której ruch ma się zatrzymać (roleta ustawiona na %).
+  double? get target => _target;
+
+  /// Ruch, który pokazała inna aplikacja (to samo konto na innym urządzeniu
+  /// albo inny domownik): od pozycji [from] w kierunku [dir] od chwili
+  /// [since]. Dzięki temu wszystkie otwarte aplikacje pokazują ten sam
+  /// procent otwarcia, a zatrzymanie zatrzymuje kafelek wszędzie.
+  void follow({required int dir, required double from, double? target, required DateTime since, required DateTime now}) {
+    _open = from.clamp(0.0, 1.0);
+    _dir = dir.sign;
+    if (_dir != 0) _lastDir = _dir;
+    _target = target?.clamp(0.0, 1.0);
+    _since = since.isAfter(now) ? now : since;
+    _known = true;
+    settle(now);
+  }
+
   /// Otwarcie 0–1 w chwili [now].
   double openAt(DateTime now) {
     if (_dir == 0 || _since == null) return _open;
@@ -56,7 +73,9 @@ class Motion {
   void settle(DateTime now) {
     if (_dir == 0) return;
     final o = openAt(now);
-    if (o <= 0 || o >= 1 || (_target != null && (o - _target!).abs() < 1e-6)) {
+    // Tylko koniec w kierunku jazdy: brama zamknięta, która dopiero rusza
+    // w górę (0 %), jeszcze jedzie.
+    if ((_dir < 0 && o <= 0) || (_dir > 0 && o >= 1) || (_target != null && (o - _target!).abs() < 1e-6)) {
       _open = o;
       _dir = 0;
       _since = now;

@@ -1158,5 +1158,14 @@
     }
   },
   "travelManual": "Ustawione ręcznie.",
-  "travelUseAuto": "Szacuj automatycznie"
+  "travelUseAuto": "Szacuj automatycznie",
+  "startupTitle": "Karta startowa",
+  "startupRemember": "Otwieraj wybraną kartę przy starcie",
+  "startupRememberOn": "Po uruchomieniu aplikacja otworzy kartę wybraną poniżej.",
+  "startupRememberOff": "Wyłączone — aplikacja zawsze otwiera Pulpit.",
+  "startupLast": "Ostatnio otwarta karta",
+  "startupLastHint": "Wracasz tam, gdzie skończyłeś.",
+  "startupFavorite": "Ulubiona karta",
+  "startupFavoriteHint": "Zawsze ta sama karta, niezależnie od tego, gdzie skończyłeś.",
+  "startupFavoriteTab": "Ulubiona karta"
 }

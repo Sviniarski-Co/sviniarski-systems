@@ -9,13 +9,14 @@ import '../../data/account_repository.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'user_avatar.dart';
 
-/// Panel użytkownika: zdjęcie i nick. Ustawienia są w menu (zębatka).
+/// Panel użytkownika: zdjęcie i nick. Ustawienia domu i aplikacji są w menu
+/// (zębatka), a tu — ustawienia samego użytkownika.
 ///
 /// * [Axis.vertical] — na dole bocznego menu: duże zdjęcie, pod nim nick.
 /// * [Axis.horizontal] — gdy bocznego menu nie ma (telefon): w górnym pasku
 ///   obok ustawień dostępności, wszystko w jednym rzędzie.
 ///
-/// Kliknięcie w dowolne miejsce panelu otwiera ustawienia konta.
+/// Kliknięcie w dowolne miejsce panelu otwiera ustawienia konta (/account).
 class UserPanel extends ConsumerWidget {
   const UserPanel({super.key, this.axis = Axis.vertical, this.large = true});
 
@@ -39,7 +40,7 @@ class UserPanel extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final hc = Theme.of(context).extension<BrandTokens>()!.isHighContrast;
-    void open() => context.go(AppDestination.settings.path);
+    void open() => context.go(AppDestination.account.path);
 
     final Widget content;
     if (axis == Axis.vertical) {

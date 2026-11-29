@@ -37,7 +37,8 @@ ActivityEvent ev(String kind, String device, DateTime at, [Map<String, Object?> 
 /// Nic nie trafia do prawdziwych urządzeń.
 class _OfflineRepo extends DemoHomeRepository {
   @override
-  Future<void> send(Device device, DeviceCommand command) async => throw Exception('offline');
+  Future<void> send(Device device, DeviceCommand command, {Map<String, Object?> meta = const {}}) async =>
+      throw Exception('offline');
 }
 
 void main() {

@@ -1832,4 +1832,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get travelUseAuto => 'Automatisch schätzen';
+
+  @override
+  String get startupTitle => 'Starttab';
+
+  @override
+  String get startupRemember => 'Beim Start einen gewählten Tab öffnen';
+
+  @override
+  String get startupRememberOn =>
+      'Beim Start öffnet die App den unten gewählten Tab.';
+
+  @override
+  String get startupRememberOff => 'Aus — die App öffnet immer die Übersicht.';
+
+  @override
+  String get startupLast => 'Zuletzt geöffneter Tab';
+
+  @override
+  String get startupLastHint => 'Weitermachen, wo du aufgehört hast.';
+
+  @override
+  String get startupFavorite => 'Lieblingstab';
+
+  @override
+  String get startupFavoriteHint =>
+      'Immer derselbe Tab, egal wo du aufgehört hast.';
+
+  @override
+  String get startupFavoriteTab => 'Lieblingstab';
 }
