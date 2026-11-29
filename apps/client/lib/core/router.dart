@@ -17,16 +17,20 @@ import '../features/scenes/scenes_page.dart';
 import '../features/history/history_page.dart';
 import '../features/integrations/integrations_page.dart';
 import '../features/legal/terms_page.dart';
+import '../features/account/account_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/app_shell.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'auth/auth_repository.dart';
+import 'settings/startup_tab.dart';
 
 /// Sekcje aplikacji – używane przez nawigację i asystenta.
 ///
 /// Menu główne: Pulpit · Urządzenia · Zaawansowane · Historia · Ustawienia.
 /// „Zaawansowane” ma podmenu: Sceny · Integracje · Automatyzacje,
 /// a Pokoje są zakładką w Urządzeniach.
+/// „Konto” (ustawienia użytkownika) otwiera się kliknięciem w swoje zdjęcie
+/// i nie ma pozycji w menu.
 enum AppDestination {
   dashboard('/', Icons.space_dashboard_outlined, Icons.space_dashboard),
   devices('/devices', Icons.devices_other_outlined, Icons.devices_other),
@@ -36,7 +40,8 @@ enum AppDestination {
   integrations('/advanced/integrations', Icons.hub_outlined, Icons.hub),
   automations('/advanced/automations', Icons.bolt_outlined, Icons.bolt),
   history('/history', Icons.history_outlined, Icons.history),
-  settings('/settings', Icons.settings_outlined, Icons.settings);
+  settings('/settings', Icons.settings_outlined, Icons.settings),
+  account('/account', Icons.person_outline, Icons.person);
 
   const AppDestination(this.path, this.icon, this.selectedIcon);
   final String path;
@@ -69,6 +74,7 @@ enum AppDestination {
         automations => l.navRules,
         history => l.navHistory,
         settings => l.navSettings,
+        account => l.settingsAccount,
       };
 
   /// Najdłuższa pasująca ścieżka (np. /advanced/scenes → Sceny, nie Zaawansowane).
@@ -89,8 +95,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   NoTransitionPage<void> page(Widget child) => NoTransitionPage(child: child);
 
+  // Karta startowa czytana raz (read, nie watch) — router nie może się
+  // przebudowywać przy każdej zmianie karty.
+  String startPath() => ref.read(startupTabProvider).startPath;
+
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: startPath(),
     refreshListenable: auth,
     redirect: (context, state) {
       // Regulamin jest dostępny zawsze, także przed zalogowaniem.
@@ -117,7 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       const stepPages = ['/2fa', AccountStepPage.checkingPath, LinkAccountPage.path, CreatePasswordPage.path];
       if (stepPages.contains(loc)) return loggedIn ? '/' : '/login';
       if (!loggedIn) return onLogin ? null : '/login';
-      if (onLogin) return '/';
+      if (onLogin) return startPath();
       return null;
     },
     routes: [
@@ -129,8 +139,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: ResetPasswordPage.path, builder: (_, _) => const ResetPasswordPage()),
       GoRoute(path: TermsPage.path, builder: (_, _) => const TermsPage()),
       ShellRoute(
-        builder: (context, state, child) =>
-            AppShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => _TabRecorder(
+          location: state.matchedLocation,
+          child: AppShell(location: state.matchedLocation, child: child),
+        ),
         routes: [
           GoRoute(
             path: '/',
@@ -200,8 +212,47 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/settings',
             pageBuilder: (_, _) => page(const SettingsPage()),
           ),
+          GoRoute(
+            path: '/account',
+            pageBuilder: (_, _) => page(const AccountPage()),
+          ),
         ],
       ),
     ],
   );
 });
+
+/// Zapamiętuje ostatnio otwartą kartę (do otwarcia po restarcie).
+class _TabRecorder extends ConsumerStatefulWidget {
+  const _TabRecorder({required this.location, required this.child});
+  final String location;
+  final Widget child;
+
+  @override
+  ConsumerState<_TabRecorder> createState() => _TabRecorderState();
+}
+
+class _TabRecorderState extends ConsumerState<_TabRecorder> {
+  void _remember() {
+    final location = widget.location;
+    // Po klatce: zmiana stanu providera w trakcie budowania jest zabroniona.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(startupTabProvider.notifier).remember(location);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _remember();
+  }
+
+  @override
+  void didUpdateWidget(_TabRecorder old) {
+    super.didUpdateWidget(old);
+    if (old.location != widget.location) _remember();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

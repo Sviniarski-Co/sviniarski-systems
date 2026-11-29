@@ -44,6 +44,8 @@ class AppShell extends ConsumerWidget {
     listenForRemoteMotion(ref);
 
     void go(AppDestination d) => context.go(d.path);
+    // Konto nie ma pozycji w menu — wtedy nic nie jest zaznaczone.
+    final selected = menu.indexOf(current);
 
     final body = Column(
       children: [
@@ -59,7 +61,7 @@ class AppShell extends ConsumerWidget {
                       child: NavigationRail(
                   extended: width >= Breakpoints.wide,
                   minExtendedWidth: 210,
-                  selectedIndex: menu.indexOf(current),
+                  selectedIndex: selected < 0 ? null : selected,
                   onDestinationSelected: (i) => go(menu[i]),
                   labelType: width >= Breakpoints.wide
                       ? NavigationRailLabelType.none
@@ -134,16 +136,22 @@ class AppShell extends ConsumerWidget {
         ),
       ),
       bottomNavigationBar: compact
+          // NavigationBar musi mieć zaznaczoną pozycję — na stronie konta
+          // (bez pozycji w menu) zaznaczenie jest niewidoczne.
           ? NavigationBar(
-              selectedIndex: menu.indexOf(current),
+              selectedIndex: selected < 0 ? 0 : selected,
               onDestinationSelected: (i) => go(menu[i]),
-              labelBehavior:
-                  NavigationDestinationLabelBehavior.onlyShowSelected,
+              indicatorColor: selected < 0 ? Colors.transparent : null,
+              labelBehavior: selected < 0
+                  ? NavigationDestinationLabelBehavior.alwaysHide
+                  : NavigationDestinationLabelBehavior.onlyShowSelected,
               destinations: [
                 for (final d in menu)
                   NavigationDestination(
                     icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
+                    selectedIcon: selected < 0
+                        ? Icon(d.icon, color: scheme.onSurfaceVariant)
+                        : Icon(d.selectedIcon),
                     label: d.label(l),
                   ),
               ],

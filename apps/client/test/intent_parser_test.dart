@@ -22,6 +22,8 @@ void main() {
     expect(nav('pokaż urządzenia'), AppDestination.devices);
     expect(nav('urządzenia'), AppDestination.devices);
     expect(nav('ustawienia'), AppDestination.settings);
+    expect(nav('ustawienia konta'), AppDestination.account);
+    expect(nav('pokaż profil'), AppDestination.account);
   });
 
   test('polecenia dostępności', () {

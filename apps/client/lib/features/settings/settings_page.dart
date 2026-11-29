@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../account/account_section.dart';
-import '../account/security_section.dart';
 import '../../core/config.dart';
+import '../../core/router.dart';
+import '../account/account_page.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../legal/terms_page.dart';
 import '../shell/accessibility_controls.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_scaffold.dart';
 import 'members_section.dart';
+import 'startup_section.dart';
+
+/// Ustawienia domu i aplikacji. Konto (zdjęcie, hasło, 2FA) jest pod
+/// zdjęciem użytkownika, a wygląd, język i dostępność pod ikoną ludzika —
+/// tutaj ich nie powielamy, są tylko skróty.
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -19,32 +25,14 @@ class SettingsPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
 
-    Widget section(String title, Widget child) => Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                      header: true,
-                      child: Text(title, style: text.titleLarge)),
-                  const SizedBox(height: 16),
-                  child,
-                ],
-              ),
-            ),
-          ),
-        );
+    Widget section(String title, Widget child) => SettingsCard(title: title, child: child);
 
     return PageScaffold(
       title: l.navSettings,
       children: [
-        section(l.settingsAccount, const AccountSection()),
-        section(l.securityTitle, const SecuritySection()),
+        const _Shortcuts(),
+        section(l.startupTitle, const StartupSection()),
         section(l.settingsHome, const MembersSection()),
-        section(l.settingsAppearance, const AccessibilityPanel()),
         section(
           l.settingsAbout,
           Column(
@@ -91,6 +79,37 @@ class SettingsPage extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Skróty do ustawień, które mają własne miejsce.
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => context.go(AppDestination.account.path),
+            icon: const Icon(Icons.person_outline),
+            label: Text(l.openSettings),
+          ),
+          Builder(
+            builder: (context) => OutlinedButton.icon(
+              onPressed: () => AccessibilityMenuButton.open(context),
+              icon: const Icon(Icons.accessibility_new),
+              label: Text(l.settingsAppearance),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

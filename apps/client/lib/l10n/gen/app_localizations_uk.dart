@@ -1823,4 +1823,34 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get travelUseAuto => 'Оцінювати автоматично';
+
+  @override
+  String get startupTitle => 'Стартова вкладка';
+
+  @override
+  String get startupRemember => 'Відкривати вибрану вкладку під час запуску';
+
+  @override
+  String get startupRememberOn =>
+      'Після запуску застосунок відкриє вкладку, вибрану нижче.';
+
+  @override
+  String get startupRememberOff =>
+      'Вимкнено — застосунок завжди відкриває головну.';
+
+  @override
+  String get startupLast => 'Остання відкрита вкладка';
+
+  @override
+  String get startupLastHint => 'Продовжуйте з того місця, де зупинилися.';
+
+  @override
+  String get startupFavorite => 'Улюблена вкладка';
+
+  @override
+  String get startupFavoriteHint =>
+      'Завжди та сама вкладка, незалежно від того, де ви зупинилися.';
+
+  @override
+  String get startupFavoriteTab => 'Улюблена вкладка';
 }

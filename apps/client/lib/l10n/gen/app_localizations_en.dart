@@ -1819,4 +1819,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelUseAuto => 'Estimate automatically';
+
+  @override
+  String get startupTitle => 'Start tab';
+
+  @override
+  String get startupRemember => 'Open a chosen tab on start';
+
+  @override
+  String get startupRememberOn =>
+      'When launched, the app opens the tab chosen below.';
+
+  @override
+  String get startupRememberOff => 'Off — the app always opens the Dashboard.';
+
+  @override
+  String get startupLast => 'Last opened tab';
+
+  @override
+  String get startupLastHint => 'Pick up where you left off.';
+
+  @override
+  String get startupFavorite => 'Favourite tab';
+
+  @override
+  String get startupFavoriteHint =>
+      'Always the same tab, wherever you left off.';
+
+  @override
+  String get startupFavoriteTab => 'Favourite tab';
 }
