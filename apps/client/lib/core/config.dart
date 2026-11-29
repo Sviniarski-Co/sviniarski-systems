@@ -20,7 +20,7 @@ abstract final class AppConfig {
   static const build = int.fromEnvironment('APP_BUILD');
 
   /// Adres pliku latest.json z najnowszymi wersjami instalatorów
-  /// (np. https://download.sviniarskico.com/apps/latest.json).
+  /// (np. https://github.com/<repo>/releases/latest/download/latest.json).
   static const updateManifestUrl = String.fromEnvironment('UPDATE_MANIFEST_URL');
 
   /// Wersja do wyświetlenia, np. „0.1.0 (57)”.
