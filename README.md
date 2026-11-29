@@ -7,7 +7,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20Durable%20Objects-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
 [![Hono](https://img.shields.io/badge/Hono-4-E36002?style=flat-square&logo=hono&logoColor=white)](https://hono.dev/)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -19,27 +19,34 @@
 [![MLflow](https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
 [![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
+[![Imou](https://img.shields.io/badge/Imou-cameras-FF6A00?style=flat-square)](https://open.imoulife.com/)
+[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%20%C2%B7%20CD%20%C2%B7%20installers-2088FF?style=flat-square&logo=githubactions&logoColor=white)](.github/workflows)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary%20%C2%B7%20All%20rights%20reserved-B71C1C?style=flat-square)](LICENSE)
 
-**Sviniarski Systems** is one app for the whole smart home: it brings **Supla** and **eWeLink** devices together in one place, ad-free, on web, Windows, macOS, iOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away on every screen, and your profile, appearance and settings follow your account to every device you sign in on.
+**Sviniarski Systems** is one app for the whole smart home: it brings **Supla** and **eWeLink** devices (and Imou cameras) together in one place, ad-free, on the web, Windows, macOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away on every screen, and your profile, appearance and settings follow your account to every device you sign in on.
 
-[Source Code](https://github.com/1xnmx1/sviniarski-systems) · [API coverage](docs/INTEGRATIONS-PARITY.md) · [Backlog](docs/TODO.md)
+[Source Code](https://github.com/1xnmx1/sviniarski-systems) · [Download](https://github.com/1xnmx1/sviniarski-systems/releases/latest) · [API coverage](docs/INTEGRATIONS-PARITY.md) · [Backlog](docs/TODO.md)
 
 </div>
+
+> [!CAUTION]
+> **Proprietary software. All rights reserved.** This repository is public **for viewing only**. It is **not open source**: you may not copy, modify, compile, run, host, distribute or reuse any part of it, or use it to train AI models, without prior written permission. Forks are bound by the same terms. See [LICENSE](LICENSE). Permission requests: kontakt@sviniarskico.com
 
 ## Technology Stack
 
 | Layer | Technologies |
 |---|---|
 | **Languages** | Dart, TypeScript, Python, SQL |
-| **App** | Flutter 3.47 (web, Windows, macOS, iOS, Android), Riverpod 3, go_router, fl_chart, flutter_svg (official Supla and eWeLink logos), file_picker (profile photos), Google Fonts, gen-l10n (Polish, English, German, Ukrainian) |
-| **Backend ("Hub")** | Cloudflare Workers, Hono, Zod, supabase-js, a Durable Object scheduler; Supla and eWeLink connectors, state sync every 15 s, history sampler, AI assistant |
+| **App** | Flutter 3.47 (web, Windows, macOS, Android), Riverpod 3, go_router, fl_chart, flutter_svg (official Supla and eWeLink logos), file_picker (profile photos), speech_to_text and flutter_tts (voice assistant), url_launcher, Google Fonts, gen-l10n (Polish, English, German, Ukrainian); checks for new versions and offers the installer |
+| **Backend ("Hub")** | Cloudflare Workers, Hono 4, Zod 4, supabase-js, a Durable Object scheduler with a cron safety net; Supla, eWeLink and Imou (cameras) connectors, state sync every 15 s, history sampler, automations queue, AI assistant |
 | **Analytics** | Postgres SQL functions: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection, computed next to the data; a reference implementation in Python 3.13 (pandas, NumPy, FastAPI) checks them result for result and trains and backtests the forecast |
 | **Data & accounts** | Supabase: Postgres, Auth (many devices at once, Google OAuth, TOTP multi-factor), Realtime, Storage (profile photos, per-user folders), Row Level Security, column-level GRANTs, SQL functions and triggers |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
 | **Observability & evaluation** | Cloudflare Workers Logs (structured JSON, never the conversation); MLflow 3.18: an evaluation suite of 25 conversations with every model call traced (`mlflow-tracing`) and logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
 | **Security** | Two-step sign-in (TOTP) enforced by the database and the Hub, not just the app; AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit shared by every Hub instance (Durable Object), analytics functions callable only with the Hub's key |
-| **Deployment** | Everything on Cloudflare, no server to maintain: the app on Pages, the company site on Workers static assets, the Hub on Workers with a Durable Object that wakes every 15 seconds, contact e-mail routed to a Worker; the database on Supabase |
-| **Testing** | `node:test` (52 Hub tests), `pytest` (16 analytics tests), `flutter_test` (21 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+| **Deployment** | Everything on Cloudflare, no server to maintain: the web app on Pages, the company site and the documents site (docs.sviniarskico.com) on Workers static assets, the Hub on Workers with a Durable Object that wakes every 15 seconds, contact e-mail parsed by an Email Worker (postal-mime); the database on Supabase |
+| **CI/CD** | GitHub Actions: tests on every pull request; every merge deploys only the parts that changed (app, Hub, sites, mail worker) and builds the Windows installer (Inno Setup), the signed Android APK and the macOS app, published in [GitHub Releases](https://github.com/1xnmx1/sviniarski-systems/releases) with a `latest.json` the apps read to announce updates |
+| **Testing** | `node:test` (80 Hub tests, 7 mail-worker tests), `pytest` (16 analytics tests), `flutter_test` (139 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
 
 ## The Problem
 
@@ -89,7 +96,7 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 ## Behind the Build
 
 ```
-[Flutter: web / Windows / macOS / iOS / Android]
+[Flutter: web / Windows / macOS / Android]
         │  Supabase Auth (JWT) + Realtime
         ▼
 [Supabase: accounts, homes, rooms, scenes, devices, history (RLS)]
@@ -97,7 +104,8 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
         │ service-role key (Hub only)
 [Sviniarski Hub: Cloudflare Workers + Durable Object scheduler] ──► [SQL analytics functions in Postgres]
    ├─ Supla Cloud API (personal token or OAuth2)
-   ├─ eWeLink Open API (OAuth2 + WebSocket), in progress
+   ├─ eWeLink Open API (OAuth2), in progress
+   ├─ Imou Open API (cameras)
    ├─ state sync every 15 s, history samples every 5 min
    └─ AI assistant → Cloudflare Workers AI
 ```
@@ -174,9 +182,12 @@ npm test
 apps/client/          Flutter app
 services/hub/         Hub (Cloudflare Workers + TypeScript)
 services/analytics/   Analytics reference and forecast training (pandas, MLflow)
+services/mail-worker/ Email Worker for kontakt@sviniarskico.com
+sites/                Company site and documents site (Cloudflare Workers)
 supabase/migrations/  Database schema, RLS and SQL functions
 supabase/templates/   Branded auth e-mail templates (4 languages)
-docs/                 API coverage, backlog, logo
+docs/                 API coverage, backlog, installers, logo
+.github/workflows/    Tests, deployment and app installers (GitHub Actions)
 ```
 
 </details>
@@ -185,21 +196,22 @@ docs/                 API coverage, backlog, logo
 
 ## Results and Next Steps
 
-The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 52 tests, the analytics reference 16, the app 21, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
+The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 80 tests, the analytics reference 16, the app 139, the mail worker 7, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
 
 ### Current limitations
 
 - Some Supla actions are documented only in the old wiki and still need confirming on a real installation
 - The eWeLink integration is designed but not implemented yet
-- Sign in with Google works on the web, Android, iOS and macOS; the Windows app still needs its own link handler
+- Sign in with Google works on the web, Android and macOS; the Windows app still needs its own link handler
+- No iOS version: distributing on iPhone requires a paid Apple Developer account
 
 ### Next steps
 
 - [ ] Supla management: schedules, channel groups, direct links, IO devices, locations, channel configuration, CSV export
 - [ ] eWeLink: OAuth, live state over WebSocket, every device type, timers, groups, sharing
 - [ ] Cross-brand "if → then" automations and a home timeline
-- [ ] Voice control and spoken assistant replies
-- [ ] App store releases
+- [x] Voice control and spoken assistant replies
+- [x] Installers for Windows, Android and macOS with in-app update notices
 
 ## License
 

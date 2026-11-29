@@ -120,6 +120,7 @@ section { padding: 64px 0; }
 .fact + .fact { border-left: 1px solid var(--line); }
 .fact b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 4px; }
 .fact span { color: var(--muted); font-size: 14px; }
+.fact.fact-wide { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
 .more { color: var(--muted); text-align: center; margin: 22px 0 0; font-size: 15px; }
 
 /* Kontakt */
