@@ -16,7 +16,6 @@
 [![Riverpod](https://img.shields.io/badge/Riverpod-3-00B4AB?style=flat-square)](https://riverpod.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%C2%B7%20Auth%20%C2%B7%20Realtime%20%C2%B7%20Storage-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
-[![MLflow](https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
 [![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
 [![Imou](https://img.shields.io/badge/Imou-cameras-FF6A00?style=flat-square)](https://open.imoulife.com/)
@@ -39,14 +38,14 @@
 | **Languages** | Dart, TypeScript, Python, SQL |
 | **App** | Flutter 3.47 (web, Windows, macOS, Android), Riverpod 3, go_router, fl_chart, flutter_svg (official Supla and eWeLink logos), file_picker (profile photos), speech_to_text and flutter_tts (voice assistant), url_launcher, Google Fonts, gen-l10n (Polish, English, German, Ukrainian); checks for new versions and offers the installer |
 | **Backend ("Hub")** | Cloudflare Workers, Hono 4, Zod 4, supabase-js, a Durable Object scheduler with a cron safety net; Supla, eWeLink and Imou (cameras) connectors, state sync every 15 s, history sampler, automations queue, AI assistant |
-| **Analytics** | Postgres SQL functions: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection, computed next to the data; a reference implementation in Python 3.13 (pandas, NumPy, FastAPI) checks them result for result and trains and backtests the forecast |
+| **Analytics** | Postgres SQL functions: chart series, daily usage and cost, hourly profiles, energy forecasts and anomaly detection, computed next to the data; a reference implementation in Python 3.13 (pandas, NumPy, FastAPI) checks them result for result and backtests the forecast; it is a development tool and is not deployed |
 | **Data & accounts** | Supabase: Postgres, Auth (many devices at once, Google OAuth, TOTP multi-factor), Realtime, Storage (profile photos, per-user folders), Row Level Security, column-level GRANTs, SQL functions and triggers |
 | **AI** | Cloudflare Workers AI, Mistral Small 3.1 24B; OpenAI-compatible API, so the provider is a one-line change |
-| **Observability & evaluation** | Cloudflare Workers Logs (structured JSON, never the conversation); MLflow 3.18: an evaluation suite of 25 conversations with every model call traced (`mlflow-tracing`) and logged as MLflow runs, energy-forecast backtests with the model registered in the MLflow Model Registry |
+| **Observability & evaluation** | Cloudflare Workers Logs (structured JSON, never the conversation); an evaluation suite of 25 conversations run against the real model (`npm run eval`), energy-forecast backtests in the analytics reference |
 | **Security** | Two-step sign-in (TOTP) enforced by the database and the Hub, not just the app; AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit shared by every Hub instance (Durable Object), analytics functions callable only with the Hub's key |
 | **Deployment** | Everything on Cloudflare, no server to maintain: the web app on Pages, the company site and the documents site (docs.sviniarskico.com) on Workers static assets, the Hub on Workers with a Durable Object that wakes every 15 seconds, contact e-mail parsed by an Email Worker (postal-mime); the database on Supabase |
 | **CI/CD** | GitHub Actions: tests on every pull request; every merge deploys only the parts that changed (app, Hub, sites, mail worker) and builds the Windows installer (Inno Setup), the signed Android APK and the macOS app, published in [GitHub Releases](https://github.com/1xnmx1/sviniarski-systems/releases) with a `latest.json` the apps read to announce updates |
-| **Testing** | `node:test` (80 Hub tests, 7 mail-worker tests), `pytest` (16 analytics tests), `flutter_test` (139 app tests), migrations and RLS policies verified on a real Postgres engine (PGlite) |
+| **Testing** | `node:test` (80 Hub tests, 7 mail-worker tests), `pytest` (16 analytics tests), `flutter_test` (139 app tests); every pull request runs them in GitHub Actions |
 
 ## The Problem
 
@@ -119,7 +118,7 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 - **Every chart is computed next to the data.** One SQL function returns everything a chart screen needs: series, per-phase values, daily usage and cost, hourly profiles, forecasts and anomalies, so the Hub stays well within a Worker's tight CPU budget. The algorithms started in Python (pandas); a parity test runs both versions on the same synthetic data (phases, meter resets, glitches, gaps, a daylight-saving change) and they agree to the third decimal. The Hub checks that the user belongs to the device's home, and only the Hub's key may call the functions. Meter resets and data glitches are detected and ignored instead of producing absurd numbers.
 - **History the API doesn't provide.** Supla's API does not expose energy-meter history, so the Hub records the readings itself and a SQL function aggregates them for charts (average, minimum, maximum, last value).
 - **No server to babysit.** The Hub is a Cloudflare Worker. One Durable Object wakes every 15 seconds to sync device state and every 5 minutes to record readings, and a cron trigger restarts it if it ever stops. It runs on the free plan and keeps working when every computer at home is off.
-- **Measured, not guessed.** An evaluation suite of 25 conversations on synthetic homes (control, scenes, questions, safety, navigation, accessibility, four languages) runs against the real model and logs pass rate, action accuracy, safety and latency to MLflow, so every change of model or prompt is compared by numbers.
+- **Measured, not guessed.** An evaluation suite of 25 conversations on synthetic homes (control, scenes, questions, safety, navigation, accessibility, four languages) runs against the real model and reports pass rate, action accuracy, safety and latency, so every change of model or prompt is compared by numbers.
 - **Instant feedback.** Tiles show the predicted state right after a tap and hand over to the real state as soon as it arrives via Realtime. Pulse-controlled gates and blinds are the exception: there, the sensor always has the final word.
 
 ---
@@ -129,7 +128,7 @@ Sviniarski Systems merges every system into one coherent home. You sign in once,
 | Challenge | What we learned |
 |---|---|
 | **Gaps in vendor APIs** | Supla's public API has no meter history and no scene management, and eWeLink shares full device protocols only with paying partners. We mapped every function of both APIs in a [coverage table](docs/INTEGRATIONS-PARITY.md) and fill the gaps on our side. |
-| **Choosing the AI model** | The first model "thought" for 10–27 seconds and cut its answers short. Benchmarking several models on a recreated home pointed to Mistral Small 3.1: answers in about one second with correct actions. The MLflow evaluation later confirmed it: a faster model scored 92% and, when asked "I'm leaving the house", sent a pulse to a closed garage, which would have opened it. |
+| **Choosing the AI model** | The first model "thought" for 10–27 seconds and cut its answers short. Benchmarking several models on a recreated home pointed to Mistral Small 3.1: answers in about one second with correct actions. The evaluation suite later confirmed it: a faster model scored 92% and, when asked "I'm leaving the house", sent a pulse to a closed garage, which would have opened it. |
 | **A model that promises but doesn't act** | The model said "turning off" without sending an action, or switched on a "substitute" for a device that didn't exist. Clear rules in the prompt, a descriptive home context and a visible list of executed actions fixed it. |
 | **Polish words in a simple parser** | "Przy**ciemn**ij światło" ("dim the light") switched the app to dark mode. Theme and navigation commands now require explicit keywords, and every such case has a test. |
 | **A gate that stops by itself** | With pulse control you cannot predict what a tap will do. The app doesn't guess the state, it waits for the sensor, and Open and Close only send a pulse when it makes sense. |
@@ -170,9 +169,9 @@ npm test
 
 **Deploying the Hub:** `npm run deploy` in `services/hub` (Cloudflare Workers; settings in `wrangler.toml`). Set the secrets once with `npx wrangler secret put SUPABASE_SECRET_KEY`, and the same for `ENCRYPTION_KEY`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`.
 
-**Analytics (Python reference):** production charts come from the SQL functions in `supabase/migrations`. To work on the algorithms, in `services/analytics` create a virtual environment (`python -m venv .venv`) and install `requirements.txt`. Train and evaluate the energy forecast with `python -m app.train`; run the tests with `pytest`.
+**Analytics (Python reference):** production charts come from the SQL functions in `supabase/migrations`. To work on the algorithms, in `services/analytics` create a virtual environment (`python -m venv .venv`) and install `requirements.txt`. Run the tests with `pytest`.
 
-**MLflow:** start a local server (`pip install mlflow`, then `mlflow server --port 5000`), set `MLFLOW_TRACKING_URI` in `services/hub/.env`, and run `npm run eval` (add `-- --model @cf/...` to compare models). Results appear as runs in the `sviniarski-assistant-eval` experiment.
+**AI evaluation:** run `npm run eval` in `services/hub` (add `-- --model @cf/...` to compare models); results are printed in the console.
 
 
 <details>
@@ -181,7 +180,7 @@ npm test
 ```
 apps/client/          Flutter app
 services/hub/         Hub (Cloudflare Workers + TypeScript)
-services/analytics/   Analytics reference and forecast training (pandas, MLflow)
+services/analytics/   Analytics reference and forecast backtests (Python, pandas)
 services/mail-worker/ Email Worker for kontakt@sviniarskico.com
 sites/                Company site and documents site (Cloudflare Workers)
 supabase/migrations/  Database schema, RLS and SQL functions
@@ -196,7 +195,7 @@ docs/                 API coverage, backlog, installers, logo
 
 ## Results and Next Steps
 
-The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 80 tests, the analytics reference 16, the app 139, the mail worker 7, and the database migrations and security policies are verified on a real Postgres engine. The MLflow evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
+The whole product skeleton already works: accounts with profiles and settings that follow you between devices, homes with members, rooms, scenes, the AI assistant, full Supla control and an energy meter with charts. The Hub has 80 tests, the analytics reference 16, the app 139, the mail worker 7. The evaluation of the AI assistant on the production model scores **25/25**: 100% action accuracy, 100% safety (no unrequested actions) and a median answer time of about 1.5 seconds.
 
 ### Current limitations
 

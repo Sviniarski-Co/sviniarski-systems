@@ -68,7 +68,7 @@ those owners. The Software does not contain or redistribute their code.
 5. Open-source components
 
 The Software uses third-party open-source libraries (for example Flutter,
-Fastify, FastAPI and Supabase client libraries). Each of them remains under
+Hono, pandas and Supabase client libraries). Each of them remains under
 its own license; nothing in this document restricts the rights granted by
 those licenses for those components.
 
