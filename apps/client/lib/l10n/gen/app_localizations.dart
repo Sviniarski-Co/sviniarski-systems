@@ -3221,6 +3221,60 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Szacuj automatycznie'**
   String get travelUseAuto;
+
+  /// No description provided for @startupTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Karta startowa'**
+  String get startupTitle;
+
+  /// No description provided for @startupRemember.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwieraj wybraną kartę przy starcie'**
+  String get startupRemember;
+
+  /// No description provided for @startupRememberOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Po uruchomieniu aplikacja otworzy kartę wybraną poniżej.'**
+  String get startupRememberOn;
+
+  /// No description provided for @startupRememberOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączone — aplikacja zawsze otwiera Pulpit.'**
+  String get startupRememberOff;
+
+  /// No description provided for @startupLast.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnio otwarta karta'**
+  String get startupLast;
+
+  /// No description provided for @startupLastHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wracasz tam, gdzie skończyłeś.'**
+  String get startupLastHint;
+
+  /// No description provided for @startupFavorite.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ulubiona karta'**
+  String get startupFavorite;
+
+  /// No description provided for @startupFavoriteHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zawsze ta sama karta, niezależnie od tego, gdzie skończyłeś.'**
+  String get startupFavoriteHint;
+
+  /// No description provided for @startupFavoriteTab.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ulubiona karta'**
+  String get startupFavoriteTab;
 }
 
 class _AppLocalizationsDelegate

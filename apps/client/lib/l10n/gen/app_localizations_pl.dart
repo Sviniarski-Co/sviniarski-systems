@@ -1824,4 +1824,34 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get travelUseAuto => 'Szacuj automatycznie';
+
+  @override
+  String get startupTitle => 'Karta startowa';
+
+  @override
+  String get startupRemember => 'Otwieraj wybraną kartę przy starcie';
+
+  @override
+  String get startupRememberOn =>
+      'Po uruchomieniu aplikacja otworzy kartę wybraną poniżej.';
+
+  @override
+  String get startupRememberOff =>
+      'Wyłączone — aplikacja zawsze otwiera Pulpit.';
+
+  @override
+  String get startupLast => 'Ostatnio otwarta karta';
+
+  @override
+  String get startupLastHint => 'Wracasz tam, gdzie skończyłeś.';
+
+  @override
+  String get startupFavorite => 'Ulubiona karta';
+
+  @override
+  String get startupFavoriteHint =>
+      'Zawsze ta sama karta, niezależnie od tego, gdzie skończyłeś.';
+
+  @override
+  String get startupFavoriteTab => 'Ulubiona karta';
 }

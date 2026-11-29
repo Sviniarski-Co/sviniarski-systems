@@ -210,6 +210,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
             'history' => AppDestination.history.path,
             'integrations' => AppDestination.integrations.path,
             'settings' => AppDestination.settings.path,
+            'account' => AppDestination.account.path,
             _ => AppDestination.dashboard.path,
           });
         }

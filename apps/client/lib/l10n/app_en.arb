@@ -519,5 +519,14 @@
   "travelSystem": "From the system settings: opening {open} s, closing {close} s.",
   "travelDefault": "Default {s} s. After a few closings with the sensor the app measures it itself.",
   "travelManual": "Set manually.",
-  "travelUseAuto": "Estimate automatically"
+  "travelUseAuto": "Estimate automatically",
+  "startupTitle": "Start tab",
+  "startupRemember": "Open a chosen tab on start",
+  "startupRememberOn": "When launched, the app opens the tab chosen below.",
+  "startupRememberOff": "Off — the app always opens the Dashboard.",
+  "startupLast": "Last opened tab",
+  "startupLastHint": "Pick up where you left off.",
+  "startupFavorite": "Favourite tab",
+  "startupFavoriteHint": "Always the same tab, wherever you left off.",
+  "startupFavoriteTab": "Favourite tab"
 }
