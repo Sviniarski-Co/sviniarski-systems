@@ -59,7 +59,7 @@ function percentile(values: number[], p: number) {
   return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))];
 }
 
-/** Metryki zbiorcze do MLflow. */
+/** Metryki zbiorcze ewaluacji. */
 export function summarize(scores: CaseScore[]): Record<string, number> {
   const metrics: Record<string, number> = {
     pass_rate: pct(scores.map((s) => s.pass)),

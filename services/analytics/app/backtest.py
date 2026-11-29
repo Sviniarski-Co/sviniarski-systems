@@ -1,51 +1,28 @@
-"""Trenowanie i ocena prognozy zużycia energii — wyniki w MLflow.
+"""Ocena prognozy zużycia energii (backtest) na prawdziwej historii.
 
-    python -m app.train            # wszystkie liczniki energii
-    python -m app.train --days 7   # backtest na ostatnich 7 dniach
+    python -m app.backtest            # wszystkie liczniki energii
+    python -m app.backtest --days 7   # backtest na ostatnich 7 dniach
 
 Dla każdego licznika: model „profil godzina-dzień tygodnia” budowany z 28 dni
 historii *przed* danym dniem prognozuje zużycie tego dnia; porównujemy z
-rzeczywistością (MAE, MAPE). Przebieg trafia do MLflow (parametry, metryki,
-profil jako artefakt), a model do rejestru modeli `energy-forecast`.
-Do MLflow trafia tylko identyfikator urządzenia — bez nazw i danych osobowych.
+rzeczywistością (MAE, MAPE). Wyniki są wypisywane w konsoli — tylko
+identyfikator urządzenia, bez nazw i danych osobowych.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import httpx
-import mlflow
 import numpy as np
 import pandas as pd
 
 from .analytics import hourly_profile, increments
 from .config import get_settings
 from .data import SupabaseSource
-
-MODEL_NAME = "energy-forecast"
-
-
-class ProfileForecaster(mlflow.pyfunc.PythonModel):
-    """Model do rejestru: dla wejścia z kolumną `ts` zwraca prognozowaną moc [W]."""
-
-    def __init__(self, profile: dict[str, list[float | None]], fallback: float):
-        self.profile = profile
-        self.fallback = fallback
-
-    def predict(self, context, model_input: pd.DataFrame, params=None):  # noqa: ARG002
-        ts = pd.to_datetime(model_input["ts"])
-        out = []
-        for t in ts:
-            vals = self.profile["weekend" if t.dayofweek >= 5 else "weekday"]
-            v = vals[t.hour]
-            out.append(self.fallback if v is None else v)
-        return np.array(out)
-
 
 def daily_actual(df: pd.DataFrame) -> pd.Series:
     d = increments(df["energy"])
@@ -104,10 +81,6 @@ async def energy_meters(settings) -> list[str]:
 
 async def main(days: int) -> None:
     settings = get_settings()
-    if not settings.mlflow_tracking_uri:
-        raise SystemExit("Ustaw MLFLOW_TRACKING_URI w .env")
-    mlflow.set_tracking_uri(settings.mlflow_tracking_uri)
-    mlflow.set_experiment(settings.mlflow_experiment)
     source = SupabaseSource(settings.supabase_url, settings.supabase_secret_key, settings.timezone)
     now = datetime.now(ZoneInfo(settings.timezone))
 
@@ -117,27 +90,6 @@ async def main(days: int) -> None:
             print(f"{device_id}: brak danych — pomijam")
             continue
         result = backtest(df, days)
-        profile = hourly_profile(df[df.index >= pd.Timestamp(now - timedelta(days=28))])
-        fallback = float(df["power"].dropna().mean())
-        with mlflow.start_run(run_name=f"forecast · {device_id[:8]}"):
-            mlflow.set_tags({"device_id": device_id, "model_type": "hour-of-week profile"})
-            mlflow.log_params({
-                "method": "hour-of-week profile",
-                "history_days": 28,
-                "backtest_days": days,
-                "samples": len(df),
-                "history_span_days": round((df.index.max() - df.index.min()).total_seconds() / 86400, 1),
-            })
-            if result["metrics"]:
-                mlflow.log_metrics({k: v for k, v in result["metrics"].items() if not np.isnan(v)})
-            mlflow.log_text(json.dumps(result["rows"], indent=2), "backtest.json")
-            mlflow.log_text(json.dumps(profile, indent=2), "profile.json")
-            mlflow.pyfunc.log_model(
-                name="model",
-                python_model=ProfileForecaster(profile, fallback),
-                registered_model_name=MODEL_NAME,
-                input_example=pd.DataFrame({"ts": [now.isoformat()]}),
-            )
         print(f"{device_id}: {result['metrics'] or 'za mało historii do backtestu'}")
 
 

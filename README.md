@@ -169,9 +169,9 @@ npm test
 
 **Deploying the Hub:** `npm run deploy` in `services/hub` (Cloudflare Workers; settings in `wrangler.toml`). Set the secrets once with `npx wrangler secret put SUPABASE_SECRET_KEY`, and the same for `ENCRYPTION_KEY`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`.
 
-**Analytics (Python reference):** production charts come from the SQL functions in `supabase/migrations`. To work on the algorithms, in `services/analytics` create a virtual environment (`python -m venv .venv`) and install `requirements.txt`. Run the tests with `pytest`.
+**Analytics (Python reference):** production charts come from the SQL functions in `supabase/migrations`. To work on the algorithms, in `services/analytics` create a virtual environment (`python -m venv .venv`) and install `requirements.txt`. Check the forecast on real history with `python -m app.backtest`; run the tests with `pytest`.
 
-**AI evaluation:** run `npm run eval` in `services/hub` (add `-- --model @cf/...` to compare models); results are printed in the console.
+**AI evaluation:** run `npm run eval` in `services/hub` (add `-- --model @cf/...` to compare models); results are printed in the console and saved to `services/hub/eval-results/`.
 
 
 <details>

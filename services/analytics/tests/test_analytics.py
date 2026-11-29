@@ -105,7 +105,7 @@ def test_charts_thermometer_bundle():
 
 
 def test_backtest_on_regular_pattern_is_accurate():
-    from app.train import backtest
+    from app.backtest import backtest
 
     result = backtest(meter_frame(days=35), days=5)
     assert result["metrics"]["days_evaluated"] == 5

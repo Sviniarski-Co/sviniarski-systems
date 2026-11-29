@@ -15,8 +15,6 @@ class Settings(BaseSettings):
     analytics_token: str = ""
     # Strefa czasowa domu: doby, godziny w profilu i miesiące rachunku.
     timezone: str = "Europe/Warsaw"
-    mlflow_tracking_uri: str | None = None
-    mlflow_experiment: str = "sviniarski-energy-forecast"
 
 
 @lru_cache
