@@ -3,8 +3,9 @@
 //
 //   node apps-manifest.mjs <stary latest.json|-> <nowy latest.json> <baseUrl> <wersja> <build> <platforma=plik>...
 //
-// Platformy, których w tym przebiegu nie budowano (np. macOS budowany
-// ręcznie), zostają ze starego pliku bez zmian.
+// baseUrl to adres katalogu z plikami tej wersji (np. .../releases/download/<tag>).
+// Platformy, których w tym przebiegu nie opublikowano, zostają ze starego
+// pliku bez zmian.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const [oldPath, outPath, baseUrl, version, buildStr, ...pairs] = process.argv.slice(2);
@@ -33,7 +34,7 @@ for (const pair of pairs) {
     build,
     published,
     file,
-    url: `${baseUrl.replace(/\/$/, '')}/apps/${build}/${file}`,
+    url: `${baseUrl.replace(/\/$/, '')}/${file}`,
   };
 }
 

@@ -45,9 +45,6 @@ const schema = z.object({
   /** Limit pytań do AI na użytkownika w oknie 10 minut (chroni darmowy limit). */
   AI_RATE_LIMIT: z.coerce.number().default(30),
 
-  /** MLflow (tylko ewaluacje uruchamiane lokalnie: npm run eval). */
-  MLFLOW_TRACKING_URI: z.string().url().optional(),
-  MLFLOW_EXPERIMENT: z.string().default('sviniarski-assistant'),
 });
 
 export type Config = z.infer<typeof schema>;

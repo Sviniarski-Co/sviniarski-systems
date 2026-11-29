@@ -24,17 +24,14 @@ Thumbs.db
 # Narzędzia lokalne
 .claude/
 
-# MLflow (lokalny serwer i dane)
-tools/mlflow/.venv/
-tools/mlflow/mlflow.db
-tools/mlflow/artifacts/
-mlruns/
 
 # Serwis analityki (Python)
 services/analytics/.venv/
 __pycache__/
 .pytest_cache/
-mlartifacts/
+
+# Wyniki lokalnej ewaluacji asystenta (npm run eval)
+services/hub/eval-results/
 
 # Lokalny cache Cloudflare Wrangler
 .wrangler/
