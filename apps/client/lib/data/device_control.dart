@@ -9,6 +9,7 @@ import '../domain/device.dart';
 import '../domain/home.dart';
 import 'home_repository.dart';
 import 'motion_state.dart';
+import 'remote_motion.dart';
 
 /// Urządzenia ze wszystkich domów użytkownika, prosto z repozytorium.
 final devicesProvider = StreamProvider<List<Device>>((ref) {
@@ -68,9 +69,16 @@ class DeviceControl {
         ? motionOf(_ref.read(motionRegistryProvider), _ref.read(travelTimesProvider), device)
         : null;
     final before = motion?.snapshot();
-    _animate(device, command);
+    final meta = <String, Object?>{'client': appClientId};
+    if (motion != null) {
+      final now = DateTime.now();
+      if (applyCommandToMotion(motion, command, now)) {
+        meta['motion'] = motionHint(motion, now);
+        _ref.read(motionRegistryProvider).changed();
+      }
+    }
     try {
-      await _send(device, command);
+      await _send(device, command, meta);
     } catch (_) {
       if (motion != null && before != null) {
         motion.restore(before);
@@ -80,34 +88,12 @@ class DeviceControl {
     }
   }
 
-  /// Przewidywany ruch bramy / rolety (kafelek animuje się od razu).
-  void _animate(Device d, DeviceCommand c) {
-    if (!hasMotion(d.type)) return;
-    final m = motionOf(_ref.read(motionRegistryProvider), _ref.read(travelTimesProvider), d);
-    final now = DateTime.now();
-    switch (c.kind) {
-      case 'open_close' || 'step_by_step':
-        m.step(now);
-      case 'open' || 'up_or_stop':
-        m.movingAt(now) && c.kind == 'up_or_stop' ? m.go(0, now) : m.go(1, now);
-      case 'close' || 'down_or_stop':
-        m.movingAt(now) && c.kind == 'down_or_stop' ? m.go(0, now) : m.go(-1, now);
-      case 'stop':
-        m.go(0, now);
-      case 'set_position':
-        m.goTo((c.value ?? 0) / 100, now);
-      default:
-        return;
-    }
-    _ref.read(motionRegistryProvider).changed();
-  }
-
-  Future<void> _send(Device device, DeviceCommand command) {
+  Future<void> _send(Device device, DeviceCommand command, Map<String, Object?> meta) {
     final next = device.applyOptimistic(command);
     // Bez przewidywanej zmiany (np. impuls bramy) nie zakładamy nakładki –
     // inaczej zasłoniłaby prawdziwy stan z czujnika na kilka sekund.
-    if (mapEquals(next.state, device.state)) return _repo.send(device, command);
-    return _optimistic(next, () => _repo.send(device, command));
+    if (mapEquals(next.state, device.state)) return _repo.send(device, command, meta: meta);
+    return _optimistic(next, () => _repo.send(device, command, meta: meta));
   }
 
   Future<void> setFavorite(Device device, bool favorite) {
@@ -133,15 +119,23 @@ class DeviceControl {
     for (final a in scene.actions) {
       final d = byId[a.deviceId];
       if (d == null) continue;
+      _animateScene(d, a.command);
       final next = d.applyOptimistic(a.command);
       byId[d.id] = next;
       pending.put(next);
       touched.add(d.id);
     }
     try {
-      return await _repo.runScene(scene);
+      return await _repo.runScene(scene, client: appClientId);
     } finally {
       Timer(_holdOptimistic, () => touched.forEach(pending.remove));
     }
+  }
+
+  /// Brama / roleta w scenie rusza na kafelku od razu, jak przy zwykłym poleceniu.
+  void _animateScene(Device d, DeviceCommand c) {
+    if (!hasMotion(d.type)) return;
+    final m = motionOf(_ref.read(motionRegistryProvider), _ref.read(travelTimesProvider), d);
+    if (applyCommandToMotion(m, c, DateTime.now())) _ref.read(motionRegistryProvider).changed();
   }
 }

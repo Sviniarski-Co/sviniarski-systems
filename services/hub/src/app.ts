@@ -9,7 +9,7 @@ import { EwelinkConnector } from './connectors/ewelink.ts';
 import { HikvisionConnector, ImouConnector } from './connectors/imou.ts';
 import type { OAuthTokens, UnifiedDevice } from './connectors/types.ts';
 import { DemoConnector, demoDevices } from './connectors/demo.ts';
-import { canControl, commandSchema, runCommand } from './commands.ts';
+import { canControl, commandMeta, commandSchema, runCommand } from './commands.ts';
 import { createChat, LlmError, type ChatFn } from './assistant/llm.ts';
 import { runAssistant } from './assistant/assistant.ts';
 import type { Connector, Provider } from './connectors/types.ts';
@@ -702,7 +702,11 @@ export function createApp({ limiter }: AppOptions) {
   app.post('/v1/devices/:id/command', async (c) => {
     const { store, sync, connectors } = services(c);
     const userId = await requireUser(c);
-    const command = commandSchema.parse(await body(c));
+    // Czas przyjęcia polecenia: od niego liczy się ruch bramy w innych aplikacjach.
+    const receivedAt = new Date();
+    const raw = await body(c);
+    const command = commandSchema.parse(raw);
+    const meta = commandMeta(raw, receivedAt);
     const device = await store.device(c.req.param('id'));
     if (!device) throw new HttpError(404, 'device_not_found');
     if (!canControl(await store.role(userId, device.home_id))) throw new HttpError(403, 'forbidden');
@@ -713,7 +717,7 @@ export function createApp({ limiter }: AppOptions) {
       deviceId: device.id,
       kind: 'command',
       // Nazwa zapamiętana w chwili akcji — historia ma sens nawet po zmianie nazwy.
-      payload: { ...command, device: device.name, type: device.type },
+      payload: { ...command, ...meta, device: device.name, type: device.type },
       actor: userId,
     });
     return c.json({ ok: true });
@@ -723,6 +727,7 @@ export function createApp({ limiter }: AppOptions) {
   app.post('/v1/scenes/:id/run', async (c) => {
     const { store, sync, connectors } = services(c);
     const userId = await requireUser(c);
+    const { client } = commandMeta(await body(c));
     const scene = await store.scene(c.req.param('id'));
     if (!scene) throw new HttpError(404, 'scene_not_found');
     if (!canControl(await store.role(userId, scene.home_id))) throw new HttpError(403, 'forbidden');
@@ -740,7 +745,7 @@ export function createApp({ limiter }: AppOptions) {
     await store.logEvent({
       homeId: scene.home_id,
       kind: 'scene_run',
-      payload: { scene: scene.id, name: scene.name, failed },
+      payload: { scene: scene.id, name: scene.name, failed, ...(client ? { client } : {}) },
       actor: userId,
     });
     return c.json({ ok: failed === 0, total: results.length, failed });

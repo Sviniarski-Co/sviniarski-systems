@@ -106,7 +106,7 @@ class DemoHomeRepository extends HomeRepository {
       _watch(() => _devices.values.toList()..sort((a, b) => a.name.compareTo(b.name)));
 
   @override
-  Future<void> send(Device device, DeviceCommand command) async {
+  Future<void> send(Device device, DeviceCommand command, {Map<String, Object?> meta = const {}}) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     final current = _devices[device.id];
     if (current == null) return;
@@ -132,7 +132,7 @@ class DemoHomeRepository extends HomeRepository {
         _logStateChanges(sensor, updated);
       }
     }
-    _log('command', {...command.toJson(), 'device': current.name, 'type': current.type.dbName},
+    _log('command', {...command.toJson(), ...meta, 'device': current.name, 'type': current.type.dbName},
         deviceId: current.id);
     _logStateChanges(current, next);
     _emit();
@@ -253,7 +253,7 @@ class DemoHomeRepository extends HomeRepository {
   }
 
   @override
-  Future<SceneRunResult> runScene(Scene scene) async {
+  Future<SceneRunResult> runScene(Scene scene, {String? client}) async {
     var failed = 0;
     for (final a in scene.actions) {
       final d = _devices[a.deviceId];
@@ -265,7 +265,7 @@ class DemoHomeRepository extends HomeRepository {
       _devices[d.id] = next;
       _logStateChanges(d, next);
     }
-    _log('scene_run', {'scene': scene.id, 'name': scene.name, 'failed': failed});
+    _log('scene_run', {'scene': scene.id, 'name': scene.name, 'failed': failed, 'client': ?client});
     _emit();
     return SceneRunResult(total: scene.actions.length, failed: failed);
   }

@@ -58,3 +58,42 @@ export async function runCommand(deps: CommandDeps, device: DeviceRow, command: 
   }
   sync.syncSoon(integration.id);
 }
+
+/**
+ * Dodatki do polecenia od aplikacji, która je wysłała: identyfikator okna
+ * aplikacji (`client`) i ruch, który ta aplikacja właśnie pokazała (`motion`).
+ * Trafiają do wpisu w historii, więc każda inna otwarta aplikacja — także na
+ * drugim urządzeniu tego samego konta — od razu pokazuje ten sam ruch bramy
+ * z tym samym procentem, a aplikacja-nadawca nie powtarza animacji.
+ * Błędne dodatki są pomijane: nigdy nie blokują samego polecenia.
+ */
+const metaSchema = z.object({
+  client: z.string().min(1).max(64).optional(),
+  motion: z
+    .object({
+      dir: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+      from: z.number().min(0).max(1),
+      target: z.number().min(0).max(1).nullish(),
+    })
+    .optional(),
+});
+
+export interface CommandMeta {
+  client?: string;
+  motion?: { dir: -1 | 0 | 1; from: number; target?: number | null; at: string };
+}
+
+export function commandMeta(raw: unknown, now = new Date()): CommandMeta {
+  const out: CommandMeta = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const r = raw as Record<string, unknown>;
+  const client = metaSchema.shape.client.safeParse(r.client);
+  if (client.success && client.data) out.client = client.data;
+  const motion = metaSchema.shape.motion.safeParse(r.motion);
+  if (motion.success && motion.data) {
+    const m = motion.data;
+    // Czas startu ruchu według zegara Huba — wspólny dla wszystkich urządzeń.
+    out.motion = { dir: m.dir, from: m.from, ...(m.target != null ? { target: m.target } : {}), at: now.toISOString() };
+  }
+  return out;
+}
