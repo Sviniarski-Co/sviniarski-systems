@@ -16,10 +16,10 @@ i `latest.json`. Repo jest publiczne, więc stałe linki do najnowszej wersji
 (np. na stronę z instalkami) to:
 
 ```
-https://github.com/1xnmx1/sviniarski-systems/releases/latest/download/SviniarskiSystems-Windows-Setup.exe
-https://github.com/1xnmx1/sviniarski-systems/releases/latest/download/SviniarskiSystems-Android.apk
-https://github.com/1xnmx1/sviniarski-systems/releases/latest/download/SviniarskiSystems-macOS.zip
-https://github.com/1xnmx1/sviniarski-systems/releases/latest/download/latest.json
+https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/SviniarskiSystems-Windows-Setup.exe
+https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/SviniarskiSystems-Android.apk
+https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/SviniarskiSystems-macOS.zip
+https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest/download/latest.json
 ```
 
 ## Powiadomienie o aktualizacji
