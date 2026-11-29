@@ -1,0 +1,47 @@
+/* docs.sviniarskico.com – dodatki do wspólnego site.css */
+.brand-tag {
+  font: 600 13px/1 var(--sans); font-style: normal; color: var(--copper-dark);
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; margin-left: 4px;
+}
+.crumbs { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
+.crumbs a { color: var(--muted); }
+
+.docs-home .lead { margin-bottom: 32px; }
+.docs-home .toc ol { columns: 1; }
+.docs-home .toc ol > li { margin: 4px 0 10px; font-weight: 600; }
+.docs-home .toc ul { font-weight: 400; margin: 6px 0 0; padding-left: 18px; }
+
+.doc-group { padding: 8px 0 24px; scroll-margin-top: 90px; }
+.doc-group h2 { margin-top: 24px; }
+.group-head { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.group-head img { width: 64px; height: auto; mix-blend-mode: multiply; flex: none; }
+.group-head h2 { margin: 0; }
+.group-lead { color: var(--muted); margin: 6px 0 18px; }
+.doc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.doc-card {
+  display: flex; gap: 16px; align-items: flex-start; padding: 20px 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.doc .doc-card { color: var(--text); }
+.doc-card:hover { border-color: var(--steel); transform: translateY(-1px); }
+.doc-ico {
+  width: 42px; height: 42px; border-radius: 12px; flex: none; display: grid; place-items: center;
+  background: rgba(15, 34, 64, .07); color: var(--navy);
+}
+.doc-ico svg { width: 22px; height: 22px; }
+.doc-body b { display: block; color: var(--navy); font-size: 17px; margin-bottom: 4px; }
+.doc-body span { color: var(--muted); font-size: 15px; }
+
+/* Regulamin: numerowane ustępy */
+.doc ol.clauses { padding-left: 26px; }
+.doc ol.clauses li { margin: 8px 0; }
+
+html.hc .doc-card { border-width: 2px; }
+html.hc .doc-ico { background: transparent; border: 2px solid #FFE500; }
+html.hc .group-head img { mix-blend-mode: normal; background: #fff; border-radius: 12px; padding: 6px; }
+html.rm .doc-card:hover { transform: none; }
+@media (max-width: 640px) {
+  .brand-tag { display: none; }
+  .doc-cards { grid-template-columns: 1fr; }
+}

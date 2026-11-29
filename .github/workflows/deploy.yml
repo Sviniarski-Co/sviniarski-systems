@@ -3,6 +3,7 @@
 #   apps/client/**          → aplikacja (Cloudflare Pages: systems.sviniarskico.com)
 #   services/hub/**         → Hub (Workers: hub.sviniarskico.com)
 #   sites/**                → strona firmy (Workers: sviniarskico.com)
+#   sites/**, regulamin     → dokumenty (Workers: docs.sviniarskico.com)
 #   services/mail-worker/** → poczta kontakt@ (Email Worker)
 # Ręcznie (Actions → Deploy → Run workflow) wdraża wszystko.
 #
@@ -32,6 +33,7 @@ jobs:
       client: ${{ steps.f.outputs.client }}
       hub: ${{ steps.f.outputs.hub }}
       site: ${{ steps.f.outputs.site }}
+      docs: ${{ steps.f.outputs.docs }}
       mail: ${{ steps.f.outputs.mail }}
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +44,7 @@ jobs:
             client: ['apps/client/**']
             hub: ['services/hub/**']
             site: ['sites/**']
+            docs: ['sites/**', 'apps/client/lib/features/legal/**']
             mail: ['services/mail-worker/**']
 
   hub:
@@ -101,7 +104,7 @@ jobs:
 
   mail:
     needs: changes
-    if: needs.changes.outputs.mail == 'true' || needs.changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch'
+    if: needs.changes.outputs.mail == 'true' || needs.changes.outputs.site == 'true' || needs.changes.outputs.docs == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -126,6 +129,16 @@ jobs:
         if: (needs.changes.outputs.site == 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: sites
         run: npx --prefix ../services/mail-worker wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # Regulamin w docs jest generowany z apps/client/…/terms_content.dart,
+      # a wspólne pliki (CSS, JS, ikony) kopiowane ze strony firmy — przed
+      # wdrożeniem skrypt odświeża je, więc strona zawsze ma aktualną treść.
+      - name: Deploy docs site
+        if: (needs.changes.outputs.docs == 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: sites
+        run: node build-docs.mjs && npx --prefix ../services/mail-worker wrangler deploy -c wrangler.docs.toml
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

@@ -26,6 +26,8 @@
       <nav class="links" aria-label="Menu">
         <a href="#about" data-i18n="navAbout">O nas</a>
         <a href="#apps" data-i18n="navApps">Aplikacje</a>
+        <a href="/systems">Sviniarski Systems</a>
+        <a href="https://docs.sviniarskico.com" data-i18n="navDocs">Dokumenty</a>
         <a href="#contact" data-i18n="navContact">Kontakt</a>
       </nav>
       <div class="a11y">
@@ -113,7 +115,7 @@
           <h2 data-i18n="appsTitle">Katalog aplikacji</h2>
         </div>
 
-        <article class="app" aria-labelledby="app-systems">
+        <article class="app app-teaser" aria-labelledby="app-systems">
           <div class="app-readme">
             <img class="app-logo" src="/assets/systems-logo.webp" width="640" height="625" alt="Sviniarski Systems">
             <h3 class="sr-only" id="app-systems">Sviniarski Systems</h3>
@@ -135,24 +137,12 @@
               <img src="https://img.shields.io/badge/eWeLink-Open%20API-1E88E5?style=flat-square" alt="eWeLink Open API" loading="lazy">
             </div>
 
-            <p class="app-desc" data-i18n-html="appDesc"><strong>Sviniarski Systems</strong> to jedna aplikacja do całego inteligentnego domu. Łączy urządzenia <strong>Supla</strong> i <strong>eWeLink</strong> w jednym miejscu, bez reklam, w przeglądarce, na Windows, macOS, iOS i Androidzie. Pokoje, sceny i asystent AI działają ponad markami, ustawienia dostępności są zawsze pod ręką, a profil i wygląd podążają za kontem na każde urządzenie.</p>
-
             <div class="actions">
-              <a class="btn primary" href="https://systems.sviniarskico.com">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-                <span data-i18n="openApp">Otwórz aplikację</span>
+              <a class="btn primary" href="/systems">
+                <span data-i18n="readMore">Czytaj więcej</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </a>
-              <a class="btn ghost" href="https://github.com/1xnmx1/sviniarski-systems">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-                GitHub
-              </a>
-              <a class="btn ghost" href="https://systems.sviniarskico.com/#/terms" data-i18n="terms">Regulamin</a>
             </div>
-          </div>
-          <div class="app-facts">
-            <div class="fact"><b data-i18n="f1Title">Platformy</b><span data-i18n="f1Text">Web, Windows, macOS, iOS, Android</span></div>
-            <div class="fact"><b data-i18n="f2Title">Integracje</b><span data-i18n="f2Text">Supla i eWeLink, przez ich oficjalne API</span></div>
-            <div class="fact"><b data-i18n="f3Title">Języki</b><span data-i18n="f3Text">Polski, angielski, niemiecki, ukraiński</span></div>
           </div>
         </article>
         <p class="more" data-i18n="more">Kolejne aplikacje w przygotowaniu.</p>
@@ -179,8 +169,9 @@
     <div class="wrap">
       <span>© <span id="year">2026</span> Sviniarski &amp; Co.</span>
       <span class="legal">
-        <a href="/privacy" data-i18n="privacy">Polityka prywatności</a>
-        <a href="https://systems.sviniarskico.com/#/terms" data-i18n="termsShort">Regulamin Sviniarski Systems</a>
+        <a href="https://docs.sviniarskico.com/privacy" data-i18n="privacy">Polityka prywatności</a>
+        <a href="https://docs.sviniarskico.com/systems/terms" data-i18n="termsShort">Regulamin Sviniarski Systems</a>
+        <a href="https://docs.sviniarskico.com" data-i18n="allDocs">Dokumenty</a>
         <a href="mailto:kontakt@sviniarskico.com">kontakt@sviniarskico.com</a>
       </span>
     </div>
@@ -188,7 +179,7 @@
 
   <script>
     window.I18N = {
-      navAbout: 'About', navApps: 'Apps', navContact: 'Contact',
+      navAbout: 'About', navApps: 'Apps', navDocs: 'Documents', navContact: 'Contact',
       eyebrow: 'Software house',
       heroTitle: 'Software that simply works.',
       heroLead: 'We design and build apps for every screen: web, Windows, macOS, iOS and Android. We put security at the foundation, accessibility for everyone and products without ads.',
@@ -200,16 +191,12 @@
       p3Title: 'Accessibility', p3Text: 'Large text, high contrast and screen readers, so the whole family can use the app.',
       p4Title: 'No ads', p4Text: 'Our products show no ads and never sell user data.',
       appsEyebrow: 'Apps', appsTitle: 'App catalog',
-      appDesc: '<strong>Sviniarski Systems</strong> is one app for the whole smart home. It brings <strong>Supla</strong> and <strong>eWeLink</strong> devices together in one place, ad-free, on the web, Windows, macOS, iOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away, and your profile and appearance follow your account to every device.',
-      openApp: 'Open the app', terms: 'Terms of Use',
-      f1Title: 'Platforms', f1Text: 'Web, Windows, macOS, iOS, Android',
-      f2Title: 'Integrations', f2Text: 'Supla and eWeLink, through their official APIs',
-      f3Title: 'Languages', f3Text: 'Polish, English, German, Ukrainian',
+      readMore: 'Read more',
       more: 'More apps are on the way.',
       contactTitle: "Let's talk",
       contactText: 'Questions about our apps, cooperation or reports – write to <span class="mail">kontakt@sviniarskico.com</span>.',
       writeUs: 'Write to us',
-      privacy: 'Privacy Policy', termsShort: 'Sviniarski Systems Terms of Use',
+      privacy: 'Privacy Policy', termsShort: 'Sviniarski Systems Terms of Use', allDocs: 'Documents',
       a11y: 'Accessibility', textSize: 'Text size', optHc: 'High contrast',
       optUl: 'Underline links', optRm: 'Reduce motion', reset: 'Restore defaults',
     };
