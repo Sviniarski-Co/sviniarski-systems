@@ -528,6 +528,18 @@ abstract class AppLocalizations {
   /// **'Wersja {version}'**
   String settingsVersion(String version);
 
+  /// No description provided for @updateAvailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostępna jest nowa wersja {version}'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pobierz'**
+  String get updateDownload;
+
   /// No description provided for @devicesEmptyTitle.
   ///
   /// In pl, this message translates to:

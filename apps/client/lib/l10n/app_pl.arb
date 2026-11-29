@@ -92,6 +92,15 @@
       }
     }
   },
+  "updateAvailable": "Dostępna jest nowa wersja {version}",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Pobierz",
   "devicesEmptyTitle": "Brak urządzeń",
   "devicesEmptyBody": "Połącz integrację, a urządzenia pojawią się tutaj automatycznie.",
   "filterAll": "Wszystkie",

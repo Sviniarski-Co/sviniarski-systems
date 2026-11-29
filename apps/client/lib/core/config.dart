@@ -13,5 +13,16 @@ abstract final class AppConfig {
 
   static bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
 
-  static const version = '0.1.0';
+  /// Wersja i numer kompilacji — ustawia je workflow „Apps” przy budowaniu
+  /// instalatorów (`--dart-define=APP_VERSION=… --dart-define=APP_BUILD=…`).
+  /// Kompilacja lokalna ma numer 0 i nie sprawdza aktualizacji.
+  static const version = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0');
+  static const build = int.fromEnvironment('APP_BUILD');
+
+  /// Adres pliku latest.json z najnowszymi wersjami instalatorów
+  /// (np. https://download.sviniarskico.com/apps/latest.json).
+  static const updateManifestUrl = String.fromEnvironment('UPDATE_MANIFEST_URL');
+
+  /// Wersja do wyświetlenia, np. „0.1.0 (57)”.
+  static String get versionLabel => build > 0 ? '$version ($build)' : version;
 }

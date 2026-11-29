@@ -10,6 +10,7 @@ import '../legal/terms_page.dart';
 import '../shell/accessibility_controls.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_scaffold.dart';
+import '../shell/update_notice.dart';
 import 'members_section.dart';
 import 'startup_section.dart';
 
@@ -42,9 +43,10 @@ class SettingsPage extends ConsumerWidget {
                 children: [
                   const BrandMark(size: 44),
                   const Spacer(),
-                  Text(l.settingsVersion(AppConfig.version)),
+                  Text(l.settingsVersion(AppConfig.versionLabel)),
                 ],
               ),
+              const AppUpdateTile(),
               const SizedBox(height: 16),
               Text(l.trademarkNotice,
                   style: text.bodySmall
@@ -67,7 +69,7 @@ class SettingsPage extends ConsumerWidget {
                     onPressed: () => showLicensePage(
                       context: context,
                       applicationName: l.appTitle,
-                      applicationVersion: AppConfig.version,
+                      applicationVersion: AppConfig.versionLabel,
                       applicationLegalese: '© 2026 Sviniarski & Co.',
                     ),
                     icon: const Icon(Icons.description_outlined),

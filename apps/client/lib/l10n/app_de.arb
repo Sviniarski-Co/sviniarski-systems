@@ -71,6 +71,8 @@
   "settingsAppearance": "Aussehen & Barrierefreiheit",
   "settingsAbout": "Über die App",
   "settingsVersion": "Version {version}",
+  "updateAvailable": "Eine neue Version {version} ist verfügbar",
+  "updateDownload": "Herunterladen",
   "devicesEmptyTitle": "Noch keine Geräte",
   "devicesEmptyBody": "Verbinden Sie eine Integration – Ihre Geräte erscheinen dann automatisch hier.",
   "filterAll": "Alle",

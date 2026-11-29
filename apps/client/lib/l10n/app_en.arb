@@ -71,6 +71,8 @@
   "settingsAppearance": "Appearance & accessibility",
   "settingsAbout": "About",
   "settingsVersion": "Version {version}",
+  "updateAvailable": "A new version {version} is available",
+  "updateDownload": "Download",
   "devicesEmptyTitle": "No devices yet",
   "devicesEmptyBody": "Connect an integration and your devices will appear here automatically.",
   "filterAll": "All",

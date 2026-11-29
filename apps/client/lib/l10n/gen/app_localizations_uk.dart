@@ -242,6 +242,14 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String updateAvailable(String version) {
+    return 'Доступна нова версія $version';
+  }
+
+  @override
+  String get updateDownload => 'Завантажити';
+
+  @override
   String get devicesEmptyTitle => 'Пристроїв ще немає';
 
   @override

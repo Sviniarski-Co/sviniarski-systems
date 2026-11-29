@@ -1,0 +1,307 @@
+# Instalatory aplikacji (Windows, Android, ręcznie też macOS).
+#
+# Po każdym pushu na main, który zmienia apps/client/**:
+#   1. buduje SviniarskiSystems-Windows-Setup.exe i SviniarskiSystems-Android.apk
+#      z numerem kompilacji = numer przebiegu workflow (rośnie sam),
+#   2. tworzy GitHub Release „app-v<wersja>-<build>” z plikami (archiwum),
+#   3. jeśli ustawione są zmienne DOWNLOADS_BUCKET i DOWNLOADS_URL — wysyła
+#      pliki do Cloudflare R2 i aktualizuje <DOWNLOADS_URL>/apps/latest.json.
+#      Z tego pliku korzystają aplikacje (powiadomienie o aktualizacji) i
+#      strona z instalkami. Repo jest prywatne, więc pliki z GitHub Releases
+#      nie są publiczne — do pobierania służy R2.
+#
+# Ręcznie: Actions → Apps → Run workflow (opcja „macOS” buduje też Maca;
+# runner macOS zużywa 10× więcej darmowych minut, więc nie co push).
+# Pull request: tylko próbne zbudowanie, gdy zmienia się ten plik albo
+# katalogi android/ windows/ macos/ — nic nie jest publikowane.
+#
+# Wersja (0.1.0) pochodzi z apps/client/pubspec.yaml — zmień ją tam przy
+# większym wydaniu. Numer kompilacji nadaje workflow.
+#
+# Sekrety (Settings → Secrets and variables → Actions → Secrets):
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+#   ANDROID_KEY_PASSWORD — klucz podpisu Androida. Bez nich APK jest tylko
+#   w GitHub Release (podpis debug) i NIE trafia do R2, bo telefony nie
+#   zainstalowałyby potem aktualizacji podpisanej innym kluczem.
+#   CLOUDFLARE_API_TOKEN — ten sam co w Deploy, z uprawnieniem R2 Edit.
+# Zmienne (… → Variables): DOWNLOADS_BUCKET (np. sviniarski-downloads),
+#   DOWNLOADS_URL (np. https://download.sviniarskico.com) oraz te same
+#   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, HUB_URL, CLOUDFLARE_ACCOUNT_ID.
+name: Apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/client/**'
+      - '.github/workflows/apps.yml'
+      - '.github/scripts/apps-manifest.mjs'
+  pull_request:
+    paths:
+      - '.github/workflows/apps.yml'
+      - 'apps/client/android/**'
+      - 'apps/client/windows/**'
+      - 'apps/client/macos/**'
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: 'Zbuduj też wersję macOS'
+        type: boolean
+        default: false
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.9
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+      tag: ${{ steps.v.outputs.tag }}
+      publish: ${{ steps.v.outputs.publish }}
+      manifest_url: ${{ steps.v.outputs.manifest_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' apps/client/pubspec.yaml)
+          build=${{ github.run_number }}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "tag=app-v$version-$build" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "${{ vars.DOWNLOADS_URL }}" ]; then
+            echo "manifest_url=${{ vars.DOWNLOADS_URL }}/apps/latest.json" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Wersja $version, kompilacja $build"
+
+  android:
+    needs: meta
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Klucz podpisu
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Brak sekretu ANDROID_KEYSTORE_BASE64 — APK podpisany kluczem debug, nie trafi do R2."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } > android/key.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - run: flutter pub get
+      - name: Build APK
+        run: >
+          flutter build apk --release
+          --build-name=${{ needs.meta.outputs.version }}
+          --build-number=${{ needs.meta.outputs.build }}
+          --dart-define=APP_VERSION=${{ needs.meta.outputs.version }}
+          --dart-define=APP_BUILD=${{ needs.meta.outputs.build }}
+          --dart-define=UPDATE_MANIFEST_URL=${{ needs.meta.outputs.manifest_url }}
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          --dart-define=HUB_URL=${{ vars.HUB_URL }}
+      - run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/SviniarskiSystems-Android.apk
+          rm -f android/key.properties android/app/upload-keystore.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: apps/client/dist/
+          if-no-files-found: error
+
+  windows:
+    needs: meta
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/client
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build Windows
+        run: >
+          flutter build windows --release
+          --build-name=${{ needs.meta.outputs.version }}
+          --build-number=${{ needs.meta.outputs.build }}
+          --dart-define=APP_VERSION=${{ needs.meta.outputs.version }}
+          --dart-define=APP_BUILD=${{ needs.meta.outputs.build }}
+          --dart-define=UPDATE_MANIFEST_URL=${{ needs.meta.outputs.manifest_url }}
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          --dart-define=HUB_URL=${{ vars.HUB_URL }}
+      # Biblioteki Visual C++ obok .exe — aplikacja działa też na komputerze
+      # bez zainstalowanego pakietu Visual C++ Redistributable.
+      - name: Biblioteki Visual C++
+        run: |
+          $out = "build\windows\x64\runner\Release"
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" $out
+          }
+      - name: Instalator (Inno Setup)
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          $src = (Resolve-Path "build\windows\x64\runner\Release").Path
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $dist = (Resolve-Path "dist").Path
+          & $iscc "/DAppVersion=${{ needs.meta.outputs.version }}" "/DAppBuild=${{ needs.meta.outputs.build }}" "/DSourceDir=$src" "/DOutputDir=$dist" windows\installer\sviniarski-systems.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: apps/client/dist/
+          if-no-files-found: error
+
+  macos:
+    needs: meta
+    if: github.event_name == 'workflow_dispatch' && inputs.macos
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build macOS
+        run: >
+          flutter build macos --release
+          --build-name=${{ needs.meta.outputs.version }}
+          --build-number=${{ needs.meta.outputs.build }}
+          --dart-define=APP_VERSION=${{ needs.meta.outputs.version }}
+          --dart-define=APP_BUILD=${{ needs.meta.outputs.build }}
+          --dart-define=UPDATE_MANIFEST_URL=${{ needs.meta.outputs.manifest_url }}
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          --dart-define=HUB_URL=${{ vars.HUB_URL }}
+      # Bez konta Apple Developer aplikacja nie jest podpisana ani
+      # notaryzowana — macOS przy pierwszym uruchomieniu wymaga zgody
+      # w Ustawieniach systemowych → Prywatność i ochrona.
+      - run: |
+          mkdir -p dist
+          ditto -c -k --keepParent "build/macos/Build/Products/Release/Sviniarski Systems.app" dist/SviniarskiSystems-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: apps/client/dist/
+          if-no-files-found: error
+
+  publish:
+    needs: [meta, android, windows, macos]
+    if: >-
+      always() && needs.meta.outputs.publish == 'true'
+      && needs.android.result == 'success' && needs.windows.result == 'success'
+      && (needs.macos.result == 'success' || needs.macos.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          signed="${{ needs.android.outputs.signed }}"
+          note="Zbudowane automatycznie z ${GITHUB_SHA::7}."
+          [ "$signed" = "true" ] || note="$note APK podpisany kluczem debug (brak klucza w sekretach) — tylko do testów."
+          gh release create "${{ needs.meta.outputs.tag }}" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Sviniarski Systems ${{ needs.meta.outputs.version }} (${{ needs.meta.outputs.build }})" \
+            --notes "$note"
+      - uses: actions/setup-node@v4
+        if: vars.DOWNLOADS_BUCKET != '' && vars.DOWNLOADS_URL != ''
+        with:
+          node-version: 24
+      - name: Cloudflare R2 + latest.json
+        if: vars.DOWNLOADS_BUCKET != '' && vars.DOWNLOADS_URL != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          BUCKET: ${{ vars.DOWNLOADS_BUCKET }}
+          BASE_URL: ${{ vars.DOWNLOADS_URL }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          BUILD: ${{ needs.meta.outputs.build }}
+        run: |
+          set -euo pipefail
+          wr() { npx --yes wrangler@4 "$@"; }
+          put() { # plik, klucz, cache-control, content-type
+            wr r2 object put "$BUCKET/$2" --file "$1" --remote --cache-control "$3" --content-type "$4"
+          }
+          declare -A types=(
+            [windows]="SviniarskiSystems-Windows-Setup.exe|application/vnd.microsoft.portable-executable"
+            [android]="SviniarskiSystems-Android.apk|application/vnd.android.package-archive"
+            [macos]="SviniarskiSystems-macOS.zip|application/zip"
+          )
+          pairs=()
+          for platform in windows android macos; do
+            IFS='|' read -r file type <<< "${types[$platform]}"
+            [ -f "dist/$file" ] || continue
+            if [ "$platform" = android ] && [ "${{ needs.android.outputs.signed }}" != "true" ]; then
+              echo "::warning::APK bez klucza podpisu — pomijam w R2."
+              continue
+            fi
+            put "dist/$file" "apps/$BUILD/$file" "public, max-age=31536000, immutable" "$type"
+            put "dist/$file" "apps/latest/$file" "public, max-age=300" "$type"
+            pairs+=("$platform=$file")
+          done
+          [ ${#pairs[@]} -gt 0 ] || { echo "Nic do opublikowania."; exit 0; }
+          wr r2 object get "$BUCKET/apps/latest.json" --file old-latest.json --remote || echo "Pierwsza publikacja — brak starego latest.json."
+          node .github/scripts/apps-manifest.mjs old-latest.json latest.json "$BASE_URL" "$VERSION" "$BUILD" "${pairs[@]}"
+          put latest.json apps/latest.json "no-cache" "application/json"
