@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
+import 'core/feedback/tap_feedback.dart';
 import 'core/settings/app_settings.dart';
 import 'data/preferences_sync.dart';
 import 'core/theme/app_theme.dart';
@@ -46,13 +47,18 @@ class SviniarskiApp extends ConsumerWidget {
             textScaler: TextScaler.linear(systemScale * settings.textScale),
             disableAnimations: mq.disableAnimations || settings.reduceMotion,
           ),
-          // Tekst poza motywem (własne style) też dziedziczy podkreślenie.
-          child: settings.underlineLinks
-              ? DefaultTextStyle.merge(
-                  style: const TextStyle(decoration: TextDecoration.underline),
-                  child: _withNotices(child!),
-                )
-              : _withNotices(child!),
+          // Wibracja i błysk w miejscu kliknięcia — na każdym ekranie,
+          // także w oknach dialogowych i na ekranie logowania.
+          child: TapFeedback(
+            reduceMotion: mq.disableAnimations || settings.reduceMotion,
+            // Tekst poza motywem (własne style) też dziedziczy podkreślenie.
+            child: settings.underlineLinks
+                ? DefaultTextStyle.merge(
+                    style: const TextStyle(decoration: TextDecoration.underline),
+                    child: _withNotices(child!),
+                  )
+                : _withNotices(child!),
+          ),
         );
       },
     );
