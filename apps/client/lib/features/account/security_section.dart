@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/auth/auth_repository.dart';
+import '../../core/open_link.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shared/labels.dart';
 
@@ -342,8 +342,7 @@ class _SetupDialogState extends ConsumerState<_SetupDialog> {
               child: TextButton.icon(
                 icon: const Icon(Icons.open_in_new),
                 label: Text(l.twoFactorOpenApp),
-                onPressed: () => launchUrl(Uri.parse(s.uri),
-                    mode: LaunchMode.externalApplication),
+                onPressed: () => openExternal(Uri.parse(s.uri)),
               ),
             ),
           const SizedBox(height: 12),

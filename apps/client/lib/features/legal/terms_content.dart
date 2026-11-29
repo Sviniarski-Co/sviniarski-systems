@@ -10,6 +10,9 @@ library;
 
 const legalContactEmail = 'kontakt@sviniarskico.com';
 
+/// Regulamin w serwisie dokumentów (ten sam tekst co poniżej).
+const termsUrl = 'https://docs.sviniarskico.com/systems/terms';
+
 /// Polityka prywatności – wspólna dla Sviniarski & Co., w serwisie dokumentów.
 const privacyPolicyUrl = 'https://docs.sviniarskico.com/privacy';
 

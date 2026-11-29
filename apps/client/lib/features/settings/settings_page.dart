@@ -54,7 +54,7 @@ class SettingsPage extends ConsumerWidget {
                 spacing: 8,
                 children: [
                   TextButton.icon(
-                    onPressed: () => TermsPage.open(context),
+                    onPressed: openTerms,
                     icon: const Icon(Icons.gavel_outlined),
                     label: Text(l.termsTitle),
                   ),

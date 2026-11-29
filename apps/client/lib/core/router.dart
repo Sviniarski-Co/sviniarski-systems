@@ -99,6 +99,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   // przebudowywać przy każdej zmianie karty.
   String startPath() => ref.read(startupTabProvider).startPath;
 
+  // Ekrany kroków po zalogowaniu — nie są miejscem, do którego się wraca.
+  const stepPages = ['/2fa', AccountStepPage.checkingPath, LinkAccountPage.path, CreatePasswordPage.path];
+
+  // Adres, z którego krok konta zabrał użytkownika (np. sprawdzanie konta przy
+  // każdym starcie). Po kroku wracamy tam, a nie na Pulpit — inaczej Pulpit
+  // nadpisywałby ostatnio otwartą kartę.
+  String? resumeTo;
+
   return GoRouter(
     initialLocation: startPath(),
     refreshListenable: auth,
@@ -108,9 +116,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loggedIn = auth.currentUser != null;
       final loc = state.matchedLocation;
       final onLogin = loc == '/login';
+
+      // Przejście do ekranu kroku z zapamiętaniem, gdzie był użytkownik.
+      String? toStep(String target) {
+        if (loc == target) return null;
+        if (!stepPages.contains(loc) && !onLogin && loc != ResetPasswordPage.path) {
+          resumeTo = state.uri.toString();
+        }
+        return target;
+      }
+
       // Hasło (albo Google/Facebook/Microsoft) przyjęte, ale konto ma 2FA:
       // przy każdym logowaniu najpierw kod z aplikacji.
-      if (auth.needsSecondFactor) return loc == '/2fa' ? null : '/2fa';
+      if (auth.needsSecondFactor) return toStep('/2fa');
       // Link „Nie pamiętam hasła” z e-maila: najpierw nowe hasło.
       if (auth.passwordRecovery) return loc == ResetPasswordPage.path ? null : ResetPasswordPage.path;
       if (loc == ResetPasswordPage.path) return loggedIn ? '/' : '/login';
@@ -122,10 +140,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           AccountStepKind.confirmLink => LinkAccountPage.path,
           AccountStepKind.createPassword => CreatePasswordPage.path,
         };
-        return loc == target ? null : target;
+        return toStep(target);
       }
-      const stepPages = ['/2fa', AccountStepPage.checkingPath, LinkAccountPage.path, CreatePasswordPage.path];
-      if (stepPages.contains(loc)) return loggedIn ? '/' : '/login';
+      // Koniec kroków. Adres czyścimy także po wylogowaniu, żeby następny
+      // użytkownik nie trafił na stronę poprzedniego.
+      final resume = resumeTo;
+      resumeTo = null;
+      if (stepPages.contains(loc)) return loggedIn ? resume ?? startPath() : '/login';
       if (!loggedIn) return onLogin ? null : '/login';
       if (onLogin) return startPath();
       return null;
