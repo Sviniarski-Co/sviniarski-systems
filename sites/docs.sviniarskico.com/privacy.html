@@ -6,25 +6,28 @@
   <title>Polityka prywatności – Sviniarski &amp; Co.</title>
   <meta name="description" content="Polityka prywatności Sviniarski & Co.: strona internetowa, kontakt e-mail i aplikacja Sviniarski Systems.">
   <meta name="theme-color" content="#0F2240">
-  <link rel="canonical" href="https://sviniarskico.com/privacy">
+  <link rel="canonical" href="https://docs.sviniarskico.com/privacy">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/docs.css">
 </head>
 <body>
+  <!--#header-start-->
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="Sviniarski & Co.">
+      <a class="brand" href="/" aria-label="Sviniarski & Co. – Dokumenty">
         <img src="/assets/favicon.png" alt="" width="40" height="40">
         <span>Sviniarski &amp; Co.</span>
+        <em class="brand-tag" data-i18n="brandTag">Dokumenty</em>
       </a>
       <nav class="links" aria-label="Menu">
-        <a href="/#about" data-i18n="navAbout">O nas</a>
-        <a href="/#apps" data-i18n="navApps">Aplikacje</a>
-        <a href="/#contact" data-i18n="navContact">Kontakt</a>
+        <a href="/#shared" data-i18n="navShared">Wspólne</a>
+        <a href="/#systems">Sviniarski Systems</a>
+        <a href="https://sviniarskico.com" data-i18n="navSite">Strona firmy</a>
       </nav>
       <div class="a11y">
         <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
@@ -53,9 +56,11 @@
       </div>
     </div>
   </header>
+  <!--#header-end-->
 
   <main class="doc">
     <div class="wrap">
+      <p class="crumbs"><a href="/" data-i18n="crumbHome">Dokumenty</a> <span aria-hidden="true">›</span> <span data-i18n="crumbShared">Dokumenty wspólne</span></p>
 
       <!-- ═══════════════════════════ PL ═══════════════════════════ -->
       <article data-lang-block="pl" lang="pl">
@@ -97,7 +102,7 @@
 
         <section class="app-section" aria-labelledby="pl-systems">
           <h2 id="pl-systems">4. Aplikacja Sviniarski Systems</h2>
-          <p>Sviniarski Systems (systems.sviniarskico.com oraz aplikacje na komputery i telefony) to aplikacja do sterowania inteligentnym domem, łącząca urządzenia SUPLA i eWeLink. Zasady korzystania określa <a href="https://systems.sviniarskico.com/#/terms">Regulamin</a>.</p>
+          <p>Sviniarski Systems (systems.sviniarskico.com oraz aplikacje na komputery i telefony) to aplikacja do sterowania inteligentnym domem, łącząca urządzenia SUPLA i eWeLink. Zasady korzystania określa <a href="/systems/terms">Regulamin</a>.</p>
 
           <h3>Jakie dane, po co i jak długo</h3>
           <div class="table-scroll">
@@ -201,7 +206,7 @@
 
         <section class="app-section" aria-labelledby="en-systems">
           <h2 id="en-systems">4. Sviniarski Systems app</h2>
-          <p>Sviniarski Systems (systems.sviniarskico.com and the desktop and mobile apps) is a smart-home app that brings SUPLA and eWeLink devices together. Its use is governed by the <a href="https://systems.sviniarskico.com/#/terms">Terms of Use</a>.</p>
+          <p>Sviniarski Systems (systems.sviniarskico.com and the desktop and mobile apps) is a smart-home app that brings SUPLA and eWeLink devices together. Its use is governed by the <a href="/systems/terms">Terms of Use</a>.</p>
 
           <h3>What data, why and for how long</h3>
           <div class="table-scroll">
@@ -268,23 +273,27 @@
     </div>
   </main>
 
+  <!--#footer-start-->
   <footer>
     <div class="wrap">
       <span>© <span id="year">2026</span> Sviniarski &amp; Co.</span>
       <span class="legal">
-        <a href="/privacy" data-i18n="privacy" aria-current="page">Polityka prywatności</a>
-        <a href="https://systems.sviniarskico.com/#/terms" data-i18n="termsShort">Regulamin Sviniarski Systems</a>
+        <a href="/" data-i18n="allDocs">Wszystkie dokumenty</a>
+        <a href="https://sviniarskico.com" data-i18n="navSite">Strona firmy</a>
         <a href="mailto:kontakt@sviniarskico.com">kontakt@sviniarskico.com</a>
       </span>
     </div>
   </footer>
+  <!--#footer-end-->
 
   <script>
     window.I18N = {
-      navAbout: 'About', navApps: 'Apps', navContact: 'Contact',
+      /*#i18n-start*/
+      brandTag: 'Documents', navShared: 'Shared', navSite: 'Company site', allDocs: 'All documents',
       a11y: 'Accessibility', textSize: 'Text size', optHc: 'High contrast',
       optUl: 'Underline links', optRm: 'Reduce motion', reset: 'Restore defaults',
-      privacy: 'Privacy Policy', termsShort: 'Sviniarski Systems Terms of Use',
+      /*#i18n-end*/
+      crumbHome: 'Documents', crumbShared: 'Shared documents',
     };
     window.META_EN = 'Sviniarski & Co. privacy policy: website, e-mail contact and the Sviniarski Systems app.';
   </script>

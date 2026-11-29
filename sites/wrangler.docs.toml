@@ -1,0 +1,15 @@
+# Dokumenty Sviniarski & Co. (regulaminy, polityka prywatności) — osobny Worker
+# ze statycznymi plikami, żeby dokumenty nie wymagały otwierania aplikacji.
+#   cd sites && node build-docs.mjs && npx wrangler deploy -c wrangler.docs.toml
+name = "sviniarskico-docs"
+compatibility_date = "2026-11-01"
+
+# Subdomena docs — wrangler sam tworzy rekord DNS i certyfikat
+# (ten sam token co dla sviniarskico.com wystarcza).
+routes = [
+  { pattern = "docs.sviniarskico.com", custom_domain = true },
+]
+
+[assets]
+directory = "./docs.sviniarskico.com"
+not_found_handling = "404-page"

@@ -27,14 +27,16 @@ Rzeczy świadomie odłożone na później. Odhaczaj `[x]`, gdy zrobione.
 - [x] Automatyczne wdrażanie: GitHub Actions (`.github/workflows/deploy.yml`) — testy przy każdym pushu, wdrożenie zmienionych części po pushu na `main` (aplikacja, Hub, strona, poczta). Migracje SQL nadal ręcznie.
 - [x] Strona firmy `sviniarskico.com` i `www` — Cloudflare Workers (statyczne pliki), wdrożenie: `cd sites && npx wrangler deploy`.
 - [x] Maile na `kontakt@` jako estetyczne powiadomienie (`services/mail-worker`, Email Routing → Worker `sviniarski-mail`).
-- [ ] Polityka prywatności (`sviniarskico.com/privacy`) → publikacja logowania Google dla wszystkich.
+- [ ] Polityka prywatności (`docs.sviniarskico.com/privacy`) → publikacja logowania Google dla wszystkich.
 - [ ] Plan Pro Supabase (backupy, brak usypiania), gdy pojawią się prawdziwi użytkownicy.
 
 ## Sprawy prawne
 
 - [x] Licencja zastrzeżona (`LICENSE`, „All rights reserved”) i regulamin w aplikacji (`/terms`, link na ekranie logowania i w Ustawieniach → O aplikacji).
 - [x] Skrzynka `kontakt@sviniarskico.com` — Cloudflare Email Routing → Gmail (filtr „nigdy do spamu”).
-- [x] Polityka prywatności `sviniarskico.com/privacy` (PL/EN, wspólna dla firmy, sekcja Sviniarski Systems z danymi Google / Limited Use); link na stronie i w aplikacji.
+- [x] Dokumenty na `docs.sviniarskico.com` (osobny Worker `sviniarskico-docs`, `sites/wrangler.docs.toml`): spis treści, dokumenty wspólne i per aplikacja; regulamin generowany z aplikacji (`node sites/build-docs.mjs`); stare `sviniarskico.com/privacy` przekierowuje.
+- [ ] Google Auth Platform → Branding: linki do polityki i regulaminu na `docs.sviniarskico.com`.
+- [x] Polityka prywatności `docs.sviniarskico.com/privacy` (PL/EN, wspólna dla firmy, sekcja Sviniarski Systems z danymi Google / Limited Use); link na stronie i w aplikacji.
 - [x] Google: Branding (strona główna, polityka, regulamin, bez logo) i aplikacja opublikowana (produkcja).
 - [x] Jedno konto = jeden e-mail: łączenie platform potwierdzane raz hasłem, nowe konto z platformy musi ustawić hasło, zdjęcie z Google.
 - [ ] Facebook (odłożone — weryfikacja SMS w Meta nie działa) i Microsoft (Entra): aplikacje w panelach + włączenie w Supabase; przyciski pojawią się same.

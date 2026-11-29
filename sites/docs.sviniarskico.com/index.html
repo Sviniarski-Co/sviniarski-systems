@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dokumenty – Sviniarski &amp; Co.</title>
+  <meta name="description" content="Regulaminy, polityka prywatności i inne dokumenty Sviniarski & Co. oraz aplikacji Sviniarski Systems.">
+  <meta name="theme-color" content="#0F2240">
+  <link rel="canonical" href="https://docs.sviniarskico.com/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+  <!--#header-start-->
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Sviniarski & Co. – Dokumenty">
+        <img src="/assets/favicon.png" alt="" width="40" height="40">
+        <span>Sviniarski &amp; Co.</span>
+        <em class="brand-tag" data-i18n="brandTag">Dokumenty</em>
+      </a>
+      <nav class="links" aria-label="Menu">
+        <a href="/#shared" data-i18n="navShared">Wspólne</a>
+        <a href="/#systems">Sviniarski Systems</a>
+        <a href="https://sviniarskico.com" data-i18n="navSite">Strona firmy</a>
+      </nav>
+      <div class="a11y">
+        <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3 6M12 14.5l3 6"/></svg>
+          <span class="label" data-i18n="a11y">Dostępność</span>
+        </button>
+        <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+          <h2 id="a11y-title" data-i18n="a11y">Dostępność</h2>
+          <div class="a11y-row">
+            <span id="scale-label" data-i18n="textSize">Rozmiar tekstu</span>
+            <div class="seg" role="group" aria-labelledby="scale-label">
+              <button type="button" data-scale="1" aria-pressed="true" aria-label="100%">A</button>
+              <button type="button" data-scale="1.15" aria-pressed="false" aria-label="115%">A</button>
+              <button type="button" data-scale="1.3" aria-pressed="false" aria-label="130%">A</button>
+            </div>
+          </div>
+          <label class="opt"><input type="checkbox" data-opt="hc"><span data-i18n="optHc">Wysoki kontrast</span></label>
+          <label class="opt"><input type="checkbox" data-opt="ul"><span data-i18n="optUl">Podkreślaj linki</span></label>
+          <label class="opt"><input type="checkbox" data-opt="rm"><span data-i18n="optRm">Ogranicz animacje</span></label>
+          <button type="button" class="a11y-reset" id="a11y-reset" data-i18n="reset">Przywróć domyślne</button>
+        </div>
+      </div>
+      <div class="lang" role="group" aria-label="Język / Language">
+        <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+  <!--#header-end-->
+
+  <main class="doc docs-home">
+    <div class="wrap">
+      <span class="eyebrow">Sviniarski &amp; Co.</span>
+      <h1 data-i18n="homeTitle">Dokumenty</h1>
+      <p class="lead" data-i18n="homeLead">Regulaminy, polityka prywatności i zasady korzystania ze strony oraz naszych aplikacji – w jednym miejscu, bez logowania.</p>
+
+      <nav class="toc" aria-labelledby="toc-title">
+        <b id="toc-title" data-i18n="toc">Spis treści</b>
+        <ol>
+          <li><a href="#shared" data-i18n="sharedTitle">Dokumenty wspólne</a>
+            <ul>
+              <li><a href="/privacy" data-i18n="privacy">Polityka prywatności</a></li>
+            </ul>
+          </li>
+          <li><a href="#systems">Sviniarski Systems</a>
+            <ul>
+              <li><a href="/systems/terms" data-i18n="terms">Regulamin</a></li>
+              <li><a href="/privacy#pl-systems" data-i18n="systemsPrivacy">Dane w aplikacji (polityka prywatności)</a></li>
+            </ul>
+          </li>
+        </ol>
+      </nav>
+
+      <section id="shared" class="doc-group" aria-labelledby="shared-title">
+        <h2 id="shared-title" data-i18n="sharedTitle">Dokumenty wspólne</h2>
+        <p class="group-lead" data-i18n="sharedLead">Obowiązują stronę sviniarskico.com, kontakt e-mail i wszystkie nasze aplikacje.</p>
+        <div class="doc-cards">
+          <a class="doc-card" href="/privacy">
+            <span class="doc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <span class="doc-body">
+              <b data-i18n="privacy">Polityka prywatności</b>
+              <span data-i18n="privacyDesc">Jakie dane przetwarzamy, po co i jak długo. Wspólna dla firmy, z osobną sekcją dla każdej aplikacji.</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <section id="systems" class="doc-group" aria-labelledby="systems-title">
+        <div class="group-head">
+          <img src="/assets/systems-logo.webp" width="64" height="62" alt="">
+          <div>
+            <h2 id="systems-title">Sviniarski Systems</h2>
+            <p class="group-lead" data-i18n="systemsLead">Aplikacja do inteligentnego domu – systems.sviniarskico.com.</p>
+          </div>
+        </div>
+        <div class="doc-cards">
+          <a class="doc-card" href="/systems/terms">
+            <span class="doc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+            <span class="doc-body">
+              <b data-i18n="terms">Regulamin</b>
+              <span data-i18n="termsDesc">Zasady korzystania z aplikacji, konta i integracji z SUPLA oraz eWeLink.</span>
+            </span>
+          </a>
+          <a class="doc-card" href="/privacy#pl-systems">
+            <span class="doc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <span class="doc-body">
+              <b data-i18n="systemsPrivacy">Dane w aplikacji (polityka prywatności)</b>
+              <span data-i18n="systemsPrivacyDesc">Sekcja polityki prywatności o danych konta, domu, urządzeń i logowaniu przez Google.</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <p class="more" data-i18n="more">Dokumenty kolejnych aplikacji pojawią się tutaj w osobnych sekcjach.</p>
+    </div>
+  </main>
+
+  <!--#footer-start-->
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Sviniarski &amp; Co.</span>
+      <span class="legal">
+        <a href="/" data-i18n="allDocs">Wszystkie dokumenty</a>
+        <a href="https://sviniarskico.com" data-i18n="navSite">Strona firmy</a>
+        <a href="mailto:kontakt@sviniarskico.com">kontakt@sviniarskico.com</a>
+      </span>
+    </div>
+  </footer>
+  <!--#footer-end-->
+
+  <script>
+    window.I18N = {
+      /*#i18n-start*/
+      brandTag: 'Documents', navShared: 'Shared', navSite: 'Company site', allDocs: 'All documents',
+      a11y: 'Accessibility', textSize: 'Text size', optHc: 'High contrast',
+      optUl: 'Underline links', optRm: 'Reduce motion', reset: 'Restore defaults',
+      /*#i18n-end*/
+      homeTitle: 'Documents',
+      homeLead: 'Terms, privacy policy and rules for our website and apps, in one place, no sign-in needed.',
+      toc: 'Contents', sharedTitle: 'Shared documents',
+      sharedLead: 'They apply to sviniarskico.com, e-mail contact and all of our apps.',
+      privacy: 'Privacy Policy',
+      privacyDesc: 'What data we process, why and for how long. Shared by the whole company, with a separate section for each app.',
+      systemsLead: 'The smart-home app at systems.sviniarskico.com.',
+      terms: 'Terms of Use',
+      termsDesc: 'Rules for using the app, your account and the SUPLA and eWeLink integrations.',
+      systemsPrivacy: 'Data in the app (privacy policy)',
+      systemsPrivacyDesc: 'The privacy policy section on account, home and device data and Google sign-in.',
+      more: 'Documents for upcoming apps will appear here in their own sections.',
+    };
+    window.META_EN = 'Terms, privacy policy and other documents of Sviniarski & Co. and the Sviniarski Systems app.';
+  </script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

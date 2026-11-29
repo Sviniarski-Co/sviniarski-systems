@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sviniarski Systems – Sviniarski &amp; Co.</title>
+  <meta name="description" content="Sviniarski Systems – jedna aplikacja do całego inteligentnego domu: Supla i eWeLink w jednym miejscu, bez reklam, w przeglądarce, na komputerze i telefonie.">
+  <meta property="og:title" content="Sviniarski Systems">
+  <meta property="og:description" content="Jedna aplikacja do całego inteligentnego domu: Supla i eWeLink w jednym miejscu, bez reklam.">
+  <meta property="og:image" content="https://sviniarskico.com/assets/systems-logo.webp">
+  <meta name="theme-color" content="#0F2240">
+  <link rel="canonical" href="https://sviniarskico.com/systems">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Sviniarski & Co.">
+        <img src="/assets/favicon.png" alt="" width="40" height="40">
+        <span>Sviniarski &amp; Co.</span>
+      </a>
+      <nav class="links" aria-label="Menu">
+        <a href="/#about" data-i18n="navAbout">O nas</a>
+        <a href="/#apps" data-i18n="navApps">Aplikacje</a>
+        <a href="/systems" aria-current="page">Sviniarski Systems</a>
+        <a href="https://docs.sviniarskico.com" data-i18n="navDocs">Dokumenty</a>
+        <a href="/#contact" data-i18n="navContact">Kontakt</a>
+      </nav>
+      <div class="a11y">
+        <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3 6M12 14.5l3 6"/></svg>
+          <span class="label" data-i18n="a11y">Dostępność</span>
+        </button>
+        <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+          <h2 id="a11y-title" data-i18n="a11y">Dostępność</h2>
+          <div class="a11y-row">
+            <span id="scale-label" data-i18n="textSize">Rozmiar tekstu</span>
+            <div class="seg" role="group" aria-labelledby="scale-label">
+              <button type="button" data-scale="1" aria-pressed="true" aria-label="100%">A</button>
+              <button type="button" data-scale="1.15" aria-pressed="false" aria-label="115%">A</button>
+              <button type="button" data-scale="1.3" aria-pressed="false" aria-label="130%">A</button>
+            </div>
+          </div>
+          <label class="opt"><input type="checkbox" data-opt="hc"><span data-i18n="optHc">Wysoki kontrast</span></label>
+          <label class="opt"><input type="checkbox" data-opt="ul"><span data-i18n="optUl">Podkreślaj linki</span></label>
+          <label class="opt"><input type="checkbox" data-opt="rm"><span data-i18n="optRm">Ogranicz animacje</span></label>
+          <button type="button" class="a11y-reset" id="a11y-reset" data-i18n="reset">Przywróć domyślne</button>
+        </div>
+      </div>
+      <div class="lang" role="group" aria-label="Język / Language">
+        <button type="button" data-lang="pl" aria-pressed="true">PL</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero app-hero">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow" data-i18n="eyebrow">Aplikacja</span>
+          <h1>Sviniarski Systems</h1>
+          <p class="lead" data-i18n-html="heroLead"><strong>Jedna aplikacja do całego inteligentnego domu.</strong> Łączy urządzenia <strong>Supla</strong> i <strong>eWeLink</strong> w jednym miejscu, bez reklam, w przeglądarce, na Windows, macOS, iOS i Androidzie. Pokoje, sceny i asystent AI działają ponad markami, ustawienia dostępności są zawsze pod ręką, a profil i wygląd podążają za kontem na każde urządzenie.</p>
+          <div class="actions">
+            <a class="btn primary" href="https://systems.sviniarskico.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+              <span data-i18n="openApp">Otwórz aplikację</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/1xnmx1/sviniarski-systems">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+        <div class="logo-card">
+          <img src="/assets/systems-logo.webp" width="640" height="625" alt="Sviniarski Systems">
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="featEyebrow">Funkcje</span>
+          <h2 data-i18n="featTitle">Wszystko, czego potrzebuje dom</h2>
+          <p data-i18n="featLead">Sterowanie zależy od rodzaju urządzenia, a nie od marki. Jedno logowanie i wszystkie integracje są od razu na każdym Twoim urządzeniu.</p>
+        </div>
+        <div class="pillars">
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H6a4 4 0 0 0 0 8h3M15 7h3a4 4 0 0 1 0 8h-3M8 11h8"/></svg></div>
+            <h3 data-i18n="faT">Supla i eWeLink razem</h3>
+            <p data-i18n="faP">Urządzenia obu systemów w jednym domu, przez ich oficjalne API. Kafelki pokazują, z którego systemu pochodzi urządzenie.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+            <h3 data-i18n="fbT">Pokoje i sceny</h3>
+            <p data-i18n="fbP">Pokoje z ikonami, ulubione na pulpicie i sceny ponad markami. „Użyj obecnego stanu” zapisuje dom tak, jak go właśnie ustawiłeś.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+            <h3 data-i18n="fcT">Asystent AI</h3>
+            <p data-i18n="fcP">Polecenia zwykłym językiem. Proste rozumie sam telefon, a model AI dostaje tylko pytanie i stan domu pod skrótami, bez e-maili i tokenów.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18"/></svg></div>
+            <h3 data-i18n="fdT">Brama i rolety</h3>
+            <p data-i18n="fdP">Stan z czujnika otwarcia oraz Otwórz, Krok i Zamknij. Aplikacja niczego nie zgaduje, pokazuje to, co zgłasza czujnik.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg></div>
+            <h3 data-i18n="feT">Historia i wykresy</h3>
+            <p data-i18n="feP">Kto, co i kiedy przez ostatnie 7 dni, odczyty liczników i czujników na wykresach oraz powiadomienia na żywo o działaniach domowników.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></div>
+            <h3 data-i18n="ffT">Domownicy i role</h3>
+            <p data-i18n="ffP">Wiele domów, role od właściciela po gościa i jednorazowe kody zaproszeń. Uprawnienia pilnuje sama baza danych.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3 data-i18n="fgT">Bezpieczeństwo</h3>
+            <p data-i18n="fgP">Logowanie dwuetapowe (TOTP), logowanie przez Google, tokeny integracji szyfrowane AES-256-GCM i nigdy nie trafiające do aplikacji.</p>
+          </div>
+          <div class="pillar">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3 6M12 14.5l3 6"/></svg></div>
+            <h3 data-i18n="fhT">Dostępność</h3>
+            <p data-i18n="fhP">Duży tekst, wysoki kontrast żółty na czarnym, motyw jasny, ciemny i OLED, ograniczenie animacji. Ustawienia podążają za kontem.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="facts">
+      <div class="wrap">
+        <article class="app" aria-labelledby="tech-title">
+          <div class="app-readme">
+            <span class="eyebrow" data-i18n="techEyebrow">Technologie</span>
+            <h2 id="tech-title" data-i18n="techTitle">Z czego jest zbudowana</h2>
+            <div class="badges">
+              <img src="https://img.shields.io/badge/Flutter-3.47-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.47" loading="lazy">
+              <img src="https://img.shields.io/badge/Dart-3.13-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.13" loading="lazy">
+              <img src="https://img.shields.io/badge/TypeScript-Node%2024-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript, Node 24" loading="lazy">
+              <img src="https://img.shields.io/badge/Fastify-5-000000?style=flat-square&logo=fastify&logoColor=white" alt="Fastify 5" loading="lazy">
+              <img src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.13" loading="lazy">
+              <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI 0.115" loading="lazy">
+              <img src="https://img.shields.io/badge/pandas-2.2-150458?style=flat-square&logo=pandas&logoColor=white" alt="pandas 2.2" loading="lazy">
+              <img src="https://img.shields.io/badge/Riverpod-3-00B4AB?style=flat-square" alt="Riverpod 3" loading="lazy">
+              <img src="https://img.shields.io/badge/Supabase-Postgres%20%C2%B7%20Auth%20%C2%B7%20Realtime%20%C2%B7%20Storage-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase: Postgres, Auth, Realtime, Storage" loading="lazy">
+              <img src="https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers AI" loading="lazy">
+              <img src="https://img.shields.io/badge/MLflow-3.18-0194E2?style=flat-square&logo=mlflow&logoColor=white" alt="MLflow 3.18" loading="lazy">
+              <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" loading="lazy">
+              <img src="https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square" alt="Supla Cloud API" loading="lazy">
+              <img src="https://img.shields.io/badge/eWeLink-Open%20API-1E88E5?style=flat-square" alt="eWeLink Open API" loading="lazy">
+            </div>
+          </div>
+          <div class="app-facts">
+            <div class="fact"><b data-i18n="f1Title">Platformy</b><span data-i18n="f1Text">Web, Windows, macOS, iOS, Android</span></div>
+            <div class="fact"><b data-i18n="f2Title">Integracje</b><span data-i18n="f2Text">Supla i eWeLink, przez ich oficjalne API</span></div>
+            <div class="fact"><b data-i18n="f3Title">Języki</b><span data-i18n="f3Text">Polski, angielski, niemiecki, ukraiński</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="wrap">
+        <div class="contact">
+          <div>
+            <h2 data-i18n="docsTitle">Dokumenty aplikacji</h2>
+            <p data-i18n="docsText">Regulamin i polityka prywatności są w serwisie dokumentów, do przeczytania bez otwierania aplikacji i bez logowania.</p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="https://docs.sviniarskico.com/systems/terms" data-i18n="terms">Regulamin</a>
+            <a class="btn ghost" href="https://docs.sviniarskico.com/privacy#pl-systems" data-i18n="privacy">Polityka prywatności</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Sviniarski &amp; Co.</span>
+      <span class="legal">
+        <a href="https://docs.sviniarskico.com/privacy" data-i18n="privacy">Polityka prywatności</a>
+        <a href="https://docs.sviniarskico.com/systems/terms" data-i18n="termsShort">Regulamin Sviniarski Systems</a>
+        <a href="https://docs.sviniarskico.com" data-i18n="allDocs">Dokumenty</a>
+        <a href="mailto:kontakt@sviniarskico.com">kontakt@sviniarskico.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    window.I18N = {
+      navAbout: 'About', navApps: 'Apps', navDocs: 'Documents', navContact: 'Contact',
+      eyebrow: 'App',
+      heroLead: '<strong>One app for the whole smart home.</strong> It brings <strong>Supla</strong> and <strong>eWeLink</strong> devices together in one place, ad-free, on the web, Windows, macOS, iOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away, and your profile and appearance follow your account to every device.',
+      openApp: 'Open the app',
+      featEyebrow: 'Features', featTitle: 'Everything a home needs',
+      featLead: 'Controls depend on the device type, not the brand. Sign in once and every integration is ready on every device you use.',
+      faT: 'Supla and eWeLink together', faP: 'Devices from both systems in one home, through their official APIs. Tiles show which system each device comes from.',
+      fbT: 'Rooms and scenes', fbP: 'Rooms with icons, favourites on the dashboard and scenes across brands. "Use current state" saves your home exactly as you just set it.',
+      fcT: 'AI assistant', fcP: 'Commands in plain language. Simple ones are understood on the device, and the AI model only gets the question and the home state under short aliases, no e-mails or tokens.',
+      fdT: 'Gate and blinds', fdP: 'State from the opening sensor plus Open, Step and Close. The app never guesses, it shows what the sensor reports.',
+      feT: 'History and charts', feP: 'Who did what and when over the last 7 days, meter and sensor readings on charts, and live notices about what other members do.',
+      ffT: 'Members and roles', ffP: 'Multiple homes, roles from owner to guest and one-time invite codes. Permissions are enforced by the database itself.',
+      fgT: 'Security', fgP: 'Two-step sign-in (TOTP), Sign in with Google, integration tokens encrypted with AES-256-GCM that never reach the app.',
+      fhT: 'Accessibility', fhP: 'Large text, yellow-on-black high contrast, light, dark and OLED themes, reduced motion. Settings follow your account.',
+      techEyebrow: 'Technologies', techTitle: 'What it is built with',
+      f1Title: 'Platforms', f1Text: 'Web, Windows, macOS, iOS, Android',
+      f2Title: 'Integrations', f2Text: 'Supla and eWeLink, through their official APIs',
+      f3Title: 'Languages', f3Text: 'Polish, English, German, Ukrainian',
+      docsTitle: 'App documents',
+      docsText: 'The Terms of Use and Privacy Policy live in our documents site, readable without opening the app or signing in.',
+      terms: 'Terms of Use',
+      privacy: 'Privacy Policy', termsShort: 'Sviniarski Systems Terms of Use', allDocs: 'Documents',
+      a11y: 'Accessibility', textSize: 'Text size', optHc: 'High contrast',
+      optUl: 'Underline links', optRm: 'Reduce motion', reset: 'Restore defaults',
+    };
+    window.META_EN = 'Sviniarski Systems – one app for the whole smart home: Supla and eWeLink in one place, ad-free, on the web, desktop and phone.';
+  </script>
+  <script src="/assets/site.js"></script>
+</body>
+</html>

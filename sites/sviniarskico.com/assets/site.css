@@ -268,3 +268,25 @@ html.hc .doc .app-section, html.hc .doc .toc { border-width: 2px; }
 @media (max-width: 640px) {
   .doc .toc ol { columns: 1; }
 }
+
+/* Strona główna: skrócona karta aplikacji (logo, technologie, „Czytaj więcej”) */
+.app-teaser .badges { margin-bottom: 30px; }
+.app-teaser .actions .btn { min-width: 200px; justify-content: center; }
+
+/* Podstrona aplikacji */
+nav.links a[aria-current="page"] { color: var(--navy); font-weight: 600; }
+.app-hero .lead strong { color: var(--navy); }
+.app-hero .wrap > * { min-width: 0; }
+.app-hero .logo-card img { width: 100%; max-width: 360px; margin: 0 auto; }
+#features .pillars { grid-template-columns: repeat(4, 1fr); }
+#facts .app-readme h2 { margin: 12px 0 0; }
+#docs .contact .actions { justify-content: flex-end; }
+#docs .contact .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+html.hc #docs .contact .btn.ghost { color: #FFE500; border-color: #FFE500; }
+@media (max-width: 900px) {
+  #features .pillars { grid-template-columns: repeat(2, 1fr); }
+  #docs .contact .actions { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  #features .pillars { grid-template-columns: 1fr; }
+}

@@ -1,5 +1,8 @@
 /// Treść Regulaminu korzystania z aplikacji.
 ///
+/// Ten sam tekst publikuje docs.sviniarskico.com/systems/terms – po zmianie
+/// uruchom `node sites/build-docs.mjs` (CI i tak przebudowuje ją przy wdrożeniu).
+///
 /// Wersja polska jest wiążąca; angielska to tłumaczenie (pokazywane też
 /// przy niemieckim i ukraińskim, dopóki nie ma ich tłumaczeń).
 /// Przy każdej zmianie treści podnieś [termsVersionDate].
@@ -7,8 +10,8 @@ library;
 
 const legalContactEmail = 'kontakt@sviniarskico.com';
 
-/// Polityka prywatności – wspólna dla Sviniarski & Co., na stronie firmy.
-const privacyPolicyUrl = 'https://sviniarskico.com/privacy';
+/// Polityka prywatności – wspólna dla Sviniarski & Co., w serwisie dokumentów.
+const privacyPolicyUrl = 'https://docs.sviniarskico.com/privacy';
 
 /// Data wejścia w życie obecnej wersji (RRRR-MM-DD).
 const termsVersionDate = '2026-11-25';
