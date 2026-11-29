@@ -24,7 +24,7 @@
 
 **Sviniarski Systems** is one app for the whole smart home: it brings **Supla** and **eWeLink** devices (and Imou cameras) together in one place, ad-free, on the web, Windows, macOS and Android. Rooms, scenes and an AI assistant work across brands, accessibility is one tap away on every screen, and your profile, appearance and settings follow your account to every device you sign in on.
 
-[Source Code](https://github.com/1xnmx1/sviniarski-systems) · [Download](https://github.com/1xnmx1/sviniarski-systems/releases/latest) · [API coverage](docs/INTEGRATIONS-PARITY.md) · [Backlog](docs/TODO.md)
+[Source Code](https://github.com/Sviniarski-Co/sviniarski-systems) · [Download](https://github.com/Sviniarski-Co/sviniarski-systems/releases/latest) · [API coverage](docs/INTEGRATIONS-PARITY.md) · [Backlog](docs/TODO.md)
 
 </div>
 
@@ -44,7 +44,7 @@
 | **Observability & evaluation** | Cloudflare Workers Logs (structured JSON, never the conversation); an evaluation suite of 25 conversations run against the real model (`npm run eval`), energy-forecast backtests in the analytics reference |
 | **Security** | Two-step sign-in (TOTP) enforced by the database and the Hub, not just the app; AES-256-GCM for integration tokens, HMAC-signed OAuth `state`, explicit GRANTs and RLS policies, per-user AI rate limit shared by every Hub instance (Durable Object), analytics functions callable only with the Hub's key |
 | **Deployment** | Everything on Cloudflare, no server to maintain: the web app on Pages, the company site and the documents site (docs.sviniarskico.com) on Workers static assets, the Hub on Workers with a Durable Object that wakes every 15 seconds, contact e-mail parsed by an Email Worker (postal-mime); the database on Supabase |
-| **CI/CD** | GitHub Actions: tests on every pull request; every merge deploys only the parts that changed (app, Hub, sites, mail worker) and builds the Windows installer (Inno Setup), the signed Android APK and the macOS app, published in [GitHub Releases](https://github.com/1xnmx1/sviniarski-systems/releases) with a `latest.json` the apps read to announce updates |
+| **CI/CD** | GitHub Actions: tests on every pull request; every merge deploys only the parts that changed (app, Hub, sites, mail worker) and builds the Windows installer (Inno Setup), the signed Android APK and the macOS app, published in [GitHub Releases](https://github.com/Sviniarski-Co/sviniarski-systems/releases) with a `latest.json` the apps read to announce updates |
 | **Testing** | `node:test` (80 Hub tests, 7 mail-worker tests), `pytest` (16 analytics tests), `flutter_test` (139 app tests); every pull request runs them in GitHub Actions |
 
 ## The Problem
@@ -224,6 +224,6 @@ This is proprietary software. The repository being public does not make it open 
 
 Built by **Sviniarski Systems**
 
-[Source Code](https://github.com/1xnmx1/sviniarski-systems)
+[Source Code](https://github.com/Sviniarski-Co/sviniarski-systems)
 
 </div>
