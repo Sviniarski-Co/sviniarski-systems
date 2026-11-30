@@ -4,7 +4,7 @@
 #   1. buduje SviniarskiSystems-Windows-Setup.exe, SviniarskiSystems-Android.apk
 #      i SviniarskiSystems-macOS.zip z numerem kompilacji = numer przebiegu
 #      workflow (rośnie sam),
-#   2. tworzy GitHub Release „app-v<wersja>-<build>” z tymi plikami oraz
+#   2. tworzy GitHub Release „app-v<wersja>” (np. app-v0.1.58) z tymi plikami oraz
 #      latest.json — listą najnowszych wersji. Repo jest publiczne, więc
 #      pliki może pobrać każdy:
 #        https://github.com/<repo>/releases/latest/download/<plik>
@@ -15,8 +15,8 @@
 # Pull request: tylko próbne zbudowanie, gdy zmienia się ten plik albo
 # katalogi android/ windows/ macos/ — nic nie jest publikowane.
 #
-# Wersja (0.1.0) pochodzi z apps/client/pubspec.yaml — zmień ją tam przy
-# większym wydaniu. Numer kompilacji nadaje workflow.
+# Wersja to „0.1” z apps/client/pubspec.yaml (zmień ją tam przy większym
+# wydaniu) + numer kompilacji nadawany przez workflow, np. 0.1.58.
 #
 # Sekrety (Settings → Secrets and variables → Actions → Secrets):
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
@@ -65,11 +65,14 @@ jobs:
       - uses: actions/checkout@v4
       - id: v
         run: |
-          version=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' apps/client/pubspec.yaml)
+          # Wersja = „główna.poboczna” z pubspec.yaml + numer kompilacji,
+          # np. 0.1.58 (tak też pokazuje ją aplikacja).
+          base=$(sed -n 's/^version:[[:space:]]*\([0-9]*\.[0-9]*\).*/\1/p' apps/client/pubspec.yaml)
           build=${{ github.run_number }}
+          version="$base.$build"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
-          echo "tag=app-v$version-$build" >> "$GITHUB_OUTPUT"
+          echo "tag=app-v$version" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
@@ -277,5 +280,5 @@ jobs:
           node .github/scripts/apps-manifest.mjs old-latest.json dist/latest.json "$base" "$VERSION" "$BUILD" "${pairs[@]}"
           gh release create "$TAG" dist/* \
             --target "$GITHUB_SHA" \
-            --title "Sviniarski Systems $VERSION ($BUILD)" \
+            --title "Sviniarski Systems $VERSION" \
             --notes "$note" "${flags[@]}"

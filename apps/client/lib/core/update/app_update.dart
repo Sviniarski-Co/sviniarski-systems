@@ -15,7 +15,8 @@ class AppUpdate {
   final int build;
   final Uri url;
 
-  String get label => '$version ($build)';
+  /// Np. „0.1.58”.
+  String get label => appVersionLabel(version, build);
 }
 
 /// Klucz platformy w latest.json. Web aktualizuje się sam (Cloudflare
