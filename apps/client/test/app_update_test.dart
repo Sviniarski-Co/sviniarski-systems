@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sviniarski_systems/core/config.dart';
 import 'package:sviniarski_systems/core/update/app_update.dart';
 
 void main() {
@@ -14,7 +15,7 @@ void main() {
   test('nowsza kompilacja dla platformy → aktualizacja', () {
     final u = pickUpdate(manifest, platform: 'windows', currentBuild: 57);
     expect(u?.build, 60);
-    expect(u?.label, '0.2.0 (60)');
+    expect(u?.label, '0.2.60');
     expect(u?.url.host, 'download.example.com');
   });
 
@@ -34,5 +35,11 @@ void main() {
     expect(updatePlatformKey(isWeb: true), isNull);
     expect(updatePlatformKey(isWeb: false, platform: TargetPlatform.windows), 'windows');
     expect(updatePlatformKey(isWeb: false, platform: TargetPlatform.android), 'android');
+  });
+
+  test('wersja jako główna.poboczna.kompilacja', () {
+    expect(appVersionLabel('0.1.0', 58), '0.1.58');
+    expect(appVersionLabel('0.1.58', 58), '0.1.58');
+    expect(appVersionLabel('0.1.0', 0), '0.1.0');
   });
 }

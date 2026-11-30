@@ -23,6 +23,18 @@ abstract final class AppConfig {
   /// (np. `https://github.com/<repo>/releases/latest/download/latest.json`).
   static const updateManifestUrl = String.fromEnvironment('UPDATE_MANIFEST_URL');
 
-  /// Wersja do wyświetlenia, np. „0.1.0 (57)”.
-  static String get versionLabel => build > 0 ? '$version ($build)' : version;
+  /// Wersja do wyświetlenia, np. „0.1.57”.
+  static String get versionLabel => appVersionLabel(version, build);
+}
+
+/// Wersja w postaci „główna.poboczna.kompilacja”, np. „0.1.57” — tak samo
+/// w aplikacji, w powiadomieniu o aktualizacji i w nazwie wydania.
+/// Starsze wydania zapisywały „0.1.0” i numer osobno, więc liczy się
+/// tylko „0.1” z wersji. Bez numeru kompilacji (kompilacja lokalna) —
+/// wersja bez zmian.
+String appVersionLabel(String version, int build) {
+  if (build <= 0) return version;
+  final parts = version.split('.');
+  final base = parts.length >= 2 ? '${parts[0]}.${parts[1]}' : (version.isEmpty ? '0' : version);
+  return '$base.$build';
 }

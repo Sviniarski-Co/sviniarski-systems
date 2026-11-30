@@ -1,5 +1,5 @@
 ; Instalator Windows (Inno Setup 6). Buduje go workflow „Apps”:
-;   iscc /DAppVersion=0.1.0 /DAppBuild=57 /DSourceDir=<build\windows\x64\runner\Release> /DOutputDir=<dist> sviniarski-systems.iss
+;   iscc /DAppVersion=0.1.57 /DAppBuild=57 /DSourceDir=<build\windows\x64\runner\Release> /DOutputDir=<dist> sviniarski-systems.iss
 ;
 ; Instalacja dla bieżącego użytkownika (bez uprawnień administratora) do
 ; %LOCALAPPDATA%\Programs\Sviniarski Systems. Nowa wersja instaluje się na
@@ -25,9 +25,9 @@
 [Setup]
 AppId={{C3D12096-8C3B-435B-B47C-D5C1B6E5C8D4}
 AppName={#AppName}
-AppVersion={#AppVersion} ({#AppBuild})
+AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion={#AppVersion}.{#AppBuild}
+VersionInfoVersion={#AppVersion}.0
 AppPublisher=Sviniarski & Co.
 AppPublisherURL=https://www.sviniarskico.com
 AppSupportURL=https://www.sviniarskico.com
