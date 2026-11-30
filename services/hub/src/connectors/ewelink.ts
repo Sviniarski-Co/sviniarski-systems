@@ -12,8 +12,8 @@ import type { Capability, Command, Connector, DeviceType, OAuthTokens, UnifiedDe
  * - Wywołania przed zalogowaniem: "Authorization: Sign Base64(HMAC(APP SECRET, treść JSON))",
  *   po zalogowaniu: "Bearer {at}". Token 30 dni, odświeżanie 60 dni.
  * - Darmowy APPID: 50 000 wywołań / miesiąc / region, min. 500 ms między wywołaniami.
- *   Na Workers nie ma stałego WebSocket, więc stan odświeżamy rzadko (patrz sync.ts)
- *   i od razu po poleceniu.
+ *   Zmiany na żywo (także z aplikacji eWeLink) przychodzą przez WebSocket
+ *   (live/ewelink-live.ts, Durable Object); REST co kilka minut to tylko zabezpieczenie.
  */
 
 export type EwelinkRegion = 'eu' | 'us' | 'as' | 'cn';
@@ -23,6 +23,14 @@ export const EWELINK_HOSTS: Record<EwelinkRegion, string> = {
   us: 'https://us-apia.coolkit.cc',
   as: 'https://as-apia.coolkit.cc',
   cn: 'https://cn-apia.coolkit.cn',
+};
+
+/** Serwery przydzielające adres stałego połączenia (WebSocket). */
+export const EWELINK_DISPATCH: Record<EwelinkRegion, string> = {
+  eu: 'https://eu-dispa.coolkit.cc',
+  us: 'https://us-dispa.coolkit.cc',
+  as: 'https://as-dispa.coolkit.cc',
+  cn: 'https://cn-dispa.coolkit.cn',
 };
 
 export class EwelinkError extends Error {
@@ -49,8 +57,17 @@ const CHANNELS_BY_UIID: Record<number, number> = {
   4: 4, 9: 4, 31: 4, 84: 4, 141: 4, 163: 4,
 };
 
-/** Czujniki temperatury/wilgotności (TH10/16, THR316/320 itd.). */
-const TH_UIIDS = new Set([15, 181, 102, 1770]);
+/**
+ * Termostaty i sterowniki z czujnikiem (TH10/16, THR316/320, termostat 127,
+ * głowica TRVZB): pokazujemy je jako termostat — włącz/wyłącz + temperatura.
+ */
+const THERMOSTAT_UIIDS = new Set([15, 181, 127, 7017]);
+/** Czujniki temperatury/wilgotności bez przekaźnika. */
+const TH_UIIDS = new Set([18, 102, 1770, 1771, 7014, 7033]);
+/** Zigbee SNZB-02 i podobne: wartość × 100 (np. "2150" = 21,5 °C). */
+const HUNDREDTHS = new Set([1770, 1771, 7014]);
+/** Głowica TRVZB: wartości × 10 (np. 215 = 21,5 °C). */
+const TENTHS = new Set([7017]);
 
 export interface EwelinkThing {
   deviceid?: string;
@@ -58,12 +75,39 @@ export interface EwelinkThing {
   online?: boolean;
   params?: Record<string, unknown>;
   extra?: { uiid?: number; model?: string };
+  /** Klucz API właściciela urządzenia (potrzebny przy udostępnionych). */
+  apikey?: string;
 }
 
 const num = (v: unknown): number | undefined => {
-  const n = typeof v === 'string' ? Number(v) : v;
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
   return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
 };
+
+const round1 = (v: number) => Math.round(v * 10) / 10;
+
+/**
+ * Odczyty z czujników urządzenia. Każdy model podaje je trochę inaczej
+ * (tekst lub liczba, °C × 1 / × 10 / × 100, „unavailable” bez czujnika).
+ */
+export function ewelinkReadings(uiid: number, p: Record<string, unknown>) {
+  const scale = HUNDREDTHS.has(uiid) ? 0.01 : TENTHS.has(uiid) ? 0.1 : 1;
+  let temperature = num(p.currentTemperature) ?? num(p.temperature);
+  let humidity = num(p.currentHumidity) ?? num(p.humidity);
+  if (temperature !== undefined) temperature = round1(temperature * scale);
+  if (humidity !== undefined) humidity = Math.round(humidity * (HUNDREDTHS.has(uiid) ? 0.01 : 1));
+  // TH10/16 zgłaszają 0, gdy czujnik się rozłączył; odrzucamy też wartości spoza skali.
+  if (temperature !== undefined && ((temperature === 0 && THERMOSTAT_UIIDS.has(uiid)) || temperature < -60 || temperature > 150)) {
+    temperature = undefined;
+  }
+  if (humidity !== undefined && (humidity <= 0 || humidity > 100)) humidity = undefined;
+  const target = num(p.curTargetTemp) ?? num(p.targetTemp);
+  const targetTemperature = target === undefined ? undefined : round1(target * (TENTHS.has(uiid) ? 0.1 : 1));
+  const power = num(p.power);
+  const voltage = num(p.voltage);
+  const battery = num(p.battery);
+  return { temperature, humidity, targetTemperature, power, voltage, battery };
+}
 
 /** Urządzenie eWeLink → jedno lub kilka urządzeń w aplikacji (kanał = osobny przełącznik). */
 export function mapEwelinkThing(thing: EwelinkThing): UnifiedDevice[] {
@@ -73,18 +117,14 @@ export function mapEwelinkThing(thing: EwelinkThing): UnifiedDevice[] {
   const name = thing.name?.trim() || thing.deviceid;
   const online = thing.online === true;
 
-  // Pomiary dołączane do stanu (TH: temperatura/wilgotność, POW: moc).
+  // Pomiary dołączane do stanu (temperatura, wilgotność, moc…).
+  const r = ewelinkReadings(uiid, p);
   const measures: Record<string, unknown> = {};
-  const temp = num(p.currentTemperature ?? p.temperature);
-  const hum = num(p.currentHumidity ?? p.humidity);
-  const power = num(p.power);
-  if (temp !== undefined) measures.temperature = temp;
-  if (hum !== undefined) measures.humidity = hum;
-  if (power !== undefined) measures.power = power;
+  for (const [k, v] of Object.entries(r)) if (v !== undefined) measures[k] = v;
   const measureCaps: Capability[] = [
-    ...(temp !== undefined ? (['temperature'] as const) : []),
-    ...(hum !== undefined ? (['humidity'] as const) : []),
-    ...(power !== undefined ? (['power'] as const) : []),
+    ...(r.temperature !== undefined ? (['temperature'] as const) : []),
+    ...(r.humidity !== undefined ? (['humidity'] as const) : []),
+    ...(r.power !== undefined ? (['power'] as const) : []),
   ];
 
   const switches = Array.isArray(p.switches) ? (p.switches as Array<{ switch?: string; outlet?: number }>) : null;
@@ -92,7 +132,8 @@ export function mapEwelinkThing(thing: EwelinkThing): UnifiedDevice[] {
     const count = CHANNELS_BY_UIID[uiid] ?? (switches.length > 1 ? Math.min(switches.length, 4) : 1);
     if (count === 1) {
       const on = switches[0]?.switch === 'on';
-      return [{ externalId: thing.deviceid, name, type: 'switch', capabilities: ['on_off', ...measureCaps], online, state: { on, ...measures } }];
+      const type: DeviceType = THERMOSTAT_UIIDS.has(uiid) || r.temperature !== undefined ? 'thermostat' : 'switch';
+      return [{ externalId: thing.deviceid, name, type, capabilities: ['on_off', ...measureCaps], online, state: { on, ...measures } }];
     }
     return Array.from({ length: count }, (_, i) => {
       const s = switches.find((x) => x.outlet === i) ?? switches[i];
@@ -100,23 +141,48 @@ export function mapEwelinkThing(thing: EwelinkThing): UnifiedDevice[] {
         externalId: `${thing.deviceid}:${i}`,
         name: `${name} – ${i + 1}`,
         type: 'switch' as DeviceType,
-        capabilities: ['on_off'] as Capability[],
+        // Czujnik całego urządzenia (np. temperatura) pokazujemy przy każdym kanale.
+        capabilities: ['on_off', ...measureCaps] as Capability[],
         online,
-        state: { on: s?.switch === 'on' },
+        state: { on: s?.switch === 'on', ...measures },
       };
     });
   }
 
   if (typeof p.switch === 'string') {
-    return [{ externalId: thing.deviceid, name, type: 'switch', capabilities: ['on_off', ...measureCaps], online, state: { on: p.switch === 'on', ...measures } }];
+    const type: DeviceType = THERMOSTAT_UIIDS.has(uiid) || r.temperature !== undefined ? 'thermostat' : 'switch';
+    return [{ externalId: thing.deviceid, name, type, capabilities: ['on_off', ...measureCaps], online, state: { on: p.switch === 'on', ...measures } }];
+  }
+
+  if (THERMOSTAT_UIIDS.has(uiid) && r.temperature !== undefined) {
+    // Głowica bez przekaźnika (TRVZB): tylko odczyt.
+    return [{ externalId: thing.deviceid, name, type: 'thermometer', capabilities: measureCaps, online, state: measures }];
   }
 
   if (TH_UIIDS.has(uiid) || measureCaps.length) {
-    const type: DeviceType = temp !== undefined ? 'thermometer' : hum !== undefined ? 'humidity' : 'energy_meter';
+    const type: DeviceType = r.temperature !== undefined ? 'thermometer' : r.humidity !== undefined ? 'humidity' : 'energy_meter';
     return [{ externalId: thing.deviceid, name, type, capabilities: measureCaps, online, state: measures }];
   }
 
   return [{ externalId: thing.deviceid, name, type: 'other', capabilities: [], online, state: { uiid } }];
+}
+
+/**
+ * Zmiana z WebSocket („update”) zawiera tylko zmienione parametry —
+ * dokładamy je do znanego stanu. Kanały (`switches`) łączymy po `outlet`.
+ */
+export function mergeEwelinkParams(prev: Record<string, unknown>, change: Record<string, unknown>) {
+  const next: Record<string, unknown> = { ...prev, ...change };
+  if (Array.isArray(change.switches) && Array.isArray(prev.switches)) {
+    const merged = (prev.switches as Array<{ outlet?: number }>).map((s) => ({ ...s }));
+    for (const c of change.switches as Array<{ outlet?: number }>) {
+      const i = merged.findIndex((s) => s.outlet === c.outlet);
+      if (i >= 0) merged[i] = { ...merged[i], ...c };
+      else merged.push({ ...c });
+    }
+    next.switches = merged;
+  }
+  return next;
 }
 
 export class EwelinkConnector implements Connector {
@@ -206,7 +272,8 @@ export class EwelinkConnector implements Connector {
     return { ...tokens, accessToken: data.at, refreshToken: data.rt, expiresAt: Date.now() + 30 * 86_400_000 };
   }
 
-  async listDevices(tokens: OAuthTokens): Promise<UnifiedDevice[]> {
+  /** Surowa lista urządzeń (z pełnymi parametrami) — do mapowania i do WebSocket. */
+  async listThings(tokens: OAuthTokens): Promise<EwelinkThing[]> {
     const things: EwelinkThing[] = [];
     // Stronicowanie po 30 (większe strony potrafią kończyć się błędem 500).
     for (let begin = -9999999, page = 0; page < 10; page++) {
@@ -224,7 +291,45 @@ export class EwelinkConnector implements Connector {
       if (typeof last !== 'number') break;
       begin = last;
     }
-    return things.flatMap(mapEwelinkThing);
+    return things;
+  }
+
+  async listDevices(tokens: OAuthTokens): Promise<UnifiedDevice[]> {
+    return (await this.listThings(tokens)).flatMap(mapEwelinkThing);
+  }
+
+  /** Klucz API użytkownika (do logowania w WebSocket). */
+  async userApikey(tokens: OAuthTokens): Promise<string> {
+    const data = await this.call<{ user?: { apikey?: string } }>(this.host(tokens), 'GET', '/v2/user/profile', { bearer: tokens.accessToken });
+    const apikey = data?.user?.apikey;
+    if (!apikey) throw new EwelinkError(500, 'ewelink: brak apikey w profilu');
+    return apikey;
+  }
+
+  /** Adres serwera stałego połączenia (WebSocket) dla regionu użytkownika. */
+  async websocketUrl(tokens: OAuthTokens): Promise<string> {
+    const reg = region(tokens.extra?.region, this.config.EWELINK_REGION);
+    const host = EWELINK_DISPATCH[reg];
+    const res = await this.fetchImpl(`${host}/dispatch/app`, { headers: { authorization: `Bearer ${tokens.accessToken}` } });
+    const json = (await res.json().catch(() => ({}))) as { error?: number; domain?: string; IP?: string; port?: number };
+    const domain = json.domain || json.IP;
+    if (!res.ok || (json.error ?? 0) !== 0 || !domain) throw new EwelinkError(json.error ?? res.status, 'ewelink dispatch failed');
+    return `wss://${domain}:${json.port ?? 443}/api/ws`;
+  }
+
+  /** Pierwsza wiadomość po otwarciu WebSocket (logowanie). */
+  handshake(tokens: OAuthTokens, apikey: string, now = Date.now()) {
+    return JSON.stringify({
+      action: 'userOnline',
+      version: 8,
+      ts: Math.floor(now / 1000),
+      at: tokens.accessToken,
+      userAgent: 'app',
+      apikey,
+      appid: this.appId,
+      nonce: randomBytes(6).toString('base64').replace(/[^a-zA-Z0-9]/g, 'x').slice(0, 8).padEnd(8, 'x'),
+      sequence: String(now),
+    });
   }
 
   async execute(tokens: OAuthTokens, externalId: string, command: Command): Promise<void> {

@@ -118,11 +118,13 @@ export interface AppEnv {
 
 export interface AppOptions {
   limiter: (env: Record<string, unknown>) => AiLimiter;
+  /** Otwiera brakujące połączenia na żywo (np. zaraz po połączeniu konta eWeLink). */
+  realtime?: (env: Record<string, unknown>) => Promise<void>;
 }
 
 type C = Context<AppEnv>;
 
-export function createApp({ limiter }: AppOptions) {
+export function createApp({ limiter, realtime }: AppOptions) {
   const app = new Hono<AppEnv>();
 
   app.use('*', async (c, next) => {
@@ -679,6 +681,9 @@ export function createApp({ limiter }: AppOptions) {
       });
       await store.logEvent({ homeId: state.homeId, kind: 'integration_connected', payload: { provider }, actor: state.userId });
       sync.syncSoon(integrationId, 0);
+      if (provider === 'ewelink' && realtime) {
+        c.executionCtx.waitUntil(realtime(c.env).catch((e) => log.warn('realtime ensure failed', { err: e })));
+      }
       back.searchParams.set('status', 'ok');
     } catch (e) {
       log.warn('oauth callback failed', { err: e, provider });
