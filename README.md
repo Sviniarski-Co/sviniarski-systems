@@ -17,7 +17,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%C2%B7%20Auth%20%C2%B7%20Realtime%20%C2%B7%20Storage-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers-ai/)
 [![Supla](https://img.shields.io/badge/Supla-Cloud%20API-1F9A55?style=flat-square)](https://www.supla.org/)
-[![eWeLink](https://img.shields.io/badge/eWeLink-in%20progress-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
+[![eWeLink](https://img.shields.io/badge/eWeLink-Open%20API-1E88E5?style=flat-square)](https://dev.ewelink.cc/)
 [![Imou](https://img.shields.io/badge/Imou-cameras-FF6A00?style=flat-square)](https://open.imoulife.com/)
 [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%20%C2%B7%20CD%20%C2%B7%20installers-2088FF?style=flat-square&logo=githubactions&logoColor=white)](.github/workflows)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary%20%C2%B7%20All%20rights%20reserved-B71C1C?style=flat-square)](LICENSE)
