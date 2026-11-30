@@ -129,8 +129,9 @@ historia liczników. Te rzeczy pokrywają **nasze** sceny, automatyzacje (faza 6
 ### 2.5 Czas rzeczywisty (WebSocket)
 | Funkcja | Status |
 |---|---|
-| Dispatch → połączenie wss, handshake userOnline, heartbeat | ❌ |
-| Zmiany stanu na żywo (update), online/offline (sysmsg), odczyt (query) | ❌ |
+| Dispatch → połączenie wss, handshake userOnline, heartbeat (Durable Object `Realtime`, `services/hub/src/live/`) | ✅ |
+| Zmiany stanu na żywo (update), online/offline (sysmsg) | ✅ |
+| Odczyt pojedynczego urządzenia przez WS (query) | ❌ |
 | Sterowanie przez WebSocket (szybsze niż REST) | ❌ |
 
 ### 2.6 Harmonogramy urządzeń (w parametrach urządzenia)

@@ -82,7 +82,18 @@ class DeviceControls extends StatelessWidget {
       case DeviceType.socket:
       case DeviceType.switchRelay:
       case DeviceType.thermostat:
-        return onOffRow(d.isOn ? l.deviceOn : l.deviceOff);
+        final t = d.temperature;
+        final h = d.humidity;
+        if (t == null && h == null) return onOffRow(d.isOn ? l.deviceOn : l.deviceOff);
+        // Np. grzejnik z termometrem: temperatura nad przełącznikiem.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (t != null) Text('${fmtNum(t)} °C', style: big),
+            if (h != null) Text(l.humidityLabel(h.toStringAsFixed(0)), style: t == null ? big : muted),
+            onOffRow(d.isOn ? l.deviceOn : l.deviceOff),
+          ],
+        );
 
       case DeviceType.dimmer:
         return Column(

@@ -525,11 +525,16 @@ TileView describeTile(
       );
 
     case DeviceType.light || DeviceType.socket || DeviceType.switchRelay:
+      // Przełącznik z czujnikiem (np. sterownik grzejnika) pokazuje też temperaturę.
       return TileView(
         status: d.isOn ? l.deviceOn : l.deviceOff,
         tone: d.isOn ? TileTone.active : TileTone.muted,
         level: d.isOn ? 1 : 0,
-        value: d.power != null ? fmtPower(d.power!) : null,
+        value: d.power != null
+            ? fmtPower(d.power!)
+            : d.temperature != null
+                ? '${fmtNum(d.temperature!)} °C'
+                : null,
         action: d.isOn ? l.cmdOff : l.cmdOn,
       );
 

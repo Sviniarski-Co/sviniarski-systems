@@ -76,6 +76,14 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Otwórz'), findsOneWidget);
   });
 
+  testWidgets('przełącznik z termometrem (np. grzejnik) pokazuje temperaturę', (tester) async {
+    await tester.pumpWidget(app(sized(dev('switch', {'on': true, 'temperature': 22.4}))));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('22,4 °C'), findsOneWidget);
+    expect(find.text('Włączone'), findsWidgets);
+  });
+
   testWidgets('dotknięcie kafelka otwiera historię urządzenia', (tester) async {
     await tester.pumpWidget(app(sized(cases['gate']!)));
     await tester.pump();

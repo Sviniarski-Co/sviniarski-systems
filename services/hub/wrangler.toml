@@ -19,9 +19,18 @@ crons = ["* * * * *"]
 name = "SCHEDULER"
 class_name = "Scheduler"
 
+# Stałe połączenia z dostawcami (eWeLink WebSocket) — zmiany na żywo.
+[[durable_objects.bindings]]
+name = "REALTIME"
+class_name = "Realtime"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Scheduler"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Realtime"]
 
 [observability]
 enabled = true

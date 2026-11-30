@@ -211,6 +211,23 @@ export class Store {
   }
 
   /** Automatyzacje do wykonania: harmonogramy, których pora nadeszła, i kolejka zdarzeń. */
+  /**
+   * Zmiana na żywo (np. WebSocket eWeLink): tylko stan i online znanych
+   * urządzeń. Nowe urządzenia dodaje zwykła synchronizacja.
+   */
+  async patchDevices(integrationId: string, devices: UnifiedDevice[]) {
+    const now = new Date().toISOString();
+    for (const d of devices) {
+      Store.check(
+        await this.db
+          .from('devices')
+          .update({ state: d.state, online: d.online, state_updated_at: now })
+          .eq('integration_id', integrationId)
+          .eq('external_id', d.externalId),
+      );
+    }
+  }
+
   async claimAutomations(): Promise<AutomationRun[]> {
     return (Store.check(await this.db.rpc('hub_claim_automations', {})) ?? []) as AutomationRun[];
   }
