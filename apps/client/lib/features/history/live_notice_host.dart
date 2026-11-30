@@ -26,11 +26,19 @@ class LiveNotice {
     this.avatarUrl,
     this.deviceId,
     this.tone = NoticeTone.info,
-  });
+  })  : actionLabel = null,
+        onAction = null,
+        visibleFor = null;
 
   /// Zwykły komunikat aplikacji (bez osoby).
-  LiveNotice.message(this.what, {this.icon = Icons.info_outline, this.tone = NoticeTone.info})
-      : id = -DateTime.now().microsecondsSinceEpoch,
+  LiveNotice.message(
+    this.what, {
+    this.icon = Icons.info_outline,
+    this.tone = NoticeTone.info,
+    this.actionLabel,
+    this.onAction,
+    this.visibleFor,
+  }) : id = -DateTime.now().microsecondsSinceEpoch,
         who = null,
         avatarUrl = null,
         deviceId = null;
@@ -44,6 +52,13 @@ class LiveNotice {
   final String? avatarUrl;
   final String? deviceId;
   final NoticeTone tone;
+
+  /// Przycisk na karcie, np. „Pobierz” przy nowej wersji aplikacji.
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  /// Jak długo karta jest widoczna; null = [LiveNotices.visibleFor].
+  final Duration? visibleFor;
 }
 
 /// Widoczne komunikaty (najwyżej 3 naraz; każdy znika sam).
@@ -77,7 +92,7 @@ class LiveNotices extends Notifier<List<LiveNotice>> {
       if (!next.contains(x)) _timers.remove(x.id)?.cancel();
     }
     state = next;
-    _timers[n.id] = Timer(visibleFor, () => dismiss(n.id));
+    _timers[n.id] = Timer(n.visibleFor ?? visibleFor, () => dismiss(n.id));
   }
 
   void dismiss(int id) {
@@ -241,6 +256,21 @@ class _NoticeCard extends ConsumerWidget {
               leading,
               const SizedBox(width: 12),
               Expanded(child: body),
+              if (n.actionLabel != null && n.onAction != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    onPressed: () {
+                      ctrl.dismiss(n.id);
+                      n.onAction!();
+                    },
+                    child: Text(n.actionLabel!),
+                  ),
+                ),
               // Bez podpowiedzi (Tooltip) — karta leży nad nawigatorem,
               // gdzie nie ma warstwy na dymki. Opis ma czytnik ekranu.
               Semantics(

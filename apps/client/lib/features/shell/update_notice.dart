@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/open_link.dart';
 import '../../core/update/app_update.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../history/live_notice_host.dart';
 
 /// Otwiera instalator nowej wersji w przeglądarce (Windows: plik .exe,
 /// Android: plik .apk, macOS: archiwum .zip).
@@ -44,12 +45,15 @@ class _AppUpdateWatcherState extends ConsumerState<AppUpdateWatcher> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final l = AppLocalizations.of(context);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: Text(l.updateAvailable(update.label)),
-          duration: const Duration(seconds: 20),
-          showCloseIcon: true,
-          action: SnackBarAction(label: l.updateDownload, onPressed: () => openAppUpdate(update)),
+      // Ten sam zaokrąglony komunikat u góry co wszystkie inne.
+      showNotice(
+        context,
+        LiveNotice.message(
+          l.updateAvailable(update.label),
+          icon: Icons.system_update_alt,
+          actionLabel: l.updateDownload,
+          onAction: () => openAppUpdate(update),
+          visibleFor: const Duration(seconds: 20),
         ),
       );
     });
